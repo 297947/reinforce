@@ -16,7 +16,8 @@ parser.add_argument(
     "--config-file",
     dest="config_file",
     type=open,
-    required=True,
+    required=False,
+    default="config/config_IQN.json",
     help="configuration file for training parameters",
 )
 parser.add_argument(

@@ -1,0 +1,580 @@
+
+======== eval schedule ========
+num of cooperative agents:  3
+num of non-cooperative agents:  0
+num of cores:  4
+num of obstacles:  4
+min start goal dis:  40.0
+======== eval schedule ========
+
+Evaluating all agents on episode  0
+Evaluating all agents on episode  1
+Evaluating all agents on episode  2
+Evaluating all agents on episode  3
+Evaluating all agents on episode  4
+Evaluating all agents on episode  5
+Evaluating all agents on episode  6
+Evaluating all agents on episode  7
+Evaluating all agents on episode  8
+Evaluating all agents on episode  9
+Evaluating all agents on episode  10
+Evaluating all agents on episode  11
+Evaluating all agents on episode  12
+Evaluating all agents on episode  13
+Evaluating all agents on episode  14
+Evaluating all agents on episode  15
+Evaluating all agents on episode  16
+Evaluating all agents on episode  17
+Evaluating all agents on episode  18
+Evaluating all agents on episode  19
+Evaluating all agents on episode  20
+Evaluating all agents on episode  21
+Evaluating all agents on episode  22
+Evaluating all agents on episode  23
+Evaluating all agents on episode  24
+Evaluating all agents on episode  25
+Evaluating all agents on episode  26
+Evaluating all agents on episode  27
+Evaluating all agents on episode  28
+Evaluating all agents on episode  29
+Evaluating all agents on episode  30
+Evaluating all agents on episode  31
+Evaluating all agents on episode  32
+Evaluating all agents on episode  33
+Evaluating all agents on episode  34
+Evaluating all agents on episode  35
+Evaluating all agents on episode  36
+Evaluating all agents on episode  37
+Evaluating all agents on episode  38
+Evaluating all agents on episode  39
+Evaluating all agents on episode  40
+Evaluating all agents on episode  41
+Evaluating all agents on episode  42
+Evaluating all agents on episode  43
+Evaluating all agents on episode  44
+Evaluating all agents on episode  45
+Evaluating all agents on episode  46
+Evaluating all agents on episode  47
+Evaluating all agents on episode  48
+Evaluating all agents on episode  49
+Evaluating all agents on episode  50
+Evaluating all agents on episode  51
+Evaluating all agents on episode  52
+Evaluating all agents on episode  53
+Evaluating all agents on episode  54
+Evaluating all agents on episode  55
+Evaluating all agents on episode  56
+Evaluating all agents on episode  57
+Evaluating all agents on episode  58
+Evaluating all agents on episode  59
+Evaluating all agents on episode  60
+Evaluating all agents on episode  61
+Evaluating all agents on episode  62
+Evaluating all agents on episode  63
+Evaluating all agents on episode  64
+Evaluating all agents on episode  65
+Evaluating all agents on episode  66
+Evaluating all agents on episode  67
+Evaluating all agents on episode  68
+Evaluating all agents on episode  69
+Evaluating all agents on episode  70
+Evaluating all agents on episode  71
+Evaluating all agents on episode  72
+Evaluating all agents on episode  73
+Evaluating all agents on episode  74
+Evaluating all agents on episode  75
+Evaluating all agents on episode  76
+Evaluating all agents on episode  77
+Evaluating all agents on episode  78
+Evaluating all agents on episode  79
+Evaluating all agents on episode  80
+Evaluating all agents on episode  81
+Evaluating all agents on episode  82
+Evaluating all agents on episode  83
+Evaluating all agents on episode  84
+Evaluating all agents on episode  85
+Evaluating all agents on episode  86
+Evaluating all agents on episode  87
+Evaluating all agents on episode  88
+Evaluating all agents on episode  89
+Evaluating all agents on episode  90
+Evaluating all agents on episode  91
+Evaluating all agents on episode  92
+Evaluating all agents on episode  93
+Evaluating all agents on episode  94
+Evaluating all agents on episode  95
+Evaluating all agents on episode  96
+Evaluating all agents on episode  97
+Evaluating all agents on episode  98
+Evaluating all agents on episode  99
+adaptive_IQN | success rate: 0.98 | avg_reward: 45.63 | avg_compute_t: 0.0012653046774051516 |                   avg_t: 28.23 | avg_e: 79.29
+IQN | success rate: 0.95 | avg_reward: 46.05 | avg_compute_t: 0.0011458653448187161 |                   avg_t: 27.30 | avg_e: 77.35
+DQN | success rate: 0.27 | avg_reward: 11.04 | avg_compute_t: 0.0006354648755559565 |                   avg_t: 26.88 | avg_e: 75.16
+APF | success rate: 0.70 | avg_reward: 7.97 | avg_compute_t: 0.00019861934401906273 |                   avg_t: 43.03 | avg_e: 129.62
+RVO | success rate: 0.65 | avg_reward: 9.06 | avg_compute_t: 0.006175762303289366 |                   avg_t: 41.14 | avg_e: 104.50
+
+
+
+======== eval schedule ========
+num of cooperative agents:  4
+num of non-cooperative agents:  0
+num of cores:  5
+num of obstacles:  5
+min start goal dis:  40.0
+======== eval schedule ========
+
+Evaluating all agents on episode  0
+Evaluating all agents on episode  1
+Evaluating all agents on episode  2
+Evaluating all agents on episode  3
+Evaluating all agents on episode  4
+Evaluating all agents on episode  5
+Evaluating all agents on episode  6
+Evaluating all agents on episode  7
+Evaluating all agents on episode  8
+Evaluating all agents on episode  9
+Evaluating all agents on episode  10
+Evaluating all agents on episode  11
+Evaluating all agents on episode  12
+Evaluating all agents on episode  13
+Evaluating all agents on episode  14
+Evaluating all agents on episode  15
+Evaluating all agents on episode  16
+Evaluating all agents on episode  17
+Evaluating all agents on episode  18
+Evaluating all agents on episode  19
+Evaluating all agents on episode  20
+Evaluating all agents on episode  21
+Evaluating all agents on episode  22
+Evaluating all agents on episode  23
+Evaluating all agents on episode  24
+Evaluating all agents on episode  25
+Evaluating all agents on episode  26
+Evaluating all agents on episode  27
+Evaluating all agents on episode  28
+Evaluating all agents on episode  29
+Evaluating all agents on episode  30
+Evaluating all agents on episode  31
+Evaluating all agents on episode  32
+Evaluating all agents on episode  33
+Evaluating all agents on episode  34
+Evaluating all agents on episode  35
+Evaluating all agents on episode  36
+Evaluating all agents on episode  37
+Evaluating all agents on episode  38
+Evaluating all agents on episode  39
+Evaluating all agents on episode  40
+Evaluating all agents on episode  41
+Evaluating all agents on episode  42
+Evaluating all agents on episode  43
+Evaluating all agents on episode  44
+Evaluating all agents on episode  45
+Evaluating all agents on episode  46
+Evaluating all agents on episode  47
+Evaluating all agents on episode  48
+Evaluating all agents on episode  49
+Evaluating all agents on episode  50
+Evaluating all agents on episode  51
+Evaluating all agents on episode  52
+Evaluating all agents on episode  53
+Evaluating all agents on episode  54
+Evaluating all agents on episode  55
+Evaluating all agents on episode  56
+Evaluating all agents on episode  57
+Evaluating all agents on episode  58
+Evaluating all agents on episode  59
+Evaluating all agents on episode  60
+Evaluating all agents on episode  61
+Evaluating all agents on episode  62
+Evaluating all agents on episode  63
+Evaluating all agents on episode  64
+Evaluating all agents on episode  65
+Evaluating all agents on episode  66
+Evaluating all agents on episode  67
+Evaluating all agents on episode  68
+Evaluating all agents on episode  69
+Evaluating all agents on episode  70
+Evaluating all agents on episode  71
+Evaluating all agents on episode  72
+Evaluating all agents on episode  73
+Evaluating all agents on episode  74
+Evaluating all agents on episode  75
+Evaluating all agents on episode  76
+Evaluating all agents on episode  77
+Evaluating all agents on episode  78
+Evaluating all agents on episode  79
+Evaluating all agents on episode  80
+Evaluating all agents on episode  81
+Evaluating all agents on episode  82
+Evaluating all agents on episode  83
+Evaluating all agents on episode  84
+Evaluating all agents on episode  85
+Evaluating all agents on episode  86
+Evaluating all agents on episode  87
+Evaluating all agents on episode  88
+Evaluating all agents on episode  89
+Evaluating all agents on episode  90
+Evaluating all agents on episode  91
+Evaluating all agents on episode  92
+Evaluating all agents on episode  93
+Evaluating all agents on episode  94
+Evaluating all agents on episode  95
+Evaluating all agents on episode  96
+Evaluating all agents on episode  97
+Evaluating all agents on episode  98
+Evaluating all agents on episode  99
+adaptive_IQN | success rate: 0.96 | avg_reward: 43.59 | avg_compute_t: 0.0012524201974591167 |                   avg_t: 28.67 | avg_e: 82.06
+IQN | success rate: 0.92 | avg_reward: 45.20 | avg_compute_t: 0.0011503225718921075 |                   avg_t: 27.24 | avg_e: 78.09
+DQN | success rate: 0.14 | avg_reward: 6.49 | avg_compute_t: 0.0006328516019036111 |                   avg_t: 27.12 | avg_e: 76.97
+APF | success rate: 0.51 | avg_reward: -5.90 | avg_compute_t: 0.00021797974778205823 |                   avg_t: 50.95 | avg_e: 159.89
+RVO | success rate: 0.48 | avg_reward: -0.68 | avg_compute_t: 0.006866918542839285 |                   avg_t: 46.46 | avg_e: 123.07
+
+
+
+======== eval schedule ========
+num of cooperative agents:  5
+num of non-cooperative agents:  0
+num of cores:  6
+num of obstacles:  6
+min start goal dis:  40.0
+======== eval schedule ========
+
+Evaluating all agents on episode  0
+Evaluating all agents on episode  1
+Evaluating all agents on episode  2
+Evaluating all agents on episode  3
+Evaluating all agents on episode  4
+Evaluating all agents on episode  5
+Evaluating all agents on episode  6
+Evaluating all agents on episode  7
+Evaluating all agents on episode  8
+Evaluating all agents on episode  9
+Evaluating all agents on episode  10
+Evaluating all agents on episode  11
+Evaluating all agents on episode  12
+Evaluating all agents on episode  13
+Evaluating all agents on episode  14
+Evaluating all agents on episode  15
+Evaluating all agents on episode  16
+Evaluating all agents on episode  17
+Evaluating all agents on episode  18
+Evaluating all agents on episode  19
+Evaluating all agents on episode  20
+Evaluating all agents on episode  21
+Evaluating all agents on episode  22
+Evaluating all agents on episode  23
+Evaluating all agents on episode  24
+Evaluating all agents on episode  25
+Evaluating all agents on episode  26
+Evaluating all agents on episode  27
+Evaluating all agents on episode  28
+Evaluating all agents on episode  29
+Evaluating all agents on episode  30
+Evaluating all agents on episode  31
+Evaluating all agents on episode  32
+Evaluating all agents on episode  33
+Evaluating all agents on episode  34
+Evaluating all agents on episode  35
+Evaluating all agents on episode  36
+Evaluating all agents on episode  37
+Evaluating all agents on episode  38
+Evaluating all agents on episode  39
+Evaluating all agents on episode  40
+Evaluating all agents on episode  41
+Evaluating all agents on episode  42
+Evaluating all agents on episode  43
+Evaluating all agents on episode  44
+Evaluating all agents on episode  45
+Evaluating all agents on episode  46
+Evaluating all agents on episode  47
+Evaluating all agents on episode  48
+Evaluating all agents on episode  49
+Evaluating all agents on episode  50
+Evaluating all agents on episode  51
+Evaluating all agents on episode  52
+Evaluating all agents on episode  53
+Evaluating all agents on episode  54
+Evaluating all agents on episode  55
+Evaluating all agents on episode  56
+Evaluating all agents on episode  57
+Evaluating all agents on episode  58
+Evaluating all agents on episode  59
+Evaluating all agents on episode  60
+Evaluating all agents on episode  61
+Evaluating all agents on episode  62
+Evaluating all agents on episode  63
+Evaluating all agents on episode  64
+Evaluating all agents on episode  65
+Evaluating all agents on episode  66
+Evaluating all agents on episode  67
+Evaluating all agents on episode  68
+Evaluating all agents on episode  69
+Evaluating all agents on episode  70
+Evaluating all agents on episode  71
+Evaluating all agents on episode  72
+Evaluating all agents on episode  73
+Evaluating all agents on episode  74
+Evaluating all agents on episode  75
+Evaluating all agents on episode  76
+Evaluating all agents on episode  77
+Evaluating all agents on episode  78
+Evaluating all agents on episode  79
+Evaluating all agents on episode  80
+Evaluating all agents on episode  81
+Evaluating all agents on episode  82
+Evaluating all agents on episode  83
+Evaluating all agents on episode  84
+Evaluating all agents on episode  85
+Evaluating all agents on episode  86
+Evaluating all agents on episode  87
+Evaluating all agents on episode  88
+Evaluating all agents on episode  89
+Evaluating all agents on episode  90
+Evaluating all agents on episode  91
+Evaluating all agents on episode  92
+Evaluating all agents on episode  93
+Evaluating all agents on episode  94
+Evaluating all agents on episode  95
+Evaluating all agents on episode  96
+Evaluating all agents on episode  97
+Evaluating all agents on episode  98
+Evaluating all agents on episode  99
+adaptive_IQN | success rate: 0.90 | avg_reward: 38.72 | avg_compute_t: 0.0012520248441648563 |                   avg_t: 30.38 | avg_e: 88.70
+IQN | success rate: 0.74 | avg_reward: 40.08 | avg_compute_t: 0.0011362630044928887 |                   avg_t: 27.84 | avg_e: 81.48
+DQN | success rate: 0.04 | avg_reward: 1.39 | avg_compute_t: 0.0006316309480013599 |                   avg_t: 27.41 | avg_e: 79.69
+APF | success rate: 0.31 | avg_reward: -15.43 | avg_compute_t: 0.00023263995397771543 |                   avg_t: 55.18 | avg_e: 178.02
+RVO | success rate: 0.22 | avg_reward: -12.75 | avg_compute_t: 0.007628789634976222 |                   avg_t: 47.43 | avg_e: 126.18
+
+
+
+======== eval schedule ========
+num of cooperative agents:  6
+num of non-cooperative agents:  0
+num of cores:  7
+num of obstacles:  7
+min start goal dis:  40.0
+======== eval schedule ========
+
+Evaluating all agents on episode  0
+Evaluating all agents on episode  1
+Evaluating all agents on episode  2
+Evaluating all agents on episode  3
+Evaluating all agents on episode  4
+Evaluating all agents on episode  5
+Evaluating all agents on episode  6
+Evaluating all agents on episode  7
+Evaluating all agents on episode  8
+Evaluating all agents on episode  9
+Evaluating all agents on episode  10
+Evaluating all agents on episode  11
+Evaluating all agents on episode  12
+Evaluating all agents on episode  13
+Evaluating all agents on episode  14
+Evaluating all agents on episode  15
+Evaluating all agents on episode  16
+Evaluating all agents on episode  17
+Evaluating all agents on episode  18
+Evaluating all agents on episode  19
+Evaluating all agents on episode  20
+Evaluating all agents on episode  21
+Evaluating all agents on episode  22
+Evaluating all agents on episode  23
+Evaluating all agents on episode  24
+Evaluating all agents on episode  25
+Evaluating all agents on episode  26
+Evaluating all agents on episode  27
+Evaluating all agents on episode  28
+Evaluating all agents on episode  29
+Evaluating all agents on episode  30
+Evaluating all agents on episode  31
+Evaluating all agents on episode  32
+Evaluating all agents on episode  33
+Evaluating all agents on episode  34
+Evaluating all agents on episode  35
+Evaluating all agents on episode  36
+Evaluating all agents on episode  37
+Evaluating all agents on episode  38
+Evaluating all agents on episode  39
+Evaluating all agents on episode  40
+Evaluating all agents on episode  41
+Evaluating all agents on episode  42
+Evaluating all agents on episode  43
+Evaluating all agents on episode  44
+Evaluating all agents on episode  45
+Evaluating all agents on episode  46
+Evaluating all agents on episode  47
+Evaluating all agents on episode  48
+Evaluating all agents on episode  49
+Evaluating all agents on episode  50
+Evaluating all agents on episode  51
+Evaluating all agents on episode  52
+Evaluating all agents on episode  53
+Evaluating all agents on episode  54
+Evaluating all agents on episode  55
+Evaluating all agents on episode  56
+Evaluating all agents on episode  57
+Evaluating all agents on episode  58
+Evaluating all agents on episode  59
+Evaluating all agents on episode  60
+Evaluating all agents on episode  61
+Evaluating all agents on episode  62
+Evaluating all agents on episode  63
+Evaluating all agents on episode  64
+Evaluating all agents on episode  65
+Evaluating all agents on episode  66
+Evaluating all agents on episode  67
+Evaluating all agents on episode  68
+Evaluating all agents on episode  69
+Evaluating all agents on episode  70
+Evaluating all agents on episode  71
+Evaluating all agents on episode  72
+Evaluating all agents on episode  73
+Evaluating all agents on episode  74
+Evaluating all agents on episode  75
+Evaluating all agents on episode  76
+Evaluating all agents on episode  77
+Evaluating all agents on episode  78
+Evaluating all agents on episode  79
+Evaluating all agents on episode  80
+Evaluating all agents on episode  81
+Evaluating all agents on episode  82
+Evaluating all agents on episode  83
+Evaluating all agents on episode  84
+Evaluating all agents on episode  85
+Evaluating all agents on episode  86
+Evaluating all agents on episode  87
+Evaluating all agents on episode  88
+Evaluating all agents on episode  89
+Evaluating all agents on episode  90
+Evaluating all agents on episode  91
+Evaluating all agents on episode  92
+Evaluating all agents on episode  93
+Evaluating all agents on episode  94
+Evaluating all agents on episode  95
+Evaluating all agents on episode  96
+Evaluating all agents on episode  97
+Evaluating all agents on episode  98
+Evaluating all agents on episode  99
+adaptive_IQN | success rate: 0.76 | avg_reward: 32.44 | avg_compute_t: 0.0012408723082268775 |                   avg_t: 31.91 | avg_e: 94.52
+IQN | success rate: 0.59 | avg_reward: 33.77 | avg_compute_t: 0.0011318786878133076 |                   avg_t: 28.63 | avg_e: 85.31
+DQN | success rate: 0.00 | avg_reward: -9.81 | avg_compute_t: 0.0006337889835686991 |                   avg_t: 27.13 | avg_e: 78.84
+APF | success rate: 0.13 | avg_reward: -24.40 | avg_compute_t: 0.0002412415003094071 |                   avg_t: 57.62 | avg_e: 187.02
+RVO | success rate: 0.11 | avg_reward: -22.59 | avg_compute_t: 0.008330572653450502 |                   avg_t: 52.35 | avg_e: 145.10
+
+
+
+======== eval schedule ========
+num of cooperative agents:  7
+num of non-cooperative agents:  0
+num of cores:  8
+num of obstacles:  8
+min start goal dis:  40.0
+======== eval schedule ========
+
+Evaluating all agents on episode  0
+Evaluating all agents on episode  1
+Evaluating all agents on episode  2
+Evaluating all agents on episode  3
+Evaluating all agents on episode  4
+Evaluating all agents on episode  5
+Evaluating all agents on episode  6
+Evaluating all agents on episode  7
+Evaluating all agents on episode  8
+Evaluating all agents on episode  9
+Evaluating all agents on episode  10
+Evaluating all agents on episode  11
+Evaluating all agents on episode  12
+Evaluating all agents on episode  13
+Evaluating all agents on episode  14
+Evaluating all agents on episode  15
+Evaluating all agents on episode  16
+Evaluating all agents on episode  17
+Evaluating all agents on episode  18
+Evaluating all agents on episode  19
+Evaluating all agents on episode  20
+Evaluating all agents on episode  21
+Evaluating all agents on episode  22
+Evaluating all agents on episode  23
+Evaluating all agents on episode  24
+Evaluating all agents on episode  25
+Evaluating all agents on episode  26
+Evaluating all agents on episode  27
+Evaluating all agents on episode  28
+Evaluating all agents on episode  29
+Evaluating all agents on episode  30
+Evaluating all agents on episode  31
+Evaluating all agents on episode  32
+Evaluating all agents on episode  33
+Evaluating all agents on episode  34
+Evaluating all agents on episode  35
+Evaluating all agents on episode  36
+Evaluating all agents on episode  37
+Evaluating all agents on episode  38
+Evaluating all agents on episode  39
+Evaluating all agents on episode  40
+Evaluating all agents on episode  41
+Evaluating all agents on episode  42
+Evaluating all agents on episode  43
+Evaluating all agents on episode  44
+Evaluating all agents on episode  45
+Evaluating all agents on episode  46
+Evaluating all agents on episode  47
+Evaluating all agents on episode  48
+Evaluating all agents on episode  49
+Evaluating all agents on episode  50
+Evaluating all agents on episode  51
+Evaluating all agents on episode  52
+Evaluating all agents on episode  53
+Evaluating all agents on episode  54
+Evaluating all agents on episode  55
+Evaluating all agents on episode  56
+Evaluating all agents on episode  57
+Evaluating all agents on episode  58
+Evaluating all agents on episode  59
+Evaluating all agents on episode  60
+Evaluating all agents on episode  61
+Evaluating all agents on episode  62
+Evaluating all agents on episode  63
+Evaluating all agents on episode  64
+Evaluating all agents on episode  65
+Evaluating all agents on episode  66
+Evaluating all agents on episode  67
+Evaluating all agents on episode  68
+Evaluating all agents on episode  69
+Evaluating all agents on episode  70
+Evaluating all agents on episode  71
+Evaluating all agents on episode  72
+Evaluating all agents on episode  73
+Evaluating all agents on episode  74
+Evaluating all agents on episode  75
+Evaluating all agents on episode  76
+Evaluating all agents on episode  77
+Evaluating all agents on episode  78
+Evaluating all agents on episode  79
+Evaluating all agents on episode  80
+Evaluating all agents on episode  81
+Evaluating all agents on episode  82
+Evaluating all agents on episode  83
+Evaluating all agents on episode  84
+Evaluating all agents on episode  85
+Evaluating all agents on episode  86
+Evaluating all agents on episode  87
+Evaluating all agents on episode  88
+Evaluating all agents on episode  89
+Evaluating all agents on episode  90
+Evaluating all agents on episode  91
+Evaluating all agents on episode  92
+Evaluating all agents on episode  93
+Evaluating all agents on episode  94
+Evaluating all agents on episode  95
+Evaluating all agents on episode  96
+Evaluating all agents on episode  97
+Evaluating all agents on episode  98
+Evaluating all agents on episode  99
+adaptive_IQN | success rate: 0.74 | avg_reward: 28.04 | avg_compute_t: 0.0012600796720348088 |                   avg_t: 33.95 | avg_e: 101.66
+IQN | success rate: 0.42 | avg_reward: 30.30 | avg_compute_t: 0.0011432133034203222 |                   avg_t: 29.78 | avg_e: 89.58
+DQN | success rate: 0.00 | avg_reward: -10.68 | avg_compute_t: 0.0006348918441449407 |                   avg_t: 27.22 | avg_e: 78.80
+APF | success rate: 0.11 | avg_reward: -31.78 | avg_compute_t: 0.00025381354864857517 |                   avg_t: 63.92 | avg_e: 212.53
+RVO | success rate: 0.09 | avg_reward: -28.09 | avg_compute_t: 0.00907900045142717 |                   avg_t: 52.51 | avg_e: 144.32
+
+

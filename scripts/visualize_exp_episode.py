@@ -6,7 +6,7 @@ import numpy as np
 from policy.agent import Agent
 
 if __name__ == "__main__":
-    filename = "your/experiment/result/file"
+    filename = r"C:\Users\86183\Desktop\lfr_github\Multi_Robot_Distributional_RL_Navigation\experiment_data\exp_data_2025-11-04-17-38-35\exp_results.json"
 
     with open(filename,"r") as f:
         exp_data = json.load(f)

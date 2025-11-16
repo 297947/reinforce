@@ -13,6 +13,19 @@ import sys
 sys.path.insert(0,"./thirdparty")
 import RVO
 
+class OutputLogger:
+    def __init__(self, filename):
+        self.terminal = sys.stdout
+        self.log = open(filename, 'w', encoding='utf-8')
+    
+    def write(self, message):
+        self.terminal.write(message)
+        self.log.write(message)
+        self.log.flush()
+    
+    def flush(self):
+        self.terminal.flush()
+        self.log.flush()
 def evaluation(state, agent, eval_env, use_rl=True, use_iqn=True, act_adaptive=True, save_episode=False):
     """Evaluate performance of the agent
     """
@@ -311,6 +324,13 @@ def run_experiment(eval_schedules):
 
 
 if __name__ == "__main__":
+
+    # 设置输出重定向
+    dt = datetime.now()
+    timestamp = dt.strftime("%Y-%m-%d-%H-%M-%S")
+    log_file = f"eval_log_{timestamp}.txt"
+    logger = OutputLogger(log_file)
+    sys.stdout = logger
     seed = 3 # PRNG seed for all testing envs
 
     ##### adaptive IQN #####
