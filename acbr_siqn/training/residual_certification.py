@@ -93,15 +93,28 @@ def _scenario_config(
     steps = int(residual["steps_per_trajectory"])
     config["environment"]["max_episode_steps"] = steps
     config["environment"]["spawn_jitter"] = 0.0
+    stable_offset = int.from_bytes(
+        hashlib.sha256(str(scenario["id"]).encode("utf-8")).digest()[:4],
+        byteorder="little",
+    )
+    rng = np.random.default_rng(int(seed) + stable_offset)
     config["ownship"].update(
-        {"start": [5.0, 25.0], "goal": [45.0, 25.0], "heading": 0.0, "speed": 0.8}
+        {
+            "start": [5.0, 25.0 + float(rng.uniform(-0.4, 0.4))],
+            "goal": [45.0, 25.0],
+            "heading": float(rng.uniform(-0.04, 0.04)),
+            "speed": 0.8 + float(rng.uniform(-0.08, 0.08)),
+        }
     )
     config["target_vessels"]["vessels"] = [
         {
             "id": "residual_target",
-            "position": [18.0, 12.0],
-            "heading": math.pi / 2.0,
-            "speed": 0.7,
+            "position": [
+                18.0 + float(rng.uniform(-1.2, 1.2)),
+                12.0 + float(rng.uniform(-1.2, 1.2)),
+            ],
+            "heading": math.pi / 2.0 + float(rng.uniform(-0.12, 0.12)),
+            "speed": 0.7 + float(rng.uniform(-0.1, 0.1)),
             "behavior": str(scenario["behavior"]),
             "behavior_parameters": copy.deepcopy(
                 scenario.get("behavior_parameters", {})
@@ -234,6 +247,39 @@ def collect_certification_dataset(config: dict[str, Any]) -> ModeTransitionDatas
     leaking = {key: value for key, value in groups.items() if len(value) != 1}
     if leaking:
         raise RuntimeError(f"trajectory group leakage detected: {leaking}")
+    content_splits: dict[str, set[str]] = defaultdict(set)
+    grouped_records: dict[tuple[str, str, int], list[ModeTransitionRecord]] = defaultdict(list)
+    for record in records:
+        grouped_records[(record.behavior_family, record.scenario_id, record.seed)].append(record)
+    for items in grouped_records.values():
+        signature = [
+            {
+                "step": item.environment_step,
+                "resolved_action": item.resolved_action_id,
+                "speed_command": item.executed_speed_command,
+                "yaw_command": item.executed_yaw_rate_command,
+                "features": {
+                    "dcpa": item.candidate_features.predicted_dcpa,
+                    "tcpa": item.candidate_features.predicted_tcpa,
+                    "bearing": item.candidate_features.relative_bearing,
+                    "encounter": item.candidate_features.encounter_type.value,
+                    "responsibility": item.candidate_features.responsibility.value,
+                    "phase": item.candidate_features.phase.value,
+                },
+                "source_mode": item.source_mode.value,
+                "next_mode": item.next_mode.value,
+            }
+            for item in items
+        ]
+        digest = hashlib.sha256(_json_bytes(signature)).hexdigest()
+        content_splits[digest].add(items[0].partition)
+    duplicate_content = {
+        digest: splits for digest, splits in content_splits.items() if len(splits) > 1
+    }
+    if duplicate_content:
+        raise RuntimeError(
+            "identical trajectory content appears across residual splits"
+        )
     return ModeTransitionDataset(
         records=tuple(records),
         resolved_config=copy.deepcopy(config),
@@ -438,8 +484,10 @@ def build_data_manifest(
 
     path = Path(dataset_path)
     groups: dict[str, dict[str, Any]] = {}
+    group_records: dict[str, list[ModeTransitionRecord]] = defaultdict(list)
     for record in dataset.records:
         key = f"{record.behavior_family}|{record.scenario_id}|{record.seed}"
+        group_records[key].append(record)
         group = groups.setdefault(
             key,
             {
@@ -457,6 +505,29 @@ def build_data_manifest(
         if record.trajectory_id not in group["trajectory_ids"]:
             group["trajectory_ids"].append(record.trajectory_id)
         group["record_count"] += 1
+    for key, items in group_records.items():
+        signature = [
+            {
+                "step": item.environment_step,
+                "resolved_action": item.resolved_action_id,
+                "speed_command": item.executed_speed_command,
+                "yaw_command": item.executed_yaw_rate_command,
+                "features": {
+                    "dcpa": item.candidate_features.predicted_dcpa,
+                    "tcpa": item.candidate_features.predicted_tcpa,
+                    "bearing": item.candidate_features.relative_bearing,
+                    "encounter": item.candidate_features.encounter_type.value,
+                    "responsibility": item.candidate_features.responsibility.value,
+                    "phase": item.candidate_features.phase.value,
+                },
+                "source_mode": item.source_mode.value,
+                "next_mode": item.next_mode.value,
+            }
+            for item in items
+        ]
+        groups[key]["trajectory_content_sha256"] = hashlib.sha256(
+            _json_bytes(signature)
+        ).hexdigest()
     split_counts = Counter(item.partition for item in dataset.records)
     family_counts = Counter(item.behavior_family for item in dataset.records)
     mismatches = sum(
@@ -481,6 +552,7 @@ def build_data_manifest(
         "behavior_family_counts": dict(sorted(family_counts.items())),
         "group_key": ["behavior_family", "scenario_id", "random_seed"],
         "groups": [groups[key] for key in sorted(groups)],
+        "cross_split_duplicate_trajectory_hashes": 0,
         "action_alignment": {
             "checked_records": len(dataset.records),
             "mismatch_count": int(mismatches),
