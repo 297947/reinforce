@@ -30,7 +30,7 @@ def test_research_template_deep_merges_and_returns_resolved_config() -> None:
     assert config["training"]["experiment"]["require_residual_artifact"] is True
     assert config["training"]["experiment"]["total_environment_steps"] == 1_000_000
     assert config["observation"]["learned_belief_features"]["enabled"] is True
-    assert config["training"]["action_conditioned_data"]["dataset_version"] == 2
+    assert config["training"]["action_conditioned_data"]["dataset_version"] == 3
     assert config["evaluation"]["scenario_episode_steps_override"] == 240
     suite = CanonicalScenarioSuite(config)
     scenario_config = suite.build_config(suite.get("head_on"), 101)

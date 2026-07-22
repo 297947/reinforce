@@ -29,6 +29,7 @@ class CandidateEncounterFeatures:
     phase: EncounterPhase
     ownship_speed_command: float
     ownship_yaw_rate_command: float
+    resolved_action_id: int = 7
 
     def __post_init__(self) -> None:
         continuous = (
@@ -44,12 +45,19 @@ class CandidateEncounterFeatures:
             raise ValueError("candidate encounter features must be finite")
         if self.predicted_dcpa < 0.0 or self.predicted_tcpa < 0.0:
             raise ValueError("predicted DCPA and TCPA must be non-negative")
+        if not isinstance(self.resolved_action_id, (int, np.integer)) or not (
+            0 <= int(self.resolved_action_id) < 15
+        ):
+            raise ValueError("resolved_action_id must lie in [0, 15)")
 
 
 class CandidateFeatureEncoder:
     """Normalize continuous values and one-hot encode COLREGs categories."""
 
     CONTINUOUS_DIMENSION = 5
+    ACTION_COUNT = 15
+    NORMALIZATION_VERSION = 1
+    FEATURE_SCHEMA_VERSION = 2
 
     def __init__(self, config: dict[str, Any]):
         scales = config["feature_scales"]
@@ -63,6 +71,7 @@ class CandidateFeatureEncoder:
         self.phases = tuple(EncounterPhase)
         self.dimension = (
             self.CONTINUOUS_DIMENSION
+            + self.ACTION_COUNT
             + len(self.encounter_types)
             + len(self.responsibilities)
             + len(self.phases)
@@ -97,6 +106,9 @@ class CandidateFeatureEncoder:
         encoded = np.concatenate(
             (
                 continuous,
+                self._one_hot(
+                    int(features.resolved_action_id), tuple(range(self.ACTION_COUNT))
+                ),
                 self._one_hot(features.encounter_type, self.encounter_types),
                 self._one_hot(features.responsibility, self.responsibilities),
                 self._one_hot(features.phase, self.phases),
@@ -105,6 +117,22 @@ class CandidateFeatureEncoder:
         if encoded.shape != (self.dimension,) or not np.isfinite(encoded).all():
             raise FloatingPointError("candidate feature encoding is invalid")
         return encoded
+
+    @property
+    def feature_names(self) -> tuple[str, ...]:
+        """Return the exact, persisted feature order."""
+
+        return (
+            "predicted_dcpa",
+            "predicted_tcpa",
+            "relative_bearing",
+            "executed_speed_command",
+            "executed_yaw_rate_command",
+            *(f"resolved_action_id={index}" for index in range(self.ACTION_COUNT)),
+            *(f"encounter_type={item.value}" for item in self.encounter_types),
+            *(f"responsibility={item.value}" for item in self.responsibilities),
+            *(f"phase={item.value}" for item in self.phases),
+        )
 
     def encode_many(
         self, features: Sequence[CandidateEncounterFeatures]

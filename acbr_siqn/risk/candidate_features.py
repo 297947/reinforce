@@ -154,6 +154,7 @@ class CandidateEncounterFeatureBuilder:
                         phase=phase,
                         ownship_speed_command=speed_command,
                         ownship_yaw_rate_command=yaw_rate_command,
+                        resolved_action_id=ownship_trajectory.action_index,
                     )
                 )
             result[target.target_id] = tuple(step_features)

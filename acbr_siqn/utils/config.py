@@ -152,6 +152,7 @@ def validate_phase1_config(config: dict[str, Any]) -> None:
         "NON_COOPERATIVE",
         "SUDDEN_SWITCH",
         "UNSEEN_TEST_BEHAVIOR",
+        "RESIDUAL_RESPONSE",
     }
     for index, vessel in enumerate(targets["vessels"]):
         _two_vector(vessel, "position", f"target_vessels.vessels[{index}]")
@@ -543,6 +544,7 @@ def validate_phase7_config(config: dict[str, Any]) -> None:
         "NON_COOPERATIVE",
         "SUDDEN_SWITCH",
         "UNSEEN_TEST_BEHAVIOR",
+        "RESIDUAL_RESPONSE",
     }
     training = config["training"]
     epsilon = training.get("exploration_epsilon")
@@ -551,9 +553,9 @@ def validate_phase7_config(config: dict[str, Any]) -> None:
     transition_data = training.get("action_conditioned_data")
     if not isinstance(transition_data, dict):
         raise ConfigError("training.action_conditioned_data must be an object")
-    if transition_data.get("dataset_version") != 2:
+    if transition_data.get("dataset_version") != 3:
         raise ConfigError(
-            "training.action_conditioned_data.dataset_version must equal 2"
+            "training.action_conditioned_data.dataset_version must equal 3"
         )
     for key in (
         "learning_rate",

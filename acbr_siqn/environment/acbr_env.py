@@ -158,7 +158,9 @@ class ACBREnv:
             for target in self.targets
         )
 
-    def _target_contexts(self) -> list[BehaviorContext]:
+    def _target_contexts(
+        self, speed_command: float = 0.0, yaw_rate_command: float = 0.0
+    ) -> list[BehaviorContext]:
         own_velocity = self.ownship.ground_velocity(self.current)
         contexts: list[BehaviorContext] = []
         for target in self.targets:
@@ -173,6 +175,8 @@ class ACBREnv:
                     ownship_position=(float(self.ownship.x), float(self.ownship.y)),
                     ownship_velocity=(float(own_velocity[0]), float(own_velocity[1])),
                     ownship_heading=float(self.ownship.heading),
+                    ownship_speed_command=float(speed_command),
+                    ownship_yaw_rate_command=float(yaw_rate_command),
                 )
             )
         return contexts
@@ -310,7 +314,10 @@ class ACBREnv:
         emergency = bool(emergency_redecision or self._automatic_emergency())
         decision = self.command_controller.decide(action_index, emergency=emergency)
         distance_before = self.ownship.distance_to_goal()
-        contexts = self._target_contexts()
+        contexts = self._target_contexts(
+            decision.applied_longitudinal_command,
+            decision.applied_yaw_rate_command,
+        )
 
         self.ownship.integrate(
             decision.applied_longitudinal_command,

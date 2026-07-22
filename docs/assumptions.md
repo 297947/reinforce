@@ -198,3 +198,12 @@ Phase 0-7.
 62. Mode-transition dataset version 2 separates the gated requested action,
     selected executed action, and actually rate-limited commands. The stored
     one-step feature contains the applied commands that generated its label.
+# Residual artifact preparation assumptions
+
+- The user-provided residual equations used a minus glyph where the frozen F09
+  specification and independent reference both use an additive bounded logit
+  residual and a positive forward-KL penalty. This phase preserves the frozen
+  F09 convention (`log(Pi_base) + residual` and
+  `KL(Pi_action || Pi_base)`) because changing either would invalidate the
+  requested 100-point mathematical audit. A network can represent either sign
+  of correction, so this does not restrict learned transition adjustments.

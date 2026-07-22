@@ -50,7 +50,7 @@ def test_required_candidate_features_are_finite_and_action_specific() -> None:
         config["belief"]["action_conditioned_residual"]
     )
     encoded = model.encode_features([port, starboard])
-    assert encoded.shape == (2, 19)
+    assert encoded.shape == (2, 34)
     assert torch.isfinite(encoded).all()
     assert port.target_id == "target_0"
     assert port.predicted_dcpa >= 0.0

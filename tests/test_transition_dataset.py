@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -34,6 +35,20 @@ def test_explicit_transition_dataset_roundtrip_and_cpu_update(tmp_path) -> None:
         not hasattr(record.candidate_features, "behavior_family")
         for record in dataset.records
     )
+    assert all(
+        record.requested_action_id == record.requested_action_index
+        and record.resolved_action_id == record.action_index
+        and record.executed_speed_command == record.applied_longitudinal_command
+        and record.executed_yaw_rate_command == record.applied_yaw_rate_command
+        and record.candidate_features.resolved_action_id == record.resolved_action_id
+        for record in dataset.records
+    )
+    bad_features = replace(
+        dataset.records[0].candidate_features,
+        resolved_action_id=(dataset.records[0].resolved_action_id + 1) % 15,
+    )
+    with pytest.raises(ValueError, match="feature action"):
+        replace(dataset.records[0], candidate_features=bad_features)
     assert any(
         record.requested_action_index != record.action_index
         for record in dataset.records

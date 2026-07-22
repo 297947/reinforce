@@ -23,6 +23,7 @@ class TargetBehaviorKind(str, Enum):
     NON_COOPERATIVE = "NON_COOPERATIVE"
     SUDDEN_SWITCH = "SUDDEN_SWITCH"
     UNSEEN_TEST_BEHAVIOR = "UNSEEN_TEST_BEHAVIOR"
+    RESIDUAL_RESPONSE = "RESIDUAL_RESPONSE"
 
 
 @dataclass(frozen=True)
@@ -45,6 +46,8 @@ class BehaviorContext:
     ownship_position: tuple[float, float]
     ownship_velocity: tuple[float, float]
     ownship_heading: float
+    ownship_speed_command: float = 0.0
+    ownship_yaw_rate_command: float = 0.0
 
 
 def _cpa(context: BehaviorContext) -> tuple[float, float]:
@@ -162,7 +165,13 @@ class DelayedComplianceBehavior(ColregsCompliantBehavior):
 class NonCooperativeBehavior(ColregsCompliantBehavior):
     kind = TargetBehaviorKind.NON_COOPERATIVE
 
+    def __init__(self, *args: Any, hold_course: bool = False, **kwargs: Any):
+        super().__init__(*args, **kwargs)
+        self.hold_course = bool(hold_course)
+
     def command(self, context: BehaviorContext) -> BehaviorCommand:
+        if self.hold_course:
+            return BehaviorCommand(0.0, 0.0)
         compliant = super().command(context)
         if compliant.yaw_rate < 0.0:
             return BehaviorCommand(0.0, self.max_yaw_rate)
@@ -218,6 +227,89 @@ class UnseenTestBehavior(TargetBehavior):
         )
 
 
+class ResidualResponseBehavior(TargetBehavior):
+    """Explicit simulator response mechanisms used only for residual data."""
+
+    kind = TargetBehaviorKind.RESIDUAL_RESPONSE
+
+    def __init__(
+        self,
+        max_acceleration: float,
+        max_yaw_rate: float,
+        response_style: str = "colregs_compliant",
+        delay_steps: int = 4,
+        emergency_distance: float = 10.0,
+        command_threshold: float = 0.04,
+    ):
+        super().__init__(max_acceleration, max_yaw_rate)
+        allowed = {
+            "colregs_compliant",
+            "delayed_compliance",
+            "emergency_close_quarters",
+            "early_give_way_hold",
+            "maneuver_after_inaction",
+            "return_to_course",
+        }
+        if response_style not in allowed:
+            raise ValueError(f"unsupported residual response style {response_style!r}")
+        self.response_style = response_style
+        self.delay_steps = int(delay_steps)
+        self.emergency_distance = float(emergency_distance)
+        self.command_threshold = float(command_threshold)
+        self._maneuver_observed = False
+
+    def reset(self) -> None:
+        self._maneuver_observed = False
+
+    def command(self, context: BehaviorContext) -> BehaviorCommand:
+        yaw = float(context.ownship_yaw_rate_command)
+        speed = float(context.ownship_speed_command)
+        give_way = yaw < -self.command_threshold or speed < -self.command_threshold
+        inactive = abs(yaw) <= self.command_threshold and speed >= -self.command_threshold
+        separation = float(
+            np.linalg.norm(
+                np.asarray(context.ownship_position)
+                - np.asarray(context.target_position)
+            )
+        )
+        if self.response_style == "delayed_compliance" and (
+            context.step_index < self.delay_steps
+        ):
+            return BehaviorCommand(0.0, 0.0)
+        if self.response_style == "emergency_close_quarters":
+            if separation <= self.emergency_distance:
+                return (
+                    BehaviorCommand(-self.max_acceleration, 0.0)
+                    if give_way
+                    else BehaviorCommand(0.0, -self.max_yaw_rate)
+                )
+            return BehaviorCommand(0.0, 0.0)
+        if self.response_style == "early_give_way_hold":
+            return (
+                BehaviorCommand(0.0, 0.0)
+                if give_way
+                else BehaviorCommand(0.0, -self.max_yaw_rate)
+            )
+        if self.response_style == "maneuver_after_inaction":
+            return (
+                BehaviorCommand(0.0, -self.max_yaw_rate)
+                if inactive
+                else BehaviorCommand(0.0, 0.0)
+            )
+        if self.response_style == "return_to_course":
+            if give_way:
+                self._maneuver_observed = True
+                return BehaviorCommand(0.0, -self.max_yaw_rate)
+            if self._maneuver_observed and inactive:
+                return BehaviorCommand(0.0, self.max_yaw_rate)
+            return BehaviorCommand(0.0, 0.0)
+        return (
+            BehaviorCommand(0.0, 0.0)
+            if give_way
+            else BehaviorCommand(0.0, -self.max_yaw_rate)
+        )
+
+
 BEHAVIOR_CLASSES: dict[TargetBehaviorKind, type[TargetBehavior]] = {
     TargetBehaviorKind.CV: CVBehavior,
     TargetBehaviorKind.CA_POSITIVE: CAPositiveBehavior,
@@ -229,6 +321,7 @@ BEHAVIOR_CLASSES: dict[TargetBehaviorKind, type[TargetBehavior]] = {
     TargetBehaviorKind.NON_COOPERATIVE: NonCooperativeBehavior,
     TargetBehaviorKind.SUDDEN_SWITCH: SuddenSwitchBehavior,
     TargetBehaviorKind.UNSEEN_TEST_BEHAVIOR: UnseenTestBehavior,
+    TargetBehaviorKind.RESIDUAL_RESPONSE: ResidualResponseBehavior,
 }
 
 

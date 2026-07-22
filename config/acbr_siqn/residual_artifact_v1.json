@@ -1,0 +1,69 @@
+{
+  "extends": "phase7_training_evaluation.json",
+  "belief": {
+    "action_conditioned_residual": {
+      "architecture_version": 2,
+      "hidden_dimension": 48,
+      "residual_logit_bound": 0.5,
+      "kl_to_base_weight": 0.05,
+      "residual_l2_weight": 0.005
+    }
+  },
+  "prediction": {
+    "trajectory_samples": 256
+  },
+  "training": {
+    "seed": 1101,
+    "action_conditioned_data": {
+      "dataset_version": 3,
+      "learning_rate": 0.002,
+      "batch_size": 64,
+      "smoke_scenarios": ["head_on"],
+      "smoke_seeds": [71],
+      "smoke_episodes_per_scenario": 1,
+      "smoke_updates": 1
+    },
+    "residual_artifact": {
+      "artifact_version": 1,
+      "data_version": 3,
+      "model_architecture_version": 2,
+      "normalization_version": 1,
+      "feature_schema_version": 2,
+      "max_epochs": 100,
+      "early_stopping_patience": 14,
+      "early_stopping_min_delta": 0.0001,
+      "batch_size": 64,
+      "learning_rate": 0.002,
+      "ece_bins": 10,
+      "minimum_responsive_nll_improvement": 0.005,
+      "maximum_independent_nll_degradation": 0.08,
+      "maximum_independent_mean_kl": 0.03,
+      "steps_per_trajectory": 24,
+      "action_schedule": [0, 0, 2, 2, 4, 4, 5, 5, 7, 7, 9, 9, 10, 10, 12, 12, 14, 14, 7, 7, 4, 4, 0, 0],
+      "split_seeds": {
+        "train": [1101, 1102, 1103],
+        "validation": [1201],
+        "test": [1301],
+        "test_unseen": [1401]
+      },
+      "unseen_behavior_families": ["unseen_oscillatory"],
+      "scenarios": [
+        {"id": "responsive_colregs", "behavior_family": "colregs_compliant_response", "responsiveness": "action_responsive", "behavior": "RESIDUAL_RESPONSE", "behavior_parameters": {"response_style": "colregs_compliant"}},
+        {"id": "responsive_delayed", "behavior_family": "delayed_compliance", "responsiveness": "action_responsive", "behavior": "RESIDUAL_RESPONSE", "behavior_parameters": {"response_style": "delayed_compliance", "delay_steps": 4}},
+        {"id": "responsive_emergency", "behavior_family": "emergency_close_quarters", "responsiveness": "action_responsive", "behavior": "RESIDUAL_RESPONSE", "behavior_parameters": {"response_style": "emergency_close_quarters", "emergency_distance": 30.0}},
+        {"id": "responsive_early_give_way", "behavior_family": "maintain_after_early_give_way", "responsiveness": "action_responsive", "behavior": "RESIDUAL_RESPONSE", "behavior_parameters": {"response_style": "early_give_way_hold"}},
+        {"id": "responsive_inaction", "behavior_family": "maneuver_after_inaction", "responsiveness": "action_responsive", "behavior": "RESIDUAL_RESPONSE", "behavior_parameters": {"response_style": "maneuver_after_inaction"}},
+        {"id": "responsive_return", "behavior_family": "return_to_course", "responsiveness": "action_responsive", "behavior": "RESIDUAL_RESPONSE", "behavior_parameters": {"response_style": "return_to_course"}},
+        {"id": "independent_noncooperative", "behavior_family": "non_cooperative_hold", "responsiveness": "action_independent", "behavior": "NON_COOPERATIVE", "behavior_parameters": {"hold_course": true}},
+        {"id": "independent_cv", "behavior_family": "fixed_cv", "responsiveness": "action_independent", "behavior": "CV", "behavior_parameters": {}},
+        {"id": "independent_ca_positive", "behavior_family": "fixed_ca", "responsiveness": "action_independent", "behavior": "CA_POSITIVE", "behavior_parameters": {}},
+        {"id": "independent_ct_right", "behavior_family": "fixed_ct", "responsiveness": "action_independent", "behavior": "CT_RIGHT", "behavior_parameters": {}},
+        {"id": "independent_switch", "behavior_family": "scripted_sudden_switch", "responsiveness": "action_independent", "behavior": "SUDDEN_SWITCH", "behavior_parameters": {"switch_step": 8, "after_behavior": "CT_LEFT"}},
+        {"id": "unseen_oscillation", "behavior_family": "unseen_oscillatory", "responsiveness": "action_independent", "behavior": "UNSEEN_TEST_BEHAVIOR", "behavior_parameters": {"acceleration_frequency": 0.31, "yaw_frequency": 0.17}}
+      ]
+    }
+  },
+  "logging": {
+    "run_name": "residual_artifact_v1"
+  }
+}

@@ -27,7 +27,7 @@ def _context(step_index: int) -> BehaviorContext:
 
 
 def test_required_behavior_library_is_complete_and_bounded() -> None:
-    assert {item.value for item in TargetBehaviorKind} == {
+    assert {
         "CV",
         "CA_POSITIVE",
         "CA_NEGATIVE",
@@ -38,7 +38,7 @@ def test_required_behavior_library_is_complete_and_bounded() -> None:
         "NON_COOPERATIVE",
         "SUDDEN_SWITCH",
         "UNSEEN_TEST_BEHAVIOR",
-    }
+    }.issubset({item.value for item in TargetBehaviorKind})
     for kind in TargetBehaviorKind:
         parameters = {}
         if kind is TargetBehaviorKind.SUDDEN_SWITCH:

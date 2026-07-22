@@ -1,7 +1,9 @@
 .vscode*
+.agents/
+/IQN/
 .venv/
-training*
-test*
+/training*/
+/test*/
 !tests/
 !tests/**
 experiment*
