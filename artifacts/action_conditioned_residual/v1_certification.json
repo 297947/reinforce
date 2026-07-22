@@ -1,0 +1,39 @@
+{
+  "checks": {
+    "C04_persisted_artifact": true,
+    "C09_persisted_artifact": true,
+    "candidate_transition_matrices_differ": true,
+    "independent_not_overconditioned": true,
+    "loaded_target_risk_changes_final_gate_action": true,
+    "mode_frequencies_differ_under_crn": true,
+    "pre_post_save_output_identical": true,
+    "responsive_better_than_base": true,
+    "short_term_risk_differs_with_fixed_ownship_geometry": true,
+    "target_trajectories_differ_under_crn": true
+  },
+  "common_random_numbers": true,
+  "controlled_gate_actions": [
+    0,
+    1
+  ],
+  "independent_mean_kl": 0.013343537211237402,
+  "independent_nll_degradation": -0.024513038377915075,
+  "load_metadata": {
+    "artifact_hash": "2a66d72c674e7c519c8dca5aeb2d9353dc1aec7677907e73cfceabc798c7f515",
+    "git_commit": "7b64ea11b30b919b708a37a4dd9ef9eed8013d8b",
+    "optimizer_steps": 1300,
+    "pre_post_save_max_abs_error": 0.0
+  },
+  "mode_frequency_max_abs_difference": 0.0244140625,
+  "operation": "certify",
+  "ownship_geometry_held_fixed_for_risk_comparison": true,
+  "responsive_nll_improvement": 0.18128199426114577,
+  "selected_action_pair": [
+    4,
+    13
+  ],
+  "short_term_risk_difference": 4.3260164453142504,
+  "status": "PASS",
+  "target_mean_trajectory_max_abs_difference": 0.09317340855718381,
+  "transition_matrix_max_abs_difference": 0.11297720670700073
+}

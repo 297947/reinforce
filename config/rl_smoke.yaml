@@ -1,0 +1,30 @@
+{
+  "extends": "acbr_siqn/residual_artifact_v1.json",
+  "training": {
+    "device": "cpu",
+    "seed": 71,
+    "batch_size": 4,
+    "replay_capacity": 16,
+    "smoke_collection_steps": 8,
+    "smoke_updates": 1,
+    "exploration_epsilon": 0.20,
+    "experiment": {
+      "enabled": false,
+      "require_residual_artifact": true,
+      "total_environment_steps": 8,
+      "warmup_environment_steps": 4,
+      "collection_steps_per_iteration": 4,
+      "updates_per_iteration": 1,
+      "checkpoint_interval_steps": 8,
+      "evaluation_interval_steps": 8,
+      "evaluation_at_start": false,
+      "save_at_end": true
+    }
+  },
+  "belief": {
+    "action_conditioned_transition": true
+  },
+  "logging": {
+    "run_name": "rl_smoke_v1"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "action_alignment_mismatches": 0,
+  "dataset": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\artifacts\\action_conditioned_residual\\residual_dataset_v1.pkl",
+  "dataset_version": 3,
+  "operation": "collect",
+  "record_count": 1344,
+  "split_counts": {
+    "test": 264,
+    "test_unseen": 24,
+    "train": 792,
+    "validation": 264
+  }
+}

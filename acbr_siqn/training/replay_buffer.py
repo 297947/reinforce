@@ -32,6 +32,10 @@ class Transition:
     next_observation: SceneObservation
     terminated: bool
     truncated: bool
+    requested_action: int | None = None
+    resolved_action: int | None = None
+    executed_command: tuple[float, float] | None = None
+    safety_components: tuple[float, float, float] | None = None
     safety_cost_source: str = ACTUAL_SAFETY_COST_SOURCE
     belief_summary: object | None = None
     encounter_phase: str | None = None
@@ -49,6 +53,16 @@ class Transition:
             raise ValueError("transition reward and safety cost must be finite")
         if self.actual_safety_cost < 0.0:
             raise ValueError("actual safety cost must be non-negative")
+        for name in ("requested_action", "resolved_action"):
+            value = getattr(self, name)
+            if value is not None and (not isinstance(value, (int, np.integer)) or not 0 <= int(value) < 15):
+                raise ValueError(f"transition {name} must lie in [0, 15)")
+        if self.executed_command is not None:
+            if len(self.executed_command) != 2 or not np.isfinite(self.executed_command).all():
+                raise ValueError("executed_command must be a finite (speed, yaw-rate) pair")
+        if self.safety_components is not None:
+            if len(self.safety_components) != 3 or not np.isfinite(self.safety_components).all() or any(value < 0.0 for value in self.safety_components):
+                raise ValueError("safety_components must be three finite non-negative values")
         if self.safety_cost_source != ACTUAL_SAFETY_COST_SOURCE:
             raise ValueError(
                 "safety_cost_source must be 'environment_actual'; predicted risk "

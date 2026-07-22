@@ -82,6 +82,7 @@ class Phase7TrainingRunner:
         self.environment: ACBREnv | None = None
         self.coordinator: Phase5DecisionCoordinator | None = None
         self.observation = None
+        self.decision_evidence: list[dict[str, Any]] = []
         self._reset_for_current_stage()
 
     def _reset_for_current_stage(self) -> None:
@@ -146,6 +147,22 @@ class Phase7TrainingRunner:
                 action, emergency_redecision=decision.emergency
             )
             risk = decision.short_term_risk[action]
+            self.decision_evidence.append(
+                {
+                    "environment_step": self.environment_steps,
+                    "task_q_values": list(decision.task_q_values),
+                    "short_term_cvar": [item.upper_tail_cvar for item in decision.short_term_risk],
+                    "predicted_collision_probability": [item.predicted_collision_probability for item in decision.short_term_risk],
+                    "long_term_cvar": list(decision.long_term_cvar),
+                    "short_safe_mask": [index in decision.gate.short_term_safe_actions for index in range(15)],
+                    "long_safe_mask": [index in decision.gate.long_term_safe_actions for index in range(15)],
+                    "final_safe_mask": [index in decision.gate.safe_actions for index in range(15)],
+                    "colregs_scores": list(decision.colregs_scores),
+                    "selected_action": int(decision.gate.selected_action),
+                    "empty_safe_fallback": decision.gate.used_empty_safe_set_fallback,
+                    "emergency": decision.emergency,
+                }
+            )
             behavior_families = sorted(
                 {family for _, family in result.info.target_behaviors}
             )
@@ -158,6 +175,17 @@ class Phase7TrainingRunner:
                     next_observation=result.observation,
                     terminated=result.terminated,
                     truncated=result.truncated,
+                    requested_action=result.info.action.requested_index,
+                    resolved_action=result.info.action.selected_index,
+                    executed_command=(
+                        result.info.action.applied_longitudinal_command,
+                        result.info.action.applied_yaw_rate_command,
+                    ),
+                    safety_components=(
+                        result.info.safety.collision,
+                        result.info.safety.ship_domain_intrusion,
+                        result.info.safety.dangerous_cpa,
+                    ),
                     belief_summary=self.observation.belief_summaries,
                     encounter_phase=",".join(
                         sorted({context.phase.value for context in decision.rule_contexts})
@@ -252,6 +280,10 @@ class Phase7TrainingRunner:
             auxiliary_models={
                 "action_conditioned_transition": self.action_conditioned_model
             },
+            auxiliary_optimizers={
+                "task_optimizer": self.trainer.task_optimizer,
+                "safety_optimizer": self.trainer.safety_optimizer,
+            },
             training_state=training_state,
         )
         return checkpoint_identifier(path)
@@ -267,6 +299,10 @@ class Phase7TrainingRunner:
             map_location=self.device,
             auxiliary_models={
                 "action_conditioned_transition": self.action_conditioned_model
+            },
+            auxiliary_optimizers={
+                "task_optimizer": self.trainer.task_optimizer,
+                "safety_optimizer": self.trainer.safety_optimizer,
             },
         )
         if metadata["resolved_config"] != self.config:

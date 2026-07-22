@@ -1,0 +1,29 @@
+........................................................................ [ 60%]
+...............................................                          [100%]
+============================== warnings summary ===============================
+tests/test_legacy_baseline.py: 587 warnings
+  C:\Users\86183\Desktop\Multi_Robot_Distributional_RL_Navigation\marinenav_env\envs\utils\robot.py:114: PendingDeprecationWarning: the matrix subclass is not the recommended way to represent matrices or deal with linear algebra (see https://docs.scipy.org/doc/numpy/user/numpy-for-matlab-users.html). Please adjust your code to use regular ndarray.
+    R_wr = np.matrix([[np.cos(self.theta),-np.sin(self.theta)],[np.sin(self.theta),np.cos(self.theta)]])
+
+tests/test_legacy_baseline.py: 587 warnings
+  C:\Users\86183\Desktop\Multi_Robot_Distributional_RL_Navigation\marinenav_env\envs\utils\robot.py:115: PendingDeprecationWarning: the matrix subclass is not the recommended way to represent matrices or deal with linear algebra (see https://docs.scipy.org/doc/numpy/user/numpy-for-matlab-users.html). Please adjust your code to use regular ndarray.
+    t_wr = np.matrix([[self.x],[self.y]])
+
+tests/test_legacy_baseline.py: 11974 warnings
+  C:\Users\86183\Desktop\Multi_Robot_Distributional_RL_Navigation\.venv\lib\site-packages\numpy\matrixlib\defmatrix.py:70: PendingDeprecationWarning: the matrix subclass is not the recommended way to represent matrices or deal with linear algebra (see https://docs.scipy.org/doc/numpy/user/numpy-for-matlab-users.html). Please adjust your code to use regular ndarray.
+    return matrix(data, dtype=dtype, copy=False)
+
+tests/test_legacy_baseline.py: 2400 warnings
+  C:\Users\86183\Desktop\Multi_Robot_Distributional_RL_Navigation\marinenav_env\envs\marinenav_env.py:429: PendingDeprecationWarning: the matrix subclass is not the recommended way to represent matrices or deal with linear algebra (see https://docs.scipy.org/doc/numpy/user/numpy-for-matlab-users.html). Please adjust your code to use regular ndarray.
+    v_radial = np.matrix([[core.x-x],[core.y-y]])
+
+tests/test_legacy_baseline.py: 1500 warnings
+  C:\Users\86183\Desktop\Multi_Robot_Distributional_RL_Navigation\marinenav_env\envs\marinenav_env.py:444: PendingDeprecationWarning: the matrix subclass is not the recommended way to represent matrices or deal with linear algebra (see https://docs.scipy.org/doc/numpy/user/numpy-for-matlab-users.html). Please adjust your code to use regular ndarray.
+    rotation = np.matrix([[0., 1.],[-1., 0]])
+
+tests/test_legacy_baseline.py: 900 warnings
+  C:\Users\86183\Desktop\Multi_Robot_Distributional_RL_Navigation\marinenav_env\envs\marinenav_env.py:442: PendingDeprecationWarning: the matrix subclass is not the recommended way to represent matrices or deal with linear algebra (see https://docs.scipy.org/doc/numpy/user/numpy-for-matlab-users.html). Please adjust your code to use regular ndarray.
+    rotation = np.matrix([[0., -1.],[1., 0]])
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+119 passed, 17948 warnings in 33.80s

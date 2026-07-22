@@ -54,9 +54,20 @@ class Phase2Trainer:
         self.quantile_kappa = float(config["safety_iqn"]["quantile_huber_kappa"])
         self.num_tau = int(config["safety_iqn"]["default_num_tau"])
         self.num_target_tau = int(config["safety_iqn"]["target_num_tau"])
-        self.optimizer = torch.optim.Adam(
-            self.policy.parameters(), lr=float(training["learning_rate"])
+        # Keep separate optimizers so Smoke B/C can prove one learner is
+        # updated while the other learner is frozen. ``optimizer`` remains a
+        # compatibility alias for legacy callers and checkpoint tests.
+        self.task_optimizer = torch.optim.Adam(
+            list(self.policy.shared_encoder.parameters())
+            + list(self.policy.task_head.parameters()),
+            lr=float(training["learning_rate"]),
         )
+        self.safety_optimizer = torch.optim.Adam(
+            list(self.policy.shared_encoder.parameters())
+            + list(self.policy.safety_head.parameters()),
+            lr=float(training["learning_rate"]),
+        )
+        self.optimizer = self.task_optimizer
         self.rng = np.random.default_rng(int(training["seed"]))
         self.training_step = 0
 
@@ -123,7 +134,7 @@ class Phase2Trainer:
         ).unsqueeze(-1)
         bootstrap = self._bootstrap_mask(transitions)
 
-        self.optimizer.zero_grad(set_to_none=True)
+        self.task_optimizer.zero_grad(set_to_none=True)
         q_values = self.policy.task_values(observations)
         selected_q = q_values.gather(1, actions.unsqueeze(-1))
         with torch.no_grad():
@@ -136,7 +147,7 @@ class Phase2Trainer:
             raise FloatingPointError("task loss is NaN or infinite")
         loss.backward()
         nn.utils.clip_grad_norm_(self.policy.parameters(), self.gradient_clip_norm)
-        self.optimizer.step()
+        self.task_optimizer.step()
         self.training_step += 1
         return float(loss.detach().cpu())
 
@@ -153,7 +164,7 @@ class Phase2Trainer:
         costs = self.immediate_safety_costs(transitions, self.device)
         bootstrap = self._bootstrap_mask(transitions)
 
-        self.optimizer.zero_grad(set_to_none=True)
+        self.safety_optimizer.zero_grad(set_to_none=True)
         quantiles, taus = self.policy.safety_quantiles(
             observations, num_tau=self.num_tau
         )
@@ -180,7 +191,7 @@ class Phase2Trainer:
         )
         loss.backward()
         nn.utils.clip_grad_norm_(self.policy.parameters(), self.gradient_clip_norm)
-        self.optimizer.step()
+        self.safety_optimizer.step()
         self.training_step += 1
         return float(loss.detach().cpu())
 
@@ -202,3 +213,13 @@ class Phase2Trainer:
         safety_loss = self.update_safety(transitions)
         self.soft_update_target()
         return Phase2Losses(task_loss=task_loss, safety_loss=safety_loss)
+
+    def update_task_from_replay(self, replay) -> float:
+        """Run only the navigation Task-DQN update on one replay batch."""
+
+        return self.update_task(replay.sample())
+
+    def update_safety_from_replay(self, replay) -> float:
+        """Run only the actual-cost Safety-IQN update on one replay batch."""
+
+        return self.update_safety(replay.sample())

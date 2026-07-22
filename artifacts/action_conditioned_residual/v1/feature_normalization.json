@@ -1,0 +1,11 @@
+{
+  "continuous_scales": {
+    "executed_speed_command": 0.4,
+    "executed_yaw_rate_command": 0.5235987755982988,
+    "predicted_dcpa": 3.0,
+    "predicted_tcpa": 20.0,
+    "relative_bearing": 3.141592653589793
+  },
+  "feature_clip": 3.0,
+  "normalization_version": 1
+}
