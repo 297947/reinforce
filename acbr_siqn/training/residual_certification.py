@@ -29,6 +29,7 @@ from acbr_siqn.evaluation.oracle import OracleSnapshotProvider
 from acbr_siqn.risk.candidate_features import CandidateEncounterFeatureBuilder
 from acbr_siqn.risk.candidate_rollout import CandidateOwnshipRollout
 from acbr_siqn.risk.short_term_risk import ShortTermRiskEvaluator
+from acbr_siqn.policy.decision_gate import DualTimescaleDecisionGate
 from acbr_siqn.training.checkpointing import current_git_commit
 from acbr_siqn.training.residual_trainer import ActionConditionedResidualTrainer
 from acbr_siqn.training.transition_dataset import (
@@ -826,6 +827,21 @@ def certify_loaded_artifact(
             np.max(np.abs(left_risk.cost_samples - right_risk.cost_samples)),
         )
     )
+    left_scalar = float(left_risk.cost_samples.mean())
+    right_scalar = float(right_risk.cost_samples.mean())
+    controlled_threshold = 0.5 * (left_scalar + right_scalar)
+    gate_config = copy.deepcopy(config["safety_gate"])
+    gate_config["short_term_cvar_threshold"] = max(controlled_threshold, 1.0e-9)
+    gate_config["collision_probability_threshold"] = 1.0
+    gate = DualTimescaleDecisionGate(gate_config)
+    low_high = [min(left_scalar, right_scalar), max(left_scalar, right_scalar)]
+    high_low = list(reversed(low_high))
+    first_gate_action = gate.select(
+        low_high, [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [100.0, 10.0]
+    ).selected_action
+    second_gate_action = gate.select(
+        high_low, [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [100.0, 10.0]
+    ).selected_action
     checks = {
         "pre_post_save_output_identical": load_metadata["pre_post_save_max_abs_error"] == 0.0,
         "responsive_better_than_base": responsive_improvement
@@ -838,6 +854,8 @@ def certify_loaded_artifact(
         "mode_frequencies_differ_under_crn": mode_frequency_difference > 0.0,
         "target_trajectories_differ_under_crn": trajectory_distribution_difference > 0.0,
         "short_term_risk_differs_with_fixed_ownship_geometry": short_term_risk_difference > 0.0,
+        "loaded_target_risk_changes_final_gate_action": first_gate_action
+        != second_gate_action,
     }
     checks["C04_persisted_artifact"] = all(
         checks[key]
@@ -848,9 +866,11 @@ def certify_loaded_artifact(
             "short_term_risk_differs_with_fixed_ownship_geometry",
         )
     )
-    checks["C09_persisted_artifact"] = checks["C04_persisted_artifact"] and checks[
-        "pre_post_save_output_identical"
-    ]
+    checks["C09_persisted_artifact"] = (
+        checks["C04_persisted_artifact"]
+        and checks["pre_post_save_output_identical"]
+        and checks["loaded_target_risk_changes_final_gate_action"]
+    )
     return {
         "status": "PASS" if all(checks.values()) else "FAIL",
         "checks": checks,
@@ -863,6 +883,7 @@ def certify_loaded_artifact(
         "mode_frequency_max_abs_difference": mode_frequency_difference,
         "target_mean_trajectory_max_abs_difference": trajectory_distribution_difference,
         "short_term_risk_difference": short_term_risk_difference,
+        "controlled_gate_actions": [first_gate_action, second_gate_action],
         "common_random_numbers": True,
         "ownship_geometry_held_fixed_for_risk_comparison": True,
     }
