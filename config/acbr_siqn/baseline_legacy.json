@@ -1,0 +1,9 @@
+{
+  "mode": "legacy",
+  "training_config": "config/config_IQN.json",
+  "dqn_checkpoint": "pretrained_models/DQN/seed_9",
+  "iqn_checkpoint": "pretrained_models/IQN/seed_9",
+  "device": "cpu",
+  "smoke_steps": 5,
+  "seed": 7
+}

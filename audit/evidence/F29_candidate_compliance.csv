@@ -1,0 +1,4 @@
+case,reference,production,absolute_error,relative_error,responsibility,phase
+stand_on_early_starboard,1.0,1.0,0.0,0.0,STAND_ON,NORMAL_MANEUVER
+stand_on_late_port,0.0,0.0,0.0,0.0,STAND_ON,NORMAL_MANEUVER
+no_risk_phase,1.0,1.0,0.0,0.0,STAND_ON,NO_RISK

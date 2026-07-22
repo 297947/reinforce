@@ -1,0 +1,4 @@
+case,reference_selected,production_selected,reference_short,production_short,reference_long,production_long,reference_safe,production_safe,reference_normalized,production_normalized,pass
+intersection_high_unsafe_q,2,2,"[0, 2]","[0, 2]","[1, 2]","[1, 2]",[2],[2],"[2.0, 1.5, 0.5]","[2.0, 1.5, 0.5]",True
+colregs_then_q,2,2,"[0, 1, 2]","[0, 1, 2]","[0, 1, 2]","[0, 1, 2]","[0, 1, 2]","[0, 1, 2]","[0.5, 0.5, 0.5]","[0.5, 0.5, 0.5]",True
+empty_safe,1,1,[],[],[],[],[],[],"[2.0, 1.5, 3.2]","[2.0, 1.5, 3.2]",True

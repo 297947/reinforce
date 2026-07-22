@@ -1,0 +1,11 @@
+{
+  "extends": "phase7_training_evaluation.json",
+  "training": {
+    "experiment": {
+      "enabled": true
+    }
+  },
+  "logging": {
+    "run_name": "phase7_experiment_smoke"
+  }
+}

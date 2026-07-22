@@ -1,0 +1,81 @@
+{
+  "extends": "phase7_training_evaluation.json",
+  "environment": {
+    "max_episode_steps": 240,
+    "spawn_jitter": 0.5
+  },
+  "prediction": {
+    "horizon_steps": 24,
+    "trajectory_samples": 128
+  },
+  "training": {
+    "seed": 101,
+    "batch_size": 64,
+    "replay_capacity": 200000,
+    "smoke_collection_steps": 64,
+    "action_conditioned_data": {
+      "batch_size": 64,
+      "smoke_scenarios": [
+        "head_on",
+        "starboard_crossing",
+        "port_crossing",
+        "overtaking",
+        "delayed_maneuver"
+      ],
+      "smoke_seeds": [101]
+    },
+    "curriculum": {
+      "stages": [
+        {
+          "name": "single_nominal",
+          "start_step": 0,
+          "target_count": 1,
+          "behavior_families": ["CV", "CA_POSITIVE", "CA_NEGATIVE", "CT_LEFT", "CT_RIGHT"],
+          "spawn_jitter": 0.1
+        },
+        {
+          "name": "mode_switch",
+          "start_step": 100000,
+          "target_count": 2,
+          "behavior_families": ["CV", "SUDDEN_SWITCH", "DELAYED_COMPLIANCE"],
+          "spawn_jitter": 0.3
+        },
+        {
+          "name": "mixed_traffic",
+          "start_step": 300000,
+          "target_count": 4,
+          "behavior_families": ["CV", "CA_POSITIVE", "CA_NEGATIVE", "CT_LEFT", "CT_RIGHT", "COLREGS_COMPLIANT", "DELAYED_COMPLIANCE", "SUDDEN_SWITCH"],
+          "spawn_jitter": 0.5
+        }
+      ]
+    },
+    "experiment": {
+      "enabled": true,
+      "require_residual_artifact": true,
+      "total_environment_steps": 1000000,
+      "warmup_environment_steps": 4096,
+      "collection_steps_per_iteration": 256,
+      "updates_per_iteration": 64,
+      "checkpoint_interval_steps": 25000,
+      "evaluation_interval_steps": 25000,
+      "evaluation_at_start": false,
+      "save_at_end": true
+    }
+  },
+  "evaluation": {
+    "seeds": [101, 102, 103, 104, 105],
+    "periodic_scenario_ids": [
+      "head_on",
+      "starboard_crossing",
+      "port_crossing",
+      "overtaking",
+      "delayed_maneuver",
+      "non_compliance"
+    ],
+    "periodic_seeds": [101, 102, 103, 104, 105],
+    "scenario_episode_steps_override": 240
+  },
+  "logging": {
+    "run_name": "phase7_research_seed101"
+  }
+}

@@ -1,5 +1,123 @@
 # Multi Robot Distributional RL Navigation
 
+## ACBR-SIQN extension status
+
+This repository now also contains the incremental research implementation of
+**ACBR-SIQN: Action-Conditioned Belief-Risk Safety Implicit Quantile Network**
+for one learned ownship operating among independently controlled target vessels.
+The original ICRA 2024 baseline below, its commands, and its pretrained models
+remain available.
+
+Implemented and CPU smoke-tested so far:
+
+- Phase 0 baseline preservation, audit, deterministic seeding, and tests;
+- Phase 1 single-ownship environment and independent target policies;
+- configured 3 x 5 (15) maneuver actions with hold, hysteresis, rate limits,
+  and emergency interruption;
+- separate navigation reward, actual one-step safety cost, and COLREGs
+  diagnostic score;
+- Phase 2 masked target-set encoding with one shared scene encoder;
+- scalar dueling Double DQN task values and a separate safety-cost IQN;
+- versioned replay transitions, CPU optimizer updates, and versioned
+  checkpoints;
+- Phase 3 duration-aware maneuver transitions, five Gaussian nominal-mode
+  filters, and an explicit Student-t UNKNOWN mode;
+- log-space posterior normalization, probabilistic switch inference, belief
+  entropy, state covariance, and deterministic calibration checks;
+- Phase 4 duration-aware future mode sequences, belief-conditioned target
+  trajectory sampling, and all fifteen ownship candidate rollouts;
+- asymmetric ship-domain and hull/static-obstacle costs, common random numbers,
+  empirical short-horizon cost distributions, upper-tail CVaR, and predicted
+  collision probability;
+- Phase 5 short- and long-timescale safe sets, their strict intersection, and
+  minimum-normalized-violation empty-set fallback;
+- separated COLREGs encounter classification, responsibility, phase,
+  compliance estimate, candidate rule score, emergency override, and
+  lexicographic safe action selection;
+- Phase 6 candidate-action encounter features and a zero-initialized,
+  bounded residual over duration-aware target-mode transition logits;
+- action-conditioned/action-independent ablation switching, shared random
+  variates across candidates, and explicit supervised residual-loss interface;
+- Phase 7 configuration-driven curriculum, canonical maritime scenario suite,
+  mechanism-level seen/validation/unseen behavior-family partitions;
+- reproducible gated collection and task/safety updates, extended checkpoints,
+  normal/oracle evaluation separation, metric aggregation, and JSON reports;
+- versioned explicit simulator mode-transition datasets, a separated residual
+  optimizer/artifact, exact-config replay/curriculum/RNG resume, and relative
+  config inheritance with a research-scale template;
+- ID-aligned maneuver-belief features consumed by the shared task-Q/safety-IQN
+  encoder, plus a checkpoint-incompatible no-belief ablation;
+- an exact environment-step budget runner with mid-episode resume, automatic
+  checkpoints, RNG-isolated periodic evaluation, JSONL events, and manifests.
+
+Not yet validated: converged training, unseen-family generalization,
+calibrated predictive safety, COLREGs performance, or any scientific
+performance claim. Smoke-test success is not a training result.
+
+### Phase 0-7 installation and checks
+
+Create a Python environment and install `requirements-smoke.txt`. On Windows,
+run the following from the repository root:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-smoke.txt
+.\.venv\Scripts\python.exe scripts\smoke_baseline.py
+.\.venv\Scripts\python.exe scripts\smoke_phase1.py --config config\acbr_siqn\phase1_single_ego.json --steps 20
+.\.venv\Scripts\python.exe scripts\smoke_phase2.py --config config\acbr_siqn\phase2_safety_iqn.json
+.\.venv\Scripts\python.exe scripts\smoke_phase3.py --config config\acbr_siqn\phase3_open_set_belief.json --steps 20
+.\.venv\Scripts\python.exe scripts\smoke_phase4.py --config config\acbr_siqn\phase4_short_term_risk.json
+.\.venv\Scripts\python.exe scripts\smoke_phase5.py --config config\acbr_siqn\phase5_safety_colregs.json
+.\.venv\Scripts\python.exe scripts\smoke_phase6.py --config config\acbr_siqn\phase6_action_conditioned.json
+.\.venv\Scripts\python.exe scripts\smoke_phase7.py --config config\acbr_siqn\phase7_training_evaluation.json
+.\.venv\Scripts\python.exe scripts\smoke_phase7_transition_data.py --config config\acbr_siqn\phase7_training_evaluation.json
+.\.venv\Scripts\python.exe scripts\smoke_phase7_experiment.py
+.\.venv\Scripts\python.exe -m pytest tests -q
+```
+
+The original full training command is documented below. The Phase 2 script
+collects a short replay and executes one task and one safety optimizer update.
+The Phase 3 script validates online belief updates and a compatible task-model
+forward. Phase 4 validates all-action stochastic short-term risk, Phase 5
+validates one complete gated decision, and Phase 6 validates the conditioned
+transition and its disabled ablation. Phase 7 validates one bounded
+collection/update/checkpoint/evaluation chain. The experiment smoke additionally
+checks exact budget and mid-episode resume. Smoke scripts do not produce a
+scientifically trained policy.
+See `docs/implementation_plan.md`,
+`docs/migration_from_baseline.md`, and `docs/assumptions.md` for configuration,
+API contracts, and known limitations.
+
+The bounded Phase 7 training and evaluation CLI is:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\run_phase7.py train --config config\acbr_siqn\phase7_training_evaluation.json --checkpoint logs\phase7.pt --collection-steps 100 --updates 10
+.\.venv\Scripts\python.exe scripts\run_phase7.py train --resume --config config\acbr_siqn\phase7_training_evaluation.json --checkpoint logs\phase7.pt --collection-steps 100 --updates 10
+.\.venv\Scripts\python.exe scripts\run_phase7.py train --resume --residual-artifact logs\transition_residual.pt --config config\acbr_siqn\phase7_training_evaluation.json --checkpoint logs\phase7.pt --collection-steps 100 --updates 10
+.\.venv\Scripts\python.exe scripts\run_phase7.py evaluate --config config\acbr_siqn\phase7_training_evaluation.json --checkpoint logs\phase7.pt --report logs\phase7_evaluation.json
+.\.venv\Scripts\python.exe scripts\run_phase7.py oracle-evaluate --config config\acbr_siqn\phase7_training_evaluation.json --checkpoint logs\phase7.pt --report logs\phase7_oracle.json
+.\.venv\Scripts\python.exe scripts\run_phase7_transition_data.py collect --config config\acbr_siqn\phase7_training_evaluation.json --dataset logs\mode_transitions.pkl --scenarios head_on --seeds 71
+.\.venv\Scripts\python.exe scripts\run_phase7_transition_data.py train --config config\acbr_siqn\phase7_training_evaluation.json --dataset logs\mode_transitions.pkl --artifact logs\transition_residual.pt --updates 1
+```
+
+The automatic research-budget entry point is:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\run_phase7_experiment.py --config config\acbr_siqn\phase7_research_template.json --residual-artifact logs\transition_residual.pt
+```
+
+Resume with the same config/output directory and `--resume CHECKPOINT`. The
+research template requires the explicitly trained residual artifact on a new
+run; resumed checkpoints already contain it. Use
+`phase7_research_no_belief.json` for the learned-policy belief ablation.
+
+Evaluation reports embed the resolved configuration, seeds, episode count,
+checkpoint content hash, means, sample standard deviations, and 95% confidence
+intervals. Running these commands does not by itself establish scientific
+validity; experimental scale and trained checkpoints remain the user's choice.
+`config/acbr_siqn/phase7_research_template.json` is a validated inheriting
+starting point only; loading it does not run its configured experiment budget.
+
 This repository contains the code implementation of our ICRA 2024 paper [here](https://arxiv.org/abs/2402.11799). We proposed a Distributional Reinforcement Learning (Distributional RL) based decentralized multi-robot collision avoidance method for Autonomous Surface Vehicles, which can work safely in congested waters with unknown current disturbances. Each vehicle equipped with the trained agent makes independent action decisions based on (1) ego observation of surrounding objects including static obstacles and other vehicles, and (2) level of risk sensitivity. The performance of our approach is shown in the video [here](https://robustfieldautonomylab.github.io/Lin_ICRA24_Video.mp4).
 
 <p align="center">

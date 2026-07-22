@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "mode": "acbr_phase4",
+  "environment": {
+    "width": 50.0,
+    "height": 50.0,
+    "max_episode_steps": 120,
+    "integration_dt": 0.05,
+    "integration_substeps": 10,
+    "spawn_jitter": 0.0,
+    "static_obstacles": [
+      {"position": [15.0, 30.0], "radius": 1.0}
+    ],
+    "current": [0.0, 0.0]
+  },
+  "ownship": {
+    "start": [5.0, 25.0],
+    "goal": [45.0, 25.0],
+    "heading": 0.0,
+    "speed": 1.2,
+    "length": 1.0,
+    "width": 0.5,
+    "collision_radius": 0.8,
+    "goal_radius": 2.0,
+    "max_speed": 2.0,
+    "drag_coefficient": 0.2
+  },
+  "target_vessels": {
+    "max_acceleration": 0.3,
+    "max_yaw_rate": 0.35,
+    "default_length": 1.0,
+    "default_width": 0.5,
+    "default_collision_radius": 0.8,
+    "default_max_speed": 2.0,
+    "default_drag_coefficient": 0.0,
+    "history_length": 6,
+    "vessels": [
+      {
+        "id": "target_0",
+        "position": [18.0, 25.0],
+        "heading": 3.141592653589793,
+        "speed": 1.0,
+        "behavior": "SUDDEN_SWITCH",
+        "behavior_parameters": {"switch_step": 8, "after_behavior": "CT_RIGHT"}
+      },
+      {
+        "id": "target_1",
+        "position": [12.0, 18.0],
+        "heading": 1.5707963267948966,
+        "speed": 1.1,
+        "behavior": "UNSEEN_TEST_BEHAVIOR",
+        "behavior_parameters": {
+          "acceleration_frequency": 0.31,
+          "yaw_frequency": 0.17
+        }
+      }
+    ]
+  },
+  "action_space": {
+    "longitudinal_commands": {
+      "decelerate": -0.4,
+      "maintain": 0.0,
+      "accelerate": 0.4
+    },
+    "yaw_rate_commands": {
+      "hard_port": 0.5235987755982988,
+      "soft_port": 0.2617993877991494,
+      "straight": 0.0,
+      "soft_starboard": -0.2617993877991494,
+      "hard_starboard": -0.5235987755982988
+    },
+    "max_longitudinal_command_delta": 0.2,
+    "max_yaw_rate_command_delta": 0.17453292519943295,
+    "minimum_action_hold_steps": 2,
+    "switch_hysteresis_steps": 2,
+    "emergency_distance": 2.5,
+    "emergency_bypasses_rate_limits": false
+  },
+  "observation": {
+    "range": 30.0,
+    "max_targets": 8,
+    "max_static_obstacles": 5,
+    "include_true_behavior": false
+  },
+  "belief": {
+    "enabled": true,
+    "action_conditioned_transition": false,
+    "mode_names": [
+      "CV",
+      "CA_POSITIVE",
+      "CA_NEGATIVE",
+      "CT_LEFT",
+      "CT_RIGHT",
+      "UNKNOWN"
+    ],
+    "initial_unknown_probability": 0.1,
+    "student_t_degrees_of_freedom": 3.0,
+    "initial_covariance": 0.25,
+    "position_process_std": 0.04,
+    "velocity_process_std": 0.06,
+    "position_observation_std": 0.05,
+    "velocity_observation_std": 0.04,
+    "unknown_process_scale": 3.0,
+    "covariance_floor": 0.000001,
+    "transition": {
+      "nominal_stay_probability": 0.92,
+      "unknown_stay_probability": 0.8,
+      "duration_persistence_strength": 0.06,
+      "duration_time_constant": 6.0,
+      "maximum_stay_probability": 0.985,
+      "unknown_entry_weight": 0.35,
+      "probability_floor": 0.000000001
+    }
+  },
+  "prediction": {
+    "enabled": true,
+    "horizon_steps": 12,
+    "time_step_seconds": 0.5,
+    "trajectory_samples": 32,
+    "position_noise_std": 0.04,
+    "velocity_noise_std": 0.03,
+    "unknown_acceleration_std": 0.3,
+    "unknown_yaw_rate_std": 0.35,
+    "apply_command_rate_limits": true
+  },
+  "ship_domain": {
+    "phase1_radius": 5.0,
+    "fore": 6.0,
+    "aft": 3.0,
+    "port": 4.0,
+    "starboard": 5.0
+  },
+  "short_term_risk": {
+    "enabled": true,
+    "cpa_horizon_seconds": 20.0,
+    "dangerous_dcpa": 3.0,
+    "upper_tail_beta": 0.9,
+    "collision_cost": 1.0,
+    "domain_intrusion_cost": 0.25,
+    "static_obstacle_cost": 0.5,
+    "static_safety_distance": 1.5,
+    "discount_factor": 0.99,
+    "multi_vessel_aggregation": "logsumexp",
+    "logsumexp_eta": 1.0
+  },
+  "task_network": {
+    "enabled": true,
+    "action_count": 15,
+    "head_hidden_dimension": 64,
+    "shared_encoder": {
+      "fixed_hidden_dimension": 64,
+      "target_hidden_dimension": 32,
+      "target_embedding_dimension": 32,
+      "scene_embedding_dimension": 64
+    }
+  },
+  "safety_iqn": {
+    "enabled": true,
+    "hidden_dimension": 64,
+    "cosine_embedding_dimension": 32,
+    "default_num_tau": 8,
+    "target_num_tau": 8,
+    "evaluation_num_tau": 32,
+    "upper_tail_beta": 0.9,
+    "quantile_huber_kappa": 1.0
+  },
+  "safety_gate": {"enabled": false},
+  "colregs": {
+    "phase1_diagnostic_range": 15.0,
+    "score_tolerance": 0.05
+  },
+  "reward": {
+    "goal_progress_scale": 1.0,
+    "goal_completion": 100.0,
+    "time_cost": -0.1,
+    "energy_cost_scale": 0.02,
+    "action_smoothness_scale": 0.05
+  },
+  "safety_cost": {
+    "collision": 1.0,
+    "ship_domain_intrusion": 0.25,
+    "dangerous_cpa": 0.25
+  },
+  "training": {
+    "device": "cpu",
+    "seed": 43,
+    "batch_size": 8,
+    "replay_capacity": 128,
+    "learning_rate": 0.0003,
+    "task_gamma": 0.99,
+    "safety_gamma": 0.99,
+    "target_update_tau": 0.01,
+    "gradient_clip_norm": 10.0,
+    "bootstrap_on_truncation": true,
+    "smoke_collection_steps": 20,
+    "smoke_updates": 1
+  },
+  "evaluation": {"oracle": false},
+  "logging": {"directory": "logs", "level": "INFO"}
+}

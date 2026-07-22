@@ -1,0 +1,9 @@
+case,sample,reference_scenario_cost,production_scenario_cost,absolute_error,reference_collision_probability,production_collision_probability
+two_target_spec_logsumexp,0,7.152141696751273,7.152141696751273,0.0,0.75,0.75
+two_target_spec_logsumexp,1,7.075333463734244,7.075333463734244,0.0,0.75,0.75
+two_target_spec_logsumexp,2,5.505773844213517,5.505773844213517,0.0,0.75,0.75
+two_target_spec_logsumexp,3,2.992320302542159,2.992320302542159,0.0,0.75,0.75
+F16_A,-1,1.0,1.0,0.0,nan,nan
+F16_B,-1,15.0,15.0,0.0,nan,nan
+F12_power,-1,"[0.140625, 0.0625, 0.015625]","[0.140625, 0.0625, 0.015625]",0.0,0.0,0.0
+F14_power,-1,"[0.28125, 0.125, 0.0]","[0.28125, 0.125, 0.0]",0.0,0.0,0.0

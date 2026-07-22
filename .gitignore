@@ -1,8 +1,13 @@
 .vscode*
+.venv/
 training*
 test*
+!tests/
+!tests/**
 experiment*
 __pycache__
 marine_env/marine_env.egg-info/
 *.png
 *.mp4
+logs/*
+!logs/.gitkeep

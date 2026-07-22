@@ -1,0 +1,6 @@
+# Verified Phase 0/1 CPU smoke-test environment (legacy declaration remains in system_requirements)
+numpy>=1.21,<2
+scipy>=1.7,<2
+torch>=1.12
+gym==0.26.2
+pytest>=8,<10

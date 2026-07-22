@@ -1,0 +1,4 @@
+case,reference_actual_cost,production_actual_cost,absolute_error,prediction_horizon,trajectory_samples,short_beta
+formula,0.0625,0.0625,0.0,4,4,0.9
+prediction_invariance,0.0625,0.0625,0.0,2,3,0.5
+prediction_invariance,0.0625,0.0625,0.0,9,31,0.95

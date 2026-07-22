@@ -1,0 +1,19 @@
+
+======== eval schedule ========
+num of cooperative agents:  3
+num of non-cooperative agents:  0
+num of cores:  4
+num of obstacles:  4
+min start goal dis:  40.0
+======== eval schedule ========
+
+Evaluating all agents on episode  0
+Evaluating all agents on episode  1
+Evaluating all agents on episode  2
+Evaluating all agents on episode  3
+Evaluating all agents on episode  4
+Evaluating all agents on episode  5
+Evaluating all agents on episode  6
+Evaluating all agents on episode  7
+Evaluating all agents on episode  8
+Evaluating all agents on episode  9

@@ -1,0 +1,2 @@
+beta,tau_min,tau_max,all_in_upper_tail,reference_cvar_B,production_cvar_B
+0.9,0.9000637531280518,0.9997997879981995,True,15.0,15.0

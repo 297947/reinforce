@@ -1,0 +1,11 @@
+{
+  "extends": "phase7_research_template.json",
+  "observation": {
+    "learned_belief_features": {
+      "enabled": false
+    }
+  },
+  "logging": {
+    "run_name": "phase7_research_no_belief_seed101"
+  }
+}
