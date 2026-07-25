@@ -1,0 +1,4 @@
+_base: base.yaml
+method: iqn_rn
+risk_variant: risk_neutral
+alpha_min: 1.0

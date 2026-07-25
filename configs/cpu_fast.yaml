@@ -1,0 +1,8 @@
+_base: tmi_iqn.yaml
+cpu_threads: 4
+batch_size: 32
+num_quantiles_train: 16
+num_quantiles_action: 16
+train_frequency: 4
+gradient_steps: 1
+render_train: false

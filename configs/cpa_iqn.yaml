@@ -1,0 +1,4 @@
+_base: base.yaml
+method: cpa_iqn
+risk_variant: cpa
+enabled: false

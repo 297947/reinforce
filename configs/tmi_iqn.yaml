@@ -1,0 +1,3 @@
+_base: base.yaml
+method: tmi_iqn
+risk_variant: tmi

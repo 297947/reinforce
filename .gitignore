@@ -13,3 +13,6 @@ marine_env/marine_env.egg-info/
 *.mp4
 logs/*
 !logs/.gitkeep
+runs/
+reports/
+.pytest_cache/

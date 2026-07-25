@@ -1,0 +1,4 @@
+_base: base.yaml
+method: iqn_fixed
+risk_variant: fixed
+fixed_alpha: 0.25

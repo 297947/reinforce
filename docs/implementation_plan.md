@@ -1,5 +1,13 @@
 # ACBR-SIQN implementation plan
 
+> 2026-07-25 scope note: the user-requested TMI-IQN paper implementation is a
+> separate method and takes precedence over the earlier ACBR-SIQN roadmap for
+> this branch. Its repository audit, tensor contracts, formula mapping,
+> configuration migration and tests are recorded in
+> `docs/TMI_IQN_AUDIT.md` and `docs/TMI_IQN_IMPLEMENTATION.md`. Existing ACBR
+> modules are preserved and used only where their environment contracts do not
+> alter TMI semantics.
+
 ## Audit snapshot
 
 Audit date: 2026-07-21. The repository was inspected before new algorithm code was

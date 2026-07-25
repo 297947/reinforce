@@ -1,0 +1,127 @@
+method: tmi_iqn
+seed: 2026
+device: cpu
+cpu_threads: 4
+num_episodes: 2000
+max_steps_per_episode: 300
+batch_size: 64
+replay_capacity: 200000
+learning_rate: 0.0001
+gamma: 0.99
+target_update_interval: 2000
+train_frequency: 4
+gradient_steps: 1
+warmup_steps: 5000
+epsilon_start: 0.6
+epsilon_end: 0.05
+epsilon_decay: 200000
+num_quantiles_train: 32
+num_quantiles_action: 32
+rho: 0.9
+q0: 0.5
+omega0: 0.05
+lambda_omega: 1.0
+lambda_m: 0.7
+d_safe: 3.0
+d_activate: 15.0
+q_activate: 2.0
+omega_activate: 0.1
+alpha_min: 0.1
+eta: 1.0
+eval_interval: 100
+eval_episodes: 20
+checkpoint_interval: 100
+plot_interval: 100
+log_interval: 10
+render_train: false
+render_eval: false
+save_video: false
+gradient_clip_norm: 10.0
+quantile_huber_kappa: 1.0
+hidden_dimension: 128
+cosine_embedding_dimension: 64
+max_targets: 8
+max_static_obstacles: 5
+observation_range: 30.0
+risk_activation_threshold: 0.001
+reward_safety_cost_scale: 1.0
+bootstrap_on_truncation: true
+tensorboard: true
+flush_interval: 10
+language: en
+risk_variant: tmi
+environment:
+  width: 50.0
+  height: 50.0
+  integration_dt: 0.05
+  integration_substeps: 10
+  spawn_jitter: 0.5
+  current: [0.0, 0.0]
+  static_obstacles: []
+ownship:
+  start: [5.0, 25.0]
+  goal: [45.0, 25.0]
+  heading: 0.0
+  speed: 1.2
+  length: 1.0
+  width: 0.5
+  collision_radius: 0.8
+  goal_radius: 2.0
+  max_speed: 2.0
+  drag_coefficient: 0.2
+target_vessels:
+  max_acceleration: 0.3
+  max_yaw_rate: 0.35
+  default_length: 1.0
+  default_width: 0.5
+  default_collision_radius: 0.8
+  default_max_speed: 2.0
+  default_drag_coefficient: 0.0
+  history_length: 8
+  vessels:
+    - id: target_head_on
+      position: [30.0, 25.0]
+      heading: 3.141592653589793
+      speed: 1.0
+      behavior: CV
+      behavior_parameters: {}
+    - id: target_switch
+      position: [20.0, 12.0]
+      heading: 1.5707963267948966
+      speed: 1.0
+      behavior: SUDDEN_SWITCH
+      behavior_parameters:
+        switch_step: 25
+        after_behavior: CT_RIGHT
+action_space:
+  longitudinal_commands:
+    decelerate: -0.4
+    maintain: 0.0
+    accelerate: 0.4
+  yaw_rate_commands:
+    hard_port: 0.5235987755982988
+    soft_port: 0.2617993877991494
+    straight: 0.0
+    soft_starboard: -0.2617993877991494
+    hard_starboard: -0.5235987755982988
+  max_longitudinal_command_delta: 0.2
+  max_yaw_rate_command_delta: 0.17453292519943295
+  minimum_action_hold_steps: 1
+  switch_hysteresis_steps: 1
+  emergency_distance: 2.5
+  emergency_bypasses_rate_limits: false
+reward:
+  goal_progress_scale: 1.0
+  goal_completion: 100.0
+  time_cost: -0.1
+  energy_cost_scale: 0.02
+  action_smoothness_scale: 0.05
+safety_cost:
+  collision: 50.0
+  ship_domain_intrusion: 2.0
+  dangerous_cpa: 0.0
+ship_domain:
+  fore: 6.0
+  aft: 3.0
+  port: 4.0
+  starboard: 5.0
