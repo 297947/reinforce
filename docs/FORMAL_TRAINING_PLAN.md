@@ -10,12 +10,18 @@
 
 ## 正式运行
 
-配置：`configs/formal_500k.yaml`  
-方法：TMI-IQN v2，从随机初始化开始  
-预算：500,000 environment transitions  
-seed：2026  
-评估：每 10,000 transitions，固定 50 场景、按族记录  
-checkpoint：每 10,000 transitions，同时维护 `last.pt` 和 best reward/success/safety  
+配置：`configs/formal_500k.yaml`
+
+方法：TMI-IQN v2，从随机初始化开始
+
+预算：500,000 environment transitions
+
+seed：2026
+
+评估：每 10,000 transitions，固定 50 场景、按族记录
+
+checkpoint：每 10,000 transitions，同时维护 `last.pt` 和 best reward/success/safety
+
 CPU：1 PyTorch thread、1 environment、无渲染/视频/训练期绘图
 
 前台等价命令：
