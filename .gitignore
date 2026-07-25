@@ -6,7 +6,7 @@
 /test*/
 !tests/
 !tests/**
-experiment*
+/experiment*
 __pycache__
 marine_env/marine_env.egg-info/
 *.png
@@ -16,3 +16,4 @@ logs/*
 runs/
 reports/
 .pytest_cache/
+smoke_results/tmi_iqn*/

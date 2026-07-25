@@ -1,0 +1,535 @@
+"""End-to-end CPU TMI-IQN collection, training, evaluation, logging, and resume."""
+
+from __future__ import annotations
+
+import copy
+import random
+import time
+from collections import deque
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import torch
+from tqdm.auto import tqdm
+
+from tmi_iqn.agent import TMIQNAgent, UpdateMetrics
+from tmi_iqn.checkpoint import load_checkpoint, save_checkpoint
+from tmi_iqn.config import make_environment_config
+from tmi_iqn.environment import TMIEnv
+from tmi_iqn.logging import (
+    ExperimentLogger,
+    create_run_directory,
+    utc_now,
+    write_run_metadata,
+)
+from tmi_iqn.observation import SceneVectorizer
+from tmi_iqn.plots import generate_training_plots
+from tmi_iqn.replay import ReplayBuffer
+from tmi_iqn.risk import RiskSnapshot, TMIRiskTracker
+
+
+def configure_cpu(config: dict[str, Any]) -> dict[str, Any]:
+    """Configure deterministic CPU execution and report numerical backends."""
+
+    threads = max(1, int(config["cpu_threads"]))
+    torch.set_num_threads(threads)
+    try:
+        torch.set_num_interop_threads(max(1, min(threads, 2)))
+    except RuntimeError:
+        # PyTorch permits setting inter-op threads only before parallel work starts.
+        pass
+    torch.set_default_dtype(torch.float32)
+    return {
+        "threads": torch.get_num_threads(),
+        "interop_threads": torch.get_num_interop_threads(),
+        "mkl": bool(torch.backends.mkl.is_available()),
+        "openmp": bool(torch.backends.openmp.is_available()),
+        "cuda": bool(torch.cuda.is_available()),
+    }
+
+
+def seed_everything(seed: int) -> None:
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+
+def epsilon_at(config: dict[str, Any], step: int) -> float:
+    fraction = min(max(step, 0) / max(float(config["epsilon_decay"]), 1.0), 1.0)
+    return float(
+        config["epsilon_start"]
+        + fraction * (config["epsilon_end"] - config["epsilon_start"])
+    )
+
+
+def _minimum_distance(observation) -> float:
+    return min((target.distance for target in observation.targets), default=float("nan"))
+
+
+def _finite_mean(values: list[float]) -> float:
+    finite = np.asarray(values, dtype=np.float64)
+    finite = finite[np.isfinite(finite)]
+    return float(finite.mean()) if finite.size else float("nan")
+
+
+class TMIExperiment:
+    """One reproducible TMI-IQN training run."""
+
+    def __init__(
+        self,
+        config: dict[str, Any],
+        run_directory: str | Path | None = None,
+        resume_checkpoint: str | Path | None = None,
+    ):
+        self.config = copy.deepcopy(config)
+        self.cpu = configure_cpu(self.config)
+        seed_everything(int(self.config["seed"]))
+        self.resume_checkpoint = (
+            None if resume_checkpoint is None else Path(resume_checkpoint).resolve()
+        )
+        if run_directory is not None:
+            self.run_directory = Path(run_directory).resolve()
+        elif self.resume_checkpoint is not None:
+            self.run_directory = self._find_run_directory(self.resume_checkpoint)
+        else:
+            self.run_directory = create_run_directory(self.config)
+        self.logger = ExperimentLogger(
+            self.run_directory, self.config, resume=self.resume_checkpoint is not None
+        )
+        self.environment_config = make_environment_config(self.config)
+        self.env = TMIEnv(self.environment_config, seed=int(self.config["seed"]))
+        self.vectorizer = SceneVectorizer(self.config)
+        self.risk_tracker = TMIRiskTracker(self.config)
+        self.agent = TMIQNAgent(
+            self.config, self.vectorizer.state_dimension, self.env.action_size
+        )
+        self.replay = ReplayBuffer(
+            int(self.config["replay_capacity"]),
+            self.vectorizer.state_dimension,
+            int(self.config["seed"]) + 47,
+        )
+        self.episode = 0
+        self.global_step = 0
+        self.epsilon = epsilon_at(self.config, 0)
+        self.best_metrics = {
+            "reward": -float("inf"),
+            "success": -float("inf"),
+            "safety": -float("inf"),
+        }
+        self.recent_rewards: deque[float] = deque(maxlen=100)
+        self.recent_success: deque[float] = deque(maxlen=100)
+        self.recent_collision: deque[float] = deque(maxlen=100)
+        self.recent_distance: deque[float] = deque(maxlen=100)
+        self.recent_path: deque[float] = deque(maxlen=100)
+        self.recent_loss: deque[float] = deque(maxlen=100)
+        self.start_time = utc_now()
+        if self.resume_checkpoint is not None:
+            payload = load_checkpoint(
+                self.resume_checkpoint, self.agent, self.replay, self.risk_tracker
+            )
+            self.episode = int(payload["episode"])
+            self.global_step = int(payload["global_step"])
+            self.epsilon = float(payload["epsilon"])
+            self.best_metrics = dict(payload["best_metrics"])
+        write_run_metadata(
+            self.run_directory,
+            self.config,
+            "running",
+            self.start_time,
+            parent_checkpoint=(
+                None if self.resume_checkpoint is None else str(self.resume_checkpoint)
+            ),
+        )
+
+    @staticmethod
+    def _find_run_directory(checkpoint: Path) -> Path:
+        for parent in checkpoint.parents:
+            if (parent / "config.yaml").exists() and (parent / "metrics").is_dir():
+                return parent
+        raise ValueError("resume checkpoint is not inside a TMI run directory")
+
+    def _save(self, name: str) -> Path:
+        destination = self.run_directory / "checkpoints" / name
+        save_checkpoint(
+            destination,
+            self.agent,
+            self.replay,
+            self.risk_tracker,
+            self.config,
+            self.episode,
+            self.global_step,
+            self.epsilon,
+            self.best_metrics,
+        )
+        return destination
+
+    def _log_update(self, metrics: UpdateMetrics) -> None:
+        self.recent_loss.append(metrics.loss)
+        moving = float(np.mean(self.recent_loss))
+        row = {
+            "update_step": self.agent.update_step,
+            "global_step": self.global_step,
+            "loss": metrics.loss,
+            "loss_moving_average": moving,
+            "mean_abs_td_error": metrics.mean_abs_td_error,
+            "gradient_norm": metrics.gradient_norm,
+            "learning_rate": self.agent.optimizer.param_groups[0]["lr"],
+            "replay_size": len(self.replay),
+        }
+        self.logger.write("train_updates", row)
+        self.logger.scalar("optim/quantile_huber_loss", metrics.loss, self.global_step)
+        self.logger.scalar("optim/loss_moving_average", moving, self.global_step)
+        self.logger.scalar("optim/mean_abs_td_error", metrics.mean_abs_td_error, self.global_step)
+        self.logger.scalar("optim/gradient_norm", metrics.gradient_norm, self.global_step)
+        self.logger.scalar("optim/learning_rate", row["learning_rate"], self.global_step)
+        self.logger.scalar("optim/replay_size", len(self.replay), self.global_step)
+
+    def _evaluate(self, count: int) -> dict[str, float]:
+        rewards: list[float] = []
+        successes: list[float] = []
+        collisions: list[float] = []
+        distances: list[float] = []
+        paths: list[float] = []
+        intrusions: list[float] = []
+        colregs: list[float] = []
+        for index in range(count):
+            env = TMIEnv(
+                self.environment_config,
+                seed=int(self.config["seed"]) + 10000 + index,
+            )
+            risk_tracker = TMIRiskTracker(self.config)
+            observation, _ = env.reset(seed=int(self.config["seed"]) + 10000 + index)
+            risk = risk_tracker.evaluate(observation)
+            state = self.vectorizer.encode(observation)
+            reward_total = 0.0
+            minimum = _minimum_distance(observation)
+            previous_position = np.asarray(observation.ownship[:2])
+            path_length = 0.0
+            intrusion_steps = 0
+            violation_steps = 0
+            steps = 0
+            while True:
+                action, _ = self.agent.select_action(state, risk.alpha, epsilon=0.0)
+                result = env.step(action)
+                next_observation = result.observation
+                risk = risk_tracker.evaluate(next_observation)
+                state = self.vectorizer.encode(next_observation)
+                reward_total += result.navigation_reward - float(
+                    self.config["reward_safety_cost_scale"]
+                ) * result.actual_safety_cost
+                current_position = np.asarray(next_observation.ownship[:2])
+                path_length += float(np.linalg.norm(current_position - previous_position))
+                previous_position = current_position
+                distance = _minimum_distance(next_observation)
+                if np.isfinite(distance):
+                    minimum = min(minimum, distance) if np.isfinite(minimum) else distance
+                intrusion_steps += int(result.info.safety.ship_domain_intrusion > 0.0)
+                violation_steps += int(result.info.colregs_violation_score > 0.5)
+                steps += 1
+                if result.terminated or result.truncated:
+                    rewards.append(reward_total)
+                    successes.append(float(result.info.termination_reason == "goal"))
+                    collisions.append(float(result.info.termination_reason == "collision"))
+                    distances.append(minimum)
+                    paths.append(path_length)
+                    intrusions.append(intrusion_steps / max(steps, 1))
+                    colregs.append(violation_steps / max(steps, 1))
+                    break
+        return {
+            "reward": _finite_mean(rewards),
+            "success_rate": _finite_mean(successes),
+            "collision_rate": _finite_mean(collisions),
+            "min_distance": _finite_mean(distances),
+            "path_length": _finite_mean(paths),
+            "response_time": float("nan"),
+            "safety_domain_intrusion_rate": _finite_mean(intrusions),
+            "colregs_violation_rate": _finite_mean(colregs),
+        }
+
+    def _record_evaluation(self, metrics: dict[str, float], count: int) -> None:
+        row = {
+            "episode": self.episode,
+            "global_step": self.global_step,
+            "episodes": count,
+            **metrics,
+        }
+        self.logger.write("evaluations", row)
+        for name, value in metrics.items():
+            if np.isfinite(value):
+                self.logger.scalar(f"eval/{name}", value, self.global_step)
+        safety_score = metrics["success_rate"] - metrics["collision_rate"]
+        candidates = {
+            "best_reward.pt": ("reward", metrics["reward"]),
+            "best_success.pt": ("success", metrics["success_rate"]),
+            "best_safety.pt": ("safety", safety_score),
+        }
+        for filename, (key, score) in candidates.items():
+            if score > self.best_metrics[key]:
+                self.best_metrics[key] = score
+                self._save(filename)
+        self.logger.write(
+            "checkpoint_scores",
+            {
+                "episode": self.episode,
+                "global_step": self.global_step,
+                "checkpoint": "last.pt",
+                "reward": metrics["reward"],
+                "success_rate": metrics["success_rate"],
+                "collision_rate": metrics["collision_rate"],
+                "safety_score": safety_score,
+            },
+        )
+
+    def train(self) -> dict[str, Any]:
+        """Train through configured episodes with safe interruption checkpoints."""
+
+        total_episodes = int(self.config["num_episodes"])
+        start_episode = self.episode
+        progress = tqdm(
+            total=total_episodes,
+            initial=min(start_episode, total_episodes),
+            desc="TMI-IQN episodes",
+            unit="ep",
+            dynamic_ncols=True,
+        )
+        status = "completed"
+        try:
+            while self.episode < total_episodes:
+                episode_start = time.perf_counter()
+                self.risk_tracker.reset()
+                observation, _ = self.env.reset(
+                    seed=int(self.config["seed"]) + self.episode
+                )
+                risk = self.risk_tracker.evaluate(observation)
+                state = self.vectorizer.encode(observation)
+                position = np.asarray(observation.ownship[:2])
+                reward_total = 0.0
+                path_length = 0.0
+                minimum_distance = _minimum_distance(observation)
+                cumulative_turn = 0.0
+                cumulative_speed_change = 0.0
+                risks: list[RiskSnapshot] = []
+                alphas: list[float] = []
+                end_result = None
+                episode_steps = 0
+                for _ in range(int(self.config["max_steps_per_episode"])):
+                    self.epsilon = epsilon_at(self.config, self.global_step)
+                    action, _ = self.agent.select_action(state, risk.alpha, self.epsilon)
+                    result = self.env.step(action)
+                    next_observation = result.observation
+                    next_risk = self.risk_tracker.evaluate(next_observation)
+                    next_state = self.vectorizer.encode(next_observation)
+                    learning_reward = result.navigation_reward - float(
+                        self.config["reward_safety_cost_scale"]
+                    ) * result.actual_safety_cost
+                    done = result.terminated or (
+                        result.truncated and not self.config["bootstrap_on_truncation"]
+                    )
+                    self.replay.add(
+                        state,
+                        action,
+                        learning_reward,
+                        next_state,
+                        risk.alpha,
+                        next_risk.alpha,
+                        done,
+                        risk.risk,
+                        risk.mean_m,
+                        risk.mean_c,
+                        risk.mean_h,
+                    )
+                    reward_total += learning_reward
+                    current_position = np.asarray(next_observation.ownship[:2])
+                    path_length += float(np.linalg.norm(current_position - position))
+                    position = current_position
+                    current_minimum = _minimum_distance(next_observation)
+                    if np.isfinite(current_minimum):
+                        minimum_distance = (
+                            min(minimum_distance, current_minimum)
+                            if np.isfinite(minimum_distance)
+                            else current_minimum
+                        )
+                    cumulative_turn += abs(result.info.action.applied_yaw_rate_command) * self.env.dt * self.env.substeps
+                    cumulative_speed_change += abs(
+                        result.info.action.applied_longitudinal_command
+                        - result.info.action.previous_longitudinal_command
+                    )
+                    risks.append(risk)
+                    alphas.append(risk.alpha)
+                    state, risk = next_state, next_risk
+                    self.global_step += 1
+                    episode_steps += 1
+                    if (
+                        self.global_step >= int(self.config["warmup_steps"])
+                        and self.global_step % int(self.config["train_frequency"]) == 0
+                        and len(self.replay) >= int(self.config["batch_size"])
+                    ):
+                        for _ in range(int(self.config["gradient_steps"])):
+                            self._log_update(self.agent.update(self.replay))
+                    if self.global_step % int(self.config["target_update_interval"]) == 0:
+                        self.agent.hard_update_target()
+                    end_result = result
+                    if result.terminated or result.truncated:
+                        break
+                self.episode += 1
+                elapsed = max(time.perf_counter() - episode_start, 1e-9)
+                success = float(end_result is not None and end_result.info.termination_reason == "goal")
+                collision = float(end_result is not None and end_result.info.termination_reason == "collision")
+                timeout = float(end_result is not None and end_result.info.termination_reason == "time_limit")
+                alpha_values = alphas or [1.0]
+                risk_values = [item.risk for item in risks] or [0.0]
+                self.recent_rewards.append(reward_total)
+                self.recent_success.append(success)
+                self.recent_collision.append(collision)
+                self.recent_distance.append(minimum_distance)
+                self.recent_path.append(path_length)
+                episode_row = {
+                    "episode": self.episode,
+                    "global_step": self.global_step,
+                    "reward": reward_total,
+                    "episode_length": episode_steps,
+                    "success": success,
+                    "collision": collision,
+                    "timeout": timeout,
+                    "min_distance": minimum_distance,
+                    "path_length": path_length,
+                    "navigation_time": episode_steps * self.env.dt * self.env.substeps,
+                    "cumulative_turn": cumulative_turn,
+                    "cumulative_speed_change": cumulative_speed_change,
+                    "mean_alpha": float(np.mean(alpha_values)),
+                    "min_alpha": float(np.min(alpha_values)),
+                    "max_alpha": float(np.max(alpha_values)),
+                    "mean_R": float(np.mean(risk_values)),
+                    "mean_m": float(np.mean([item.mean_m for item in risks])) if risks else 0.0,
+                    "mean_c": float(np.mean([item.mean_c for item in risks])) if risks else 0.0,
+                    "mean_h": float(np.mean([item.mean_h for item in risks])) if risks else 0.0,
+                    "epsilon": self.epsilon,
+                    "steps_per_second": episode_steps / elapsed,
+                }
+                self.logger.write("train_episodes", episode_row)
+                activation = float(np.mean(np.asarray(risk_values) > float(self.config["risk_activation_threshold"])))
+                risk_row = {
+                    "episode": self.episode,
+                    "global_step": self.global_step,
+                    "m_q_mean": float(np.mean([item.mean_m_q for item in risks])) if risks else 0.0,
+                    "m_omega_mean": float(np.mean([item.mean_m_omega for item in risks])) if risks else 0.0,
+                    "m_mean": episode_row["mean_m"],
+                    "base_threat_c": episode_row["mean_c"],
+                    "innovation_threat_h": episode_row["mean_h"],
+                    "risk_R": episode_row["mean_R"],
+                    "alpha_mean": episode_row["mean_alpha"],
+                    "alpha_min": episode_row["min_alpha"],
+                    "alpha_max": episode_row["max_alpha"],
+                    "risk_activation_rate": activation,
+                }
+                self.logger.write("risk_statistics", risk_row)
+                scalar_map = {
+                    "train/episode_reward": reward_total,
+                    "train/reward_moving_average": float(np.mean(self.recent_rewards)),
+                    "train/episode_length": episode_steps,
+                    "train/success_rate": float(np.mean(self.recent_success)),
+                    "train/collision_rate": float(np.mean(self.recent_collision)),
+                    "train/min_distance": minimum_distance,
+                    "train/path_length": path_length,
+                    "train/navigation_time": episode_row["navigation_time"],
+                    "train/epsilon": self.epsilon,
+                    "train/steps_per_second": episode_row["steps_per_second"],
+                    "tmi/m_q_mean": risk_row["m_q_mean"],
+                    "tmi/m_omega_mean": risk_row["m_omega_mean"],
+                    "tmi/m_mean": risk_row["m_mean"],
+                    "tmi/base_threat_c": risk_row["base_threat_c"],
+                    "tmi/innovation_threat_h": risk_row["innovation_threat_h"],
+                    "tmi/risk_R": risk_row["risk_R"],
+                    "tmi/alpha": risk_row["alpha_mean"],
+                    "tmi/alpha_min": risk_row["alpha_min"],
+                    "tmi/alpha_max": risk_row["alpha_max"],
+                    "tmi/risk_activation_rate": activation,
+                }
+                for tag, value in scalar_map.items():
+                    if np.isfinite(value):
+                        self.logger.scalar(tag, float(value), self.global_step)
+                if self.episode % int(self.config["eval_interval"]) == 0:
+                    self._record_evaluation(
+                        self._evaluate(int(self.config["eval_episodes"])),
+                        int(self.config["eval_episodes"]),
+                    )
+                if self.episode % int(self.config["checkpoint_interval"]) == 0:
+                    periodic = self._save(f"periodic/episode_{self.episode:04d}.pt")
+                    last = self._save("last.pt")
+                if self.episode % int(self.config["plot_interval"]) == 0:
+                    self.logger.flush()
+                    if bool(self.config.get("generate_plots", True)):
+                        generate_training_plots(self.run_directory)
+                progress.update(1)
+                progress.set_postfix(
+                    step=self.global_step,
+                    sps=f"{episode_row['steps_per_second']:.1f}",
+                    reward=f"{reward_total:.2f}",
+                    avg100=f"{np.mean(self.recent_rewards):.2f}",
+                    succ=f"{np.mean(self.recent_success):.2f}",
+                    coll=f"{np.mean(self.recent_collision):.2f}",
+                    dmin=f"{_finite_mean(list(self.recent_distance)):.2f}",
+                    path=f"{_finite_mean(list(self.recent_path)):.2f}",
+                    eps=f"{self.epsilon:.3f}",
+                    lr=f"{self.agent.optimizer.param_groups[0]['lr']:.1e}",
+                    replay=len(self.replay),
+                    loss=(f"{self.recent_loss[-1]:.4f}" if self.recent_loss else "n/a"),
+                    alpha=f"{episode_row['mean_alpha']:.3f}",
+                    risk=f"{episode_row['mean_R']:.3f}",
+                    m=f"{episode_row['mean_m']:.3f}",
+                )
+            self._save("last.pt")
+            self.logger.flush()
+            produced = (
+                generate_training_plots(self.run_directory)
+                if bool(self.config.get("generate_plots", True))
+                else []
+            )
+        except KeyboardInterrupt:
+            status = "interrupted"
+            self._save("interrupt.pt")
+            self.logger.flush()
+            produced = (
+                generate_training_plots(self.run_directory)
+                if bool(self.config.get("generate_plots", True))
+                else []
+            )
+        except Exception:
+            status = "failed"
+            try:
+                self._save("failure.pt")
+                self.logger.flush()
+            finally:
+                write_run_metadata(
+                    self.run_directory,
+                    self.config,
+                    status,
+                    self.start_time,
+                    utc_now(),
+                    None if self.resume_checkpoint is None else str(self.resume_checkpoint),
+                )
+                self.logger.close()
+                progress.close()
+            raise
+        finally:
+            progress.close()
+        write_run_metadata(
+            self.run_directory,
+            self.config,
+            status,
+            self.start_time,
+            utc_now(),
+            None if self.resume_checkpoint is None else str(self.resume_checkpoint),
+        )
+        self.logger.close()
+        return {
+            "status": status,
+            "run_directory": str(self.run_directory),
+            "episode": self.episode,
+            "global_step": self.global_step,
+            "updates": self.agent.update_step,
+            "replay_size": len(self.replay),
+            "plots": [str(path) for path in produced],
+            "cpu": self.cpu,
+        }
