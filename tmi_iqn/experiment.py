@@ -13,7 +13,7 @@ import numpy as np
 import torch
 from tqdm.auto import tqdm
 
-from tmi_iqn.agent import TMIQNAgent, UpdateMetrics
+from tmi_iqn.agent import UpdateMetrics, build_agent
 from tmi_iqn.checkpoint import load_checkpoint, save_checkpoint
 from tmi_iqn.config import make_environment_config
 from tmi_iqn.environment import TMIEnv
@@ -101,7 +101,7 @@ class TMIExperiment:
         self.env = TMIEnv(self.environment_config, seed=int(self.config["seed"]))
         self.vectorizer = SceneVectorizer(self.config)
         self.risk_tracker = TMIRiskTracker(self.config)
-        self.agent = TMIQNAgent(
+        self.agent = build_agent(
             self.config, self.vectorizer.state_dimension, self.env.action_size
         )
         self.replay = ReplayBuffer(

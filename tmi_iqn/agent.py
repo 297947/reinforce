@@ -10,7 +10,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from tmi_iqn.model import ReturnIQN, quantile_huber_loss, sample_training_taus
+from tmi_iqn.model import DQNPolicy, ReturnIQN, quantile_huber_loss, sample_training_taus
 from tmi_iqn.replay import ReplayBatch, ReplayBuffer
 
 
@@ -189,3 +189,99 @@ class TMIQNAgent:
         self.update_step = int(state["update_step"])
         self.rng.bit_generator.state = copy.deepcopy(state["numpy_rng"])
         self.torch_generator.set_state(state["torch_generator"])
+
+
+class DQNAgent:
+    """Risk-neutral scalar Double-DQN behind the same experiment interface."""
+
+    def __init__(self, config: dict[str, Any], state_dimension: int, action_count: int):
+        self.config = config
+        self.online = DQNPolicy(
+            state_dimension, action_count, int(config["hidden_dimension"])
+        )
+        self.target = copy.deepcopy(self.online).eval()
+        for parameter in self.target.parameters():
+            parameter.requires_grad_(False)
+        self.optimizer = torch.optim.Adam(
+            self.online.parameters(), lr=float(config["learning_rate"])
+        )
+        self.gradient_clip = float(config["gradient_clip_norm"])
+        self.gamma = float(config["gamma"])
+        self.rng = np.random.default_rng(int(config["seed"]) + 13)
+        self.torch_generator = torch.Generator(device="cpu")
+        self.torch_generator.manual_seed(int(config["seed"]) + 29)
+        self.update_step = 0
+        self.last_action_values: np.ndarray | None = None
+
+    def select_action(
+        self, state: np.ndarray, alpha: float, epsilon: float = 0.0
+    ) -> tuple[int, np.ndarray]:
+        if self.rng.random() < epsilon:
+            action = int(self.rng.integers(self.online.action_count))
+            values = np.full(self.online.action_count, np.nan, dtype=np.float32)
+            return action, values
+        was_training = self.online.training
+        self.online.eval()
+        with torch.inference_mode():
+            tensor = torch.from_numpy(np.asarray(state, dtype=np.float32)).reshape(1, -1)
+            values_tensor = self.online(tensor)
+            action = int(values_tensor.argmax(dim=1)[0])
+            values = values_tensor[0].numpy().copy()
+        self.online.train(was_training)
+        self.last_action_values = values
+        return action, values
+
+    def update(self, replay: ReplayBuffer) -> UpdateMetrics:
+        batch = replay.sample(int(self.config["batch_size"]))
+        states = torch.from_numpy(np.ascontiguousarray(batch.states))
+        actions = torch.from_numpy(np.ascontiguousarray(batch.actions)).long().reshape(-1, 1)
+        rewards = torch.from_numpy(np.ascontiguousarray(batch.rewards)).float().reshape(-1, 1)
+        next_states = torch.from_numpy(np.ascontiguousarray(batch.next_states))
+        dones = torch.from_numpy(np.ascontiguousarray(batch.dones)).float().reshape(-1, 1)
+        selected = self.online(states).gather(1, actions)
+        with torch.no_grad():
+            next_actions = self.online(next_states).argmax(dim=1, keepdim=True)
+            target = rewards + self.gamma * (1.0 - dones) * self.target(next_states).gather(1, next_actions)
+        self.optimizer.zero_grad(set_to_none=True)
+        error = target - selected
+        loss = torch.nn.functional.smooth_l1_loss(selected, target)
+        if not torch.isfinite(loss):
+            raise FloatingPointError("DQN loss is NaN or infinite")
+        loss.backward()
+        gradient_norm = nn.utils.clip_grad_norm_(self.online.parameters(), self.gradient_clip)
+        self.optimizer.step()
+        self.update_step += 1
+        return UpdateMetrics(
+            loss=float(loss.detach()),
+            mean_abs_td_error=float(error.detach().abs().mean()),
+            gradient_norm=float(gradient_norm),
+            training_tau_min=float("nan"), training_tau_max=float("nan"),
+            target_tau_min=float("nan"), target_tau_max=float("nan"),
+        )
+
+    def hard_update_target(self) -> None:
+        self.target.load_state_dict(self.online.state_dict())
+
+    def state_dict(self) -> dict[str, Any]:
+        return {
+            "online": self.online.state_dict(), "target": self.target.state_dict(),
+            "optimizer": self.optimizer.state_dict(), "update_step": self.update_step,
+            "numpy_rng": copy.deepcopy(self.rng.bit_generator.state),
+            "torch_generator": self.torch_generator.get_state(),
+        }
+
+    def load_state_dict(self, state: dict[str, Any]) -> None:
+        self.online.load_state_dict(state["online"])
+        self.target.load_state_dict(state["target"])
+        self.optimizer.load_state_dict(state["optimizer"])
+        self.update_step = int(state["update_step"])
+        self.rng.bit_generator.state = copy.deepcopy(state["numpy_rng"])
+        self.torch_generator.set_state(state["torch_generator"])
+
+
+def build_agent(config: dict[str, Any], state_dimension: int, action_count: int):
+    """Create the configured method behind one collection/training interface."""
+
+    if config["method"] == "dqn":
+        return DQNAgent(config, state_dimension, action_count)
+    return TMIQNAgent(config, state_dimension, action_count)

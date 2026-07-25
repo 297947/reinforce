@@ -1,0 +1,3 @@
+_base: tmi_iqn.yaml
+method: tmi_iqn
+risk_variant: closing_only

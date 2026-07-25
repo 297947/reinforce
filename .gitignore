@@ -17,3 +17,4 @@ runs/
 reports/
 .pytest_cache/
 smoke_results/tmi_iqn*/
+smoke_results/tmi_iqn*.json

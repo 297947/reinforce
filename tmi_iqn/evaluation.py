@@ -14,7 +14,7 @@ import torch
 from tqdm.auto import tqdm
 
 from acbr_siqn.environment.contracts import SceneObservation, TargetObservation
-from tmi_iqn.agent import TMIQNAgent
+from tmi_iqn.agent import build_agent
 from tmi_iqn.checkpoint import load_checkpoint
 from tmi_iqn.config import make_environment_config
 from tmi_iqn.environment import TMIEnv
@@ -67,7 +67,7 @@ class ScenarioEvaluator:
         self.environment_config = make_environment_config(self.config)
         prototype = TMIEnv(self.environment_config, seed=int(self.config["seed"]))
         self.vectorizer = SceneVectorizer(self.config)
-        self.agent = TMIQNAgent(
+        self.agent = build_agent(
             self.config, self.vectorizer.state_dimension, prototype.action_size
         )
         replay = ReplayBuffer(

@@ -9,7 +9,7 @@ from typing import Any
 
 import numpy as np
 
-from tmi_iqn.agent import TMIQNAgent
+from tmi_iqn.agent import build_agent
 from tmi_iqn.config import make_environment_config
 from tmi_iqn.environment import TMIEnv
 from tmi_iqn.experiment import configure_cpu, seed_everything
@@ -40,7 +40,7 @@ def benchmark_cpu(config: dict[str, Any], repetitions: int = 20) -> dict[str, An
     observation, _ = env.reset(seed=int(config["seed"]))
     risk = tracker.evaluate(observation)
     state = vectorizer.encode(observation)
-    agent = TMIQNAgent(config, vectorizer.state_dimension, env.action_size)
+    agent = build_agent(config, vectorizer.state_dimension, env.action_size)
 
     def inference():
         agent.select_action(state, risk.alpha, 0.0)

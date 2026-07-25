@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from tmi_iqn.agent import TMIQNAgent, risk_sensitive_next_actions
+from tmi_iqn.agent import DQNAgent, TMIQNAgent, risk_sensitive_next_actions
 from tmi_iqn.config import load_config
 from tmi_iqn.model import (
     ReturnIQN,
@@ -104,3 +104,19 @@ def test_one_cpu_iqn_update_uses_full_online_and_target_taus():
     assert 0.0 <= metrics.training_tau_min <= metrics.training_tau_max <= 1.0
     assert 0.0 <= metrics.target_tau_min <= metrics.target_tau_max <= 1.0
     assert metrics.target_tau_max > 0.3
+
+
+def test_unified_dqn_baseline_runs_one_double_dqn_update():
+    settings = config()
+    settings.update({"method": "dqn", "risk_variant": "risk_neutral"})
+    agent = DQNAgent(settings, state_dimension=5, action_count=3)
+    replay = ReplayBuffer(16, 5, seed=3)
+    rng = np.random.default_rng(8)
+    for index in range(8):
+        replay.add(
+            rng.normal(size=5).astype(np.float32), index % 3, float(rng.normal()),
+            rng.normal(size=5).astype(np.float32), 1.0, 1.0, index == 7,
+        )
+    metrics = agent.update(replay)
+    assert np.isfinite(metrics.loss)
+    assert agent.update_step == 1

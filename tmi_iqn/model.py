@@ -178,8 +178,12 @@ class ReturnIQN(nn.Module):
 class DQNPolicy(nn.Module):
     """Same-size risk-neutral scalar baseline for unified experiments."""
 
+    architecture_version = 1
+
     def __init__(self, state_dimension: int, action_count: int, hidden_dimension: int):
         super().__init__()
+        self.state_dimension = int(state_dimension)
+        self.action_count = int(action_count)
         self.network = nn.Sequential(
             nn.Linear(state_dimension, hidden_dimension),
             nn.ReLU(),
