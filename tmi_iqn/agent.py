@@ -1,0 +1,191 @@
+"""Risk-distorted behavior with complete-distribution Double-IQN training."""
+
+from __future__ import annotations
+
+import copy
+from dataclasses import dataclass
+from typing import Any
+
+import numpy as np
+import torch
+from torch import nn
+
+from tmi_iqn.model import ReturnIQN, quantile_huber_loss, sample_training_taus
+from tmi_iqn.replay import ReplayBatch, ReplayBuffer
+
+
+@dataclass(frozen=True)
+class UpdateMetrics:
+    loss: float
+    mean_abs_td_error: float
+    gradient_norm: float
+    training_tau_min: float
+    training_tau_max: float
+    target_tau_min: float
+    target_tau_max: float
+
+
+def risk_sensitive_next_actions(
+    model: ReturnIQN,
+    next_states: torch.Tensor,
+    next_alpha: torch.Tensor,
+    num_quantiles: int,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Select Double-IQN next actions using each replayed ``next_alpha``."""
+
+    values, taus = model.action_values(next_states, next_alpha, num_quantiles)
+    return values.argmax(dim=1), taus
+
+
+class TMIQNAgent:
+    """Online/target return IQNs with distinct action and training quantiles."""
+
+    def __init__(self, config: dict[str, Any], state_dimension: int, action_count: int):
+        self.config = config
+        self.device = torch.device("cpu")
+        self.num_training_quantiles = int(config["num_quantiles_train"])
+        self.num_action_quantiles = int(config["num_quantiles_action"])
+        self.gamma = float(config["gamma"])
+        self.kappa = float(config["quantile_huber_kappa"])
+        self.gradient_clip = float(config["gradient_clip_norm"])
+        self.bootstrap_on_truncation = bool(config["bootstrap_on_truncation"])
+        self.online = ReturnIQN(
+            state_dimension,
+            action_count,
+            int(config["hidden_dimension"]),
+            int(config["cosine_embedding_dimension"]),
+            self.num_action_quantiles,
+        ).to(self.device)
+        self.target = copy.deepcopy(self.online).to(self.device).eval()
+        for parameter in self.target.parameters():
+            parameter.requires_grad_(False)
+        self.optimizer = torch.optim.Adam(
+            self.online.parameters(), lr=float(config["learning_rate"])
+        )
+        self.rng = np.random.default_rng(int(config["seed"]) + 13)
+        self.torch_generator = torch.Generator(device="cpu")
+        self.torch_generator.manual_seed(int(config["seed"]) + 29)
+        self.update_step = 0
+        self.last_action_values: np.ndarray | None = None
+
+    def select_action(
+        self, state: np.ndarray, alpha: float, epsilon: float = 0.0
+    ) -> tuple[int, np.ndarray]:
+        """Risk-sensitive epsilon-greedy action selection under inference mode."""
+
+        if not 0.0 <= epsilon <= 1.0:
+            raise ValueError("epsilon must lie in [0,1]")
+        if self.rng.random() < epsilon:
+            action = int(self.rng.integers(self.online.action_count))
+            values = np.full(self.online.action_count, np.nan, dtype=np.float32)
+            self.last_action_values = values
+            return action, values
+        was_training = self.online.training
+        self.online.eval()
+        with torch.inference_mode():
+            states = torch.from_numpy(np.asarray(state, dtype=np.float32)).reshape(1, -1)
+            alphas = torch.tensor([alpha], dtype=torch.float32)
+            values, _ = self.online.action_values(
+                states, alphas, self.num_action_quantiles
+            )
+            values_array = values[0].numpy().copy()
+            action = int(values.argmax(dim=1)[0])
+        self.online.train(was_training)
+        self.last_action_values = values_array
+        return action, values_array
+
+    @staticmethod
+    def _tensor(array: np.ndarray, dtype: torch.dtype) -> torch.Tensor:
+        return torch.from_numpy(np.ascontiguousarray(array)).to(dtype=dtype)
+
+    def update(self, replay: ReplayBuffer) -> UpdateMetrics:
+        """Run one full-distribution quantile regression update."""
+
+        batch = replay.sample(int(self.config["batch_size"]))
+        states = self._tensor(batch.states, torch.float32)
+        actions = self._tensor(batch.actions, torch.long)
+        rewards = self._tensor(batch.rewards, torch.float32).reshape(-1, 1, 1)
+        next_states = self._tensor(batch.next_states, torch.float32)
+        next_alpha = self._tensor(batch.next_alphas, torch.float32)
+        dones = self._tensor(batch.dones, torch.float32).reshape(-1, 1, 1)
+        batch_size = states.shape[0]
+
+        online_taus = sample_training_taus(
+            batch_size,
+            self.num_training_quantiles,
+            generator=self.torch_generator,
+        )
+        predicted_all = self.online(states, online_taus)
+        predicted = predicted_all.gather(
+            2,
+            actions.reshape(-1, 1, 1).expand(-1, self.num_training_quantiles, 1),
+        )
+        with torch.no_grad():
+            next_actions, _ = risk_sensitive_next_actions(
+                self.online,
+                next_states,
+                next_alpha,
+                self.num_action_quantiles,
+            )
+            target_taus = sample_training_taus(
+                batch_size,
+                self.num_training_quantiles,
+                generator=self.torch_generator,
+            )
+            target_all = self.target(next_states, target_taus)
+            target_next = target_all.gather(
+                2,
+                next_actions.reshape(-1, 1, 1).expand(
+                    -1, self.num_training_quantiles, 1
+                ),
+            )
+            target = rewards + self.gamma * (1.0 - dones) * target_next
+
+        self.optimizer.zero_grad(set_to_none=True)
+        loss, mean_absolute_td = quantile_huber_loss(
+            predicted, target, online_taus, self.kappa
+        )
+        loss.backward()
+        gradient_norm = nn.utils.clip_grad_norm_(
+            self.online.parameters(), self.gradient_clip
+        )
+        if not torch.isfinite(gradient_norm):
+            raise FloatingPointError("gradient norm is NaN or infinite")
+        self.optimizer.step()
+        self.update_step += 1
+        return UpdateMetrics(
+            loss=float(loss.detach()),
+            mean_abs_td_error=float(mean_absolute_td),
+            gradient_norm=float(gradient_norm),
+            training_tau_min=float(online_taus.min()),
+            training_tau_max=float(online_taus.max()),
+            target_tau_min=float(target_taus.min()),
+            target_tau_max=float(target_taus.max()),
+        )
+
+    def hard_update_target(self) -> None:
+        """Copy online parameters into the target network."""
+
+        self.target.load_state_dict(self.online.state_dict())
+
+    def state_dict(self) -> dict[str, Any]:
+        """Return model, optimizer and local RNG states."""
+
+        return {
+            "online": self.online.state_dict(),
+            "target": self.target.state_dict(),
+            "optimizer": self.optimizer.state_dict(),
+            "update_step": self.update_step,
+            "numpy_rng": copy.deepcopy(self.rng.bit_generator.state),
+            "torch_generator": self.torch_generator.get_state(),
+        }
+
+    def load_state_dict(self, state: dict[str, Any]) -> None:
+        """Restore model, optimizer and local RNG states."""
+
+        self.online.load_state_dict(state["online"])
+        self.target.load_state_dict(state["target"])
+        self.optimizer.load_state_dict(state["optimizer"])
+        self.update_step = int(state["update_step"])
+        self.rng.bit_generator.state = copy.deepcopy(state["numpy_rng"])
+        self.torch_generator.set_state(state["torch_generator"])
