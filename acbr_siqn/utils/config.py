@@ -151,6 +151,7 @@ def validate_phase1_config(config: dict[str, Any]) -> None:
         "DELAYED_COMPLIANCE",
         "NON_COOPERATIVE",
         "SUDDEN_SWITCH",
+        "SINGLE_MANEUVER",
         "UNSEEN_TEST_BEHAVIOR",
         "RESIDUAL_RESPONSE",
     }
@@ -543,6 +544,7 @@ def validate_phase7_config(config: dict[str, Any]) -> None:
         "DELAYED_COMPLIANCE",
         "NON_COOPERATIVE",
         "SUDDEN_SWITCH",
+        "SINGLE_MANEUVER",
         "UNSEEN_TEST_BEHAVIOR",
         "RESIDUAL_RESPONSE",
     }

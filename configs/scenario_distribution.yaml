@@ -1,0 +1,41 @@
+scenario_distribution:
+  families:
+    stable_single: 0.20
+    dangerous_turn: 0.20
+    dangerous_closing: 0.15
+    safe_change: 0.15
+    multi_target_mutation: 0.20
+    disturbance: 0.10
+  minimum_dangerous_fraction: 0.30
+  minimum_safe_fraction: 0.10
+  minimum_multi_target_mutation_fraction: 0.15
+  minimum_conflict_fraction: 0.60
+  sampling_tolerance: 0.025
+
+scenario_validation:
+  reference_action: 12
+  conflict_distance: 5.0
+  solvable_distance: 1.7
+  safe_improvement_margin: 0.2
+  candidate_actions: [10, 12, 14]
+  validation_horizon_steps: 45
+  minimum_pretrend_steps: 6
+  require_manifest_for_formal: true
+  manifest_path: artifacts/tmi_v2/scenario_audit/validated_scenarios.jsonl
+  validate_on_the_fly_below_steps: 20000
+
+scenario_audit:
+  sample_count: 5000
+  seed: 41000
+  workers: 4
+  retries_per_slot: 60
+
+zero_learning_audit:
+  random_episodes: 500
+  direct_to_goal_episodes: 500
+  hold_course_episodes: 500
+  random_network_episodes: 300
+  baseline_model_episodes: 300
+  random_success_ceiling: 0.60
+  direct_success_ceiling: 0.70
+  hold_success_ceiling: 0.70

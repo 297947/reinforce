@@ -1,0 +1,29 @@
+curriculum:
+  stages:
+    - name: A
+      start_step: 0
+      end_step: 50000
+      families: [stable_single, dangerous_turn, safe_change]
+      maneuver_trigger_steps: [8, 12]
+      maneuver_duration_steps: 4
+      position_jitter: 0.5
+      current_scale: 0.04
+      max_episode_steps: 120
+    - name: B
+      start_step: 50000
+      end_step: 200000
+      families: [stable_single, dangerous_turn, dangerous_closing, safe_change, multi_target_mutation]
+      maneuver_trigger_steps: [7, 15]
+      maneuver_duration_steps: 5
+      position_jitter: 1.0
+      current_scale: 0.08
+      max_episode_steps: 140
+    - name: C
+      start_step: 200000
+      end_step: 1000001
+      families: [stable_single, dangerous_turn, dangerous_closing, safe_change, multi_target_mutation, disturbance]
+      maneuver_trigger_steps: [6, 17]
+      maneuver_duration_steps: 5
+      position_jitter: 1.5
+      current_scale: 0.15
+      max_episode_steps: 160

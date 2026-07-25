@@ -22,6 +22,7 @@ class TargetBehaviorKind(str, Enum):
     DELAYED_COMPLIANCE = "DELAYED_COMPLIANCE"
     NON_COOPERATIVE = "NON_COOPERATIVE"
     SUDDEN_SWITCH = "SUDDEN_SWITCH"
+    SINGLE_MANEUVER = "SINGLE_MANEUVER"
     UNSEEN_TEST_BEHAVIOR = "UNSEEN_TEST_BEHAVIOR"
     RESIDUAL_RESPONSE = "RESIDUAL_RESPONSE"
 
@@ -205,6 +206,44 @@ class SuddenSwitchBehavior(TargetBehavior):
         return self.after.command(context)
 
 
+class SingleManeuverBehavior(TargetBehavior):
+    """Apply one bounded acceleration/yaw burst, then hold the resulting motion."""
+
+    kind = TargetBehaviorKind.SINGLE_MANEUVER
+
+    def __init__(
+        self,
+        max_acceleration: float,
+        max_yaw_rate: float,
+        trigger_step: int = 8,
+        duration_steps: int = 4,
+        acceleration_fraction: float = 0.0,
+        yaw_rate_fraction: float = 0.0,
+    ):
+        super().__init__(max_acceleration, max_yaw_rate)
+        if trigger_step < 1:
+            raise ValueError("single maneuver trigger_step must allow pre-event history")
+        if duration_steps < 1:
+            raise ValueError("single maneuver duration_steps must be positive")
+        if abs(acceleration_fraction) > 1.0 or abs(yaw_rate_fraction) > 1.0:
+            raise ValueError("single maneuver command fractions must lie in [-1,1]")
+        self.trigger_step = int(trigger_step)
+        self.duration_steps = int(duration_steps)
+        self.acceleration_fraction = float(acceleration_fraction)
+        self.yaw_rate_fraction = float(yaw_rate_fraction)
+
+    def command(self, context: BehaviorContext) -> BehaviorCommand:
+        active = self.trigger_step <= context.step_index < (
+            self.trigger_step + self.duration_steps
+        )
+        if not active:
+            return BehaviorCommand(0.0, 0.0)
+        return BehaviorCommand(
+            self.max_acceleration * self.acceleration_fraction,
+            self.max_yaw_rate * self.yaw_rate_fraction,
+        )
+
+
 class UnseenTestBehavior(TargetBehavior):
     kind = TargetBehaviorKind.UNSEEN_TEST_BEHAVIOR
 
@@ -320,6 +359,7 @@ BEHAVIOR_CLASSES: dict[TargetBehaviorKind, type[TargetBehavior]] = {
     TargetBehaviorKind.DELAYED_COMPLIANCE: DelayedComplianceBehavior,
     TargetBehaviorKind.NON_COOPERATIVE: NonCooperativeBehavior,
     TargetBehaviorKind.SUDDEN_SWITCH: SuddenSwitchBehavior,
+    TargetBehaviorKind.SINGLE_MANEUVER: SingleManeuverBehavior,
     TargetBehaviorKind.UNSEEN_TEST_BEHAVIOR: UnseenTestBehavior,
     TargetBehaviorKind.RESIDUAL_RESPONSE: ResidualResponseBehavior,
 }

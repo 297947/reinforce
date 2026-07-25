@@ -1,0 +1,54 @@
+{
+  "sample_count": 5000,
+  "attempts": 5155,
+  "seed": 41000,
+  "manifest": "D:\\Areinforce\\artifacts\\tmi_v2\\scenario_audit\\validated_scenarios.jsonl",
+  "family_counts": {
+    "dangerous_closing": 737,
+    "dangerous_turn": 1092,
+    "safe_change": 852,
+    "stable_single": 1087,
+    "disturbance": 301,
+    "multi_target_mutation": 931
+  },
+  "family_fractions": {
+    "dangerous_closing": 0.1474,
+    "dangerous_turn": 0.2184,
+    "safe_change": 0.1704,
+    "stable_single": 0.2174,
+    "disturbance": 0.0602,
+    "multi_target_mutation": 0.1862
+  },
+  "encounter_counts": {
+    "HEAD_ON_RISK": 1289,
+    "STARBOARD_CROSSING_RISK": 3327,
+    "OVERTAKING_RISK": 384
+  },
+  "maneuver_counts": {
+    "SINGLE_ACCELERATION": 737,
+    "SINGLE_TURN": 2226,
+    "SINGLE_DECELERATION": 321,
+    "NONE": 1388,
+    "SINGLE_STOP": 328
+  },
+  "difficulty_counts": {
+    "C": 2966,
+    "B": 1527,
+    "A": 507
+  },
+  "target_count_distribution": {
+    "1": 3768,
+    "2": 301,
+    "3": 931
+  },
+  "dangerous_fraction": 0.552,
+  "safe_change_fraction": 0.1704,
+  "multi_target_mutation_fraction": 0.1862,
+  "validated_conflict_fraction": 1.0,
+  "solvable_fraction": 1.0,
+  "rejections": {
+    "unsolvable": 150,
+    "no_validated_conflict": 5
+  },
+  "thresholds_passed": true
+}

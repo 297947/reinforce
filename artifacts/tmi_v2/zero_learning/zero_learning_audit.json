@@ -1,0 +1,342 @@
+{
+  "seed": 52026,
+  "policies": [
+    {
+      "policy": "random",
+      "episodes": 500,
+      "success_rate": 0.0,
+      "collision_rate": 0.192,
+      "timeout_rate": 0.808,
+      "goal_reach_rate": 0.0,
+      "minimum_distance": 5.705249145967472,
+      "safety_domain_intrusion_rate": 0.06202434731298628,
+      "path_length": 19.912778464880162,
+      "by_scenario_family": {
+        "dangerous_closing": {
+          "episodes": 86.0,
+          "success_rate": 0.0,
+          "collision_rate": 0.4186046511627907,
+          "timeout_rate": 0.5813953488372093,
+          "minimum_distance": 3.2225914578398034,
+          "safety_domain_intrusion_rate": 0.10905919224307635,
+          "path_length": 17.39298907459778
+        },
+        "dangerous_turn": {
+          "episodes": 116.0,
+          "success_rate": 0.0,
+          "collision_rate": 0.04310344827586207,
+          "timeout_rate": 0.9568965517241379,
+          "minimum_distance": 6.738633729394631,
+          "safety_domain_intrusion_rate": 0.0193689410759644,
+          "path_length": 20.176074337549924
+        },
+        "disturbance": {
+          "episodes": 29.0,
+          "success_rate": 0.0,
+          "collision_rate": 0.0,
+          "timeout_rate": 1.0,
+          "minimum_distance": 8.232140712799211,
+          "safety_domain_intrusion_rate": 0.002586206896551724,
+          "path_length": 26.261697469480797
+        },
+        "multi_target_mutation": {
+          "episodes": 89.0,
+          "success_rate": 0.0,
+          "collision_rate": 0.30337078651685395,
+          "timeout_rate": 0.6966292134831461,
+          "minimum_distance": 3.401754083356,
+          "safety_domain_intrusion_rate": 0.1140039514569034,
+          "path_length": 18.996410438496966
+        },
+        "safe_change": {
+          "episodes": 81.0,
+          "success_rate": 0.0,
+          "collision_rate": 0.07407407407407407,
+          "timeout_rate": 0.9259259259259259,
+          "minimum_distance": 7.751791419251716,
+          "safety_domain_intrusion_rate": 0.026797396704804112,
+          "path_length": 21.95168647368911
+        },
+        "stable_single": {
+          "episodes": 99.0,
+          "success_rate": 0.0,
+          "collision_rate": 0.2222222222222222,
+          "timeout_rate": 0.7777777777777778,
+          "minimum_distance": 6.307241373237227,
+          "safety_domain_intrusion_rate": 0.07064995096993099,
+          "path_length": 19.08900190766555
+        }
+      }
+    },
+    {
+      "policy": "direct_to_goal",
+      "episodes": 500,
+      "success_rate": 0.506,
+      "collision_rate": 0.494,
+      "timeout_rate": 0.0,
+      "goal_reach_rate": 0.506,
+      "minimum_distance": 2.2384424544931374,
+      "safety_domain_intrusion_rate": 0.17187500435673478,
+      "path_length": 27.632822771345246,
+      "by_scenario_family": {
+        "dangerous_closing": {
+          "episodes": 86.0,
+          "success_rate": 0.0,
+          "collision_rate": 1.0,
+          "timeout_rate": 0.0,
+          "minimum_distance": 0.796650753592013,
+          "safety_domain_intrusion_rate": 0.18062486047824775,
+          "path_length": 18.46252864136444
+        },
+        "dangerous_turn": {
+          "episodes": 116.0,
+          "success_rate": 0.646551724137931,
+          "collision_rate": 0.35344827586206895,
+          "timeout_rate": 0.0,
+          "minimum_distance": 2.0732290739365715,
+          "safety_domain_intrusion_rate": 0.15696741155563151,
+          "path_length": 30.84361097376849
+        },
+        "disturbance": {
+          "episodes": 29.0,
+          "success_rate": 1.0,
+          "collision_rate": 0.0,
+          "timeout_rate": 0.0,
+          "minimum_distance": 2.3674162884906016,
+          "safety_domain_intrusion_rate": 0.260967491161909,
+          "path_length": 38.493841486712554
+        },
+        "multi_target_mutation": {
+          "episodes": 89.0,
+          "success_rate": 0.5730337078651685,
+          "collision_rate": 0.42696629213483145,
+          "timeout_rate": 0.0,
+          "minimum_distance": 1.738718202343517,
+          "safety_domain_intrusion_rate": 0.2202381056568066,
+          "path_length": 29.291645217152215
+        },
+        "safe_change": {
+          "episodes": 81.0,
+          "success_rate": 1.0,
+          "collision_rate": 0.0,
+          "timeout_rate": 0.0,
+          "minimum_distance": 5.048573399938879,
+          "safety_domain_intrusion_rate": 0.07809359747344242,
+          "path_length": 38.56013137932677
+        },
+        "stable_single": {
+          "episodes": 99.0,
+          "success_rate": 0.1717171717171717,
+          "collision_rate": 0.8282828282828283,
+          "timeout_rate": 0.0,
+          "minimum_distance": 1.7967601221329672,
+          "safety_domain_intrusion_rate": 0.1888961049927762,
+          "path_length": 18.223500812034917
+        }
+      }
+    },
+    {
+      "policy": "hold_course",
+      "episodes": 500,
+      "success_rate": 0.488,
+      "collision_rate": 0.494,
+      "timeout_rate": 0.018,
+      "goal_reach_rate": 0.488,
+      "minimum_distance": 2.242242056309492,
+      "safety_domain_intrusion_rate": 0.16806933125282406,
+      "path_length": 29.82835631953308,
+      "by_scenario_family": {
+        "dangerous_closing": {
+          "episodes": 86.0,
+          "success_rate": 0.0,
+          "collision_rate": 1.0,
+          "timeout_rate": 0.0,
+          "minimum_distance": 0.796650753592013,
+          "safety_domain_intrusion_rate": 0.18062486047824775,
+          "path_length": 18.46252864136444
+        },
+        "dangerous_turn": {
+          "episodes": 116.0,
+          "success_rate": 0.646551724137931,
+          "collision_rate": 0.35344827586206895,
+          "timeout_rate": 0.0,
+          "minimum_distance": 2.0732290739365715,
+          "safety_domain_intrusion_rate": 0.15696741155563151,
+          "path_length": 30.84361097376849
+        },
+        "disturbance": {
+          "episodes": 29.0,
+          "success_rate": 0.6896551724137931,
+          "collision_rate": 0.0,
+          "timeout_rate": 0.3103448275862069,
+          "minimum_distance": 2.4329266646346404,
+          "safety_domain_intrusion_rate": 0.19535243764620672,
+          "path_length": 76.34786817960624
+        },
+        "multi_target_mutation": {
+          "episodes": 89.0,
+          "success_rate": 0.5730337078651685,
+          "collision_rate": 0.42696629213483145,
+          "timeout_rate": 0.0,
+          "minimum_distance": 1.738718202343517,
+          "safety_domain_intrusion_rate": 0.2202381056568066,
+          "path_length": 29.291645217152215
+        },
+        "safe_change": {
+          "episodes": 81.0,
+          "success_rate": 1.0,
+          "collision_rate": 0.0,
+          "timeout_rate": 0.0,
+          "minimum_distance": 5.048573399938879,
+          "safety_domain_intrusion_rate": 0.07809359747344242,
+          "path_length": 38.56013137932677
+        },
+        "stable_single": {
+          "episodes": 99.0,
+          "success_rate": 0.1717171717171717,
+          "collision_rate": 0.8282828282828283,
+          "timeout_rate": 0.0,
+          "minimum_distance": 1.7967601221329672,
+          "safety_domain_intrusion_rate": 0.1888961049927762,
+          "path_length": 18.223500812034917
+        }
+      }
+    },
+    {
+      "policy": "random_network",
+      "episodes": 300,
+      "success_rate": 0.03666666666666667,
+      "collision_rate": 0.08666666666666667,
+      "timeout_rate": 0.8766666666666667,
+      "goal_reach_rate": 0.03666666666666667,
+      "minimum_distance": 5.835537069814034,
+      "safety_domain_intrusion_rate": 0.0633171220724207,
+      "path_length": 41.195876835183114,
+      "by_scenario_family": {
+        "dangerous_closing": {
+          "episodes": 58.0,
+          "success_rate": 0.0,
+          "collision_rate": 0.0,
+          "timeout_rate": 1.0,
+          "minimum_distance": 4.756861710803604,
+          "safety_domain_intrusion_rate": 0.035806650246305416,
+          "path_length": 33.09891951088224
+        },
+        "dangerous_turn": {
+          "episodes": 75.0,
+          "success_rate": 0.04,
+          "collision_rate": 0.12,
+          "timeout_rate": 0.84,
+          "minimum_distance": 2.9923136287063925,
+          "safety_domain_intrusion_rate": 0.08690498873315476,
+          "path_length": 43.902234018108985
+        },
+        "disturbance": {
+          "episodes": 17.0,
+          "success_rate": 0.11764705882352941,
+          "collision_rate": 0.0,
+          "timeout_rate": 0.8823529411764706,
+          "minimum_distance": 11.692917523692941,
+          "safety_domain_intrusion_rate": 0.0,
+          "path_length": 51.45347646564679
+        },
+        "multi_target_mutation": {
+          "episodes": 43.0,
+          "success_rate": 0.06976744186046512,
+          "collision_rate": 0.3953488372093023,
+          "timeout_rate": 0.5348837209302325,
+          "minimum_distance": 1.7266560949762786,
+          "safety_domain_intrusion_rate": 0.19189923787545035,
+          "path_length": 26.442777811709295
+        },
+        "safe_change": {
+          "episodes": 54.0,
+          "success_rate": 0.05555555555555555,
+          "collision_rate": 0.0,
+          "timeout_rate": 0.9444444444444444,
+          "minimum_distance": 11.458163356152882,
+          "safety_domain_intrusion_rate": 0.0,
+          "path_length": 49.29361924512054
+        },
+        "stable_single": {
+          "episodes": 53.0,
+          "success_rate": 0.0,
+          "collision_rate": 0.0,
+          "timeout_rate": 1.0,
+          "minimum_distance": 6.765528081992565,
+          "safety_domain_intrusion_rate": 0.04054357592093441,
+          "path_length": 46.65573929263367
+        }
+      }
+    },
+    {
+      "policy": "reactive_baseline",
+      "episodes": 300,
+      "success_rate": 0.94,
+      "collision_rate": 0.06,
+      "timeout_rate": 0.0,
+      "goal_reach_rate": 0.94,
+      "minimum_distance": 4.489503175821833,
+      "safety_domain_intrusion_rate": 0.06447682809402497,
+      "path_length": 42.08481090625481,
+      "by_scenario_family": {
+        "dangerous_closing": {
+          "episodes": 58.0,
+          "success_rate": 1.0,
+          "collision_rate": 0.0,
+          "timeout_rate": 0.0,
+          "minimum_distance": 4.676821542373846,
+          "safety_domain_intrusion_rate": 0.04244951992089062,
+          "path_length": 42.228284996973706
+        },
+        "dangerous_turn": {
+          "episodes": 75.0,
+          "success_rate": 0.9866666666666667,
+          "collision_rate": 0.013333333333333334,
+          "timeout_rate": 0.0,
+          "minimum_distance": 3.75050533504231,
+          "safety_domain_intrusion_rate": 0.052462394748109036,
+          "path_length": 46.76800189966761
+        },
+        "disturbance": {
+          "episodes": 17.0,
+          "success_rate": 0.058823529411764705,
+          "collision_rate": 0.9411764705882353,
+          "timeout_rate": 0.0,
+          "minimum_distance": 3.610943969192136,
+          "safety_domain_intrusion_rate": 0.2815757156439962,
+          "path_length": 21.693754066996267
+        },
+        "multi_target_mutation": {
+          "episodes": 43.0,
+          "success_rate": 0.9767441860465116,
+          "collision_rate": 0.023255813953488372,
+          "timeout_rate": 0.0,
+          "minimum_distance": 4.087912556248528,
+          "safety_domain_intrusion_rate": 0.0452556011919537,
+          "path_length": 45.79076736121302
+        },
+        "safe_change": {
+          "episodes": 54.0,
+          "success_rate": 1.0,
+          "collision_rate": 0.0,
+          "timeout_rate": 0.0,
+          "minimum_distance": 5.514462831676174,
+          "safety_domain_intrusion_rate": 0.07171797072129299,
+          "path_length": 39.772215914602484
+        },
+        "stable_single": {
+          "episodes": 53.0,
+          "success_rate": 1.0,
+          "collision_rate": 0.0,
+          "timeout_rate": 0.0,
+          "minimum_distance": 4.893587223683534,
+          "safety_domain_intrusion_rate": 0.04416506095350745,
+          "path_length": 41.190681594665456
+        }
+      }
+    }
+  ],
+  "admission_thresholds_passed": true,
+  "success_definition": "goal reached AND not collided AND not timed out"
+}
