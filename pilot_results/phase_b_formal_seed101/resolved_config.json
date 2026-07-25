@@ -1,0 +1,676 @@
+{
+  "action_space": {
+    "emergency_bypasses_rate_limits": false,
+    "emergency_distance": 2.5,
+    "longitudinal_commands": {
+      "accelerate": 0.4,
+      "decelerate": -0.4,
+      "maintain": 0.0
+    },
+    "max_longitudinal_command_delta": 0.2,
+    "max_yaw_rate_command_delta": 0.17453292519943295,
+    "minimum_action_hold_steps": 2,
+    "switch_hysteresis_steps": 2,
+    "yaw_rate_commands": {
+      "hard_port": 0.5235987755982988,
+      "hard_starboard": -0.5235987755982988,
+      "soft_port": 0.2617993877991494,
+      "soft_starboard": -0.2617993877991494,
+      "straight": 0.0
+    }
+  },
+  "belief": {
+    "action_conditioned_residual": {
+      "architecture_version": 2,
+      "enabled": true,
+      "feature_clip": 3.0,
+      "feature_scales": {
+        "dcpa": 3.0,
+        "speed_command": 0.4,
+        "tcpa": 20.0,
+        "yaw_rate_command": 0.5235987755982988
+      },
+      "hidden_dimension": 48,
+      "kl_to_base_weight": 0.05,
+      "residual_l2_weight": 0.005,
+      "residual_logit_bound": 0.5
+    },
+    "action_conditioned_transition": true,
+    "covariance_floor": 1e-06,
+    "enabled": true,
+    "initial_covariance": 0.25,
+    "initial_unknown_probability": 0.1,
+    "mode_names": [
+      "CV",
+      "CA_POSITIVE",
+      "CA_NEGATIVE",
+      "CT_LEFT",
+      "CT_RIGHT",
+      "UNKNOWN"
+    ],
+    "position_observation_std": 0.05,
+    "position_process_std": 0.04,
+    "student_t_degrees_of_freedom": 3.0,
+    "transition": {
+      "duration_persistence_strength": 0.06,
+      "duration_time_constant": 6.0,
+      "maximum_stay_probability": 0.985,
+      "nominal_stay_probability": 0.92,
+      "probability_floor": 1e-09,
+      "unknown_entry_weight": 0.35,
+      "unknown_stay_probability": 0.8
+    },
+    "unknown_process_scale": 3.0,
+    "velocity_observation_std": 0.04,
+    "velocity_process_std": 0.06
+  },
+  "colregs": {
+    "candidate_compliance_distance_margin": 0.25,
+    "candidate_compliance_speed_threshold": 0.2,
+    "candidate_compliance_timely_fraction": 0.5,
+    "compliance_timeout_steps": 2,
+    "compliance_yaw_threshold": 0.04,
+    "emergency_collision_probability": 0.5,
+    "emergency_distance": 2.5,
+    "give_way_port_scale": 0.3,
+    "give_way_starboard_scale": 0.5,
+    "give_way_straight_score": 0.7,
+    "head_on_bearing_tolerance_degrees": 15.0,
+    "head_on_heading_tolerance_degrees": 35.0,
+    "longitudinal_score_weight": 0.2,
+    "noncompliance_deceleration_credit": 0.15,
+    "noncompliance_probability_threshold": 0.5,
+    "overtaking_heading_tolerance_degrees": 25.0,
+    "phase1_diagnostic_range": 15.0,
+    "risk_dcpa": 3.0,
+    "risk_tcpa": 20.0,
+    "score_tolerance": 0.05
+  },
+  "environment": {
+    "current": [
+      0.0,
+      0.0
+    ],
+    "height": 50.0,
+    "integration_dt": 0.05,
+    "integration_substeps": 10,
+    "max_episode_steps": 240,
+    "spawn_jitter": 0.5,
+    "static_obstacles": [],
+    "width": 50.0
+  },
+  "evaluation": {
+    "behavior_family_split": {
+      "test_unseen": [
+        "UNSEEN_TEST_BEHAVIOR"
+      ],
+      "train": [
+        "CV",
+        "CA_POSITIVE",
+        "CA_NEGATIVE",
+        "CT_LEFT",
+        "CT_RIGHT",
+        "COLREGS_COMPLIANT",
+        "DELAYED_COMPLIANCE",
+        "SUDDEN_SWITCH"
+      ],
+      "validation": [
+        "NON_COOPERATIVE"
+      ]
+    },
+    "calibration_bins": 5,
+    "canonical_scenarios": [
+      {
+        "current": [
+          0.0,
+          0.0
+        ],
+        "encounter": "HEAD_ON",
+        "id": "head_on",
+        "max_episode_steps": 4,
+        "ownship": {
+          "goal": [
+            45.0,
+            25.0
+          ],
+          "heading": 0.0,
+          "speed": 1.2,
+          "start": [
+            5.0,
+            25.0
+          ]
+        },
+        "seed_offset": 1,
+        "static_obstacles": [],
+        "targets": [
+          {
+            "behavior": "COLREGS_COMPLIANT",
+            "behavior_parameters": {},
+            "heading": 3.141592653589793,
+            "id": "head_on_target",
+            "position": [
+              12.0,
+              25.0
+            ],
+            "speed": 1.0
+          }
+        ]
+      },
+      {
+        "current": [
+          0.0,
+          0.0
+        ],
+        "encounter": "STARBOARD_CROSSING",
+        "id": "starboard_crossing",
+        "max_episode_steps": 4,
+        "ownship": {
+          "goal": [
+            45.0,
+            25.0
+          ],
+          "heading": 0.0,
+          "speed": 1.2,
+          "start": [
+            5.0,
+            25.0
+          ]
+        },
+        "seed_offset": 2,
+        "static_obstacles": [],
+        "targets": [
+          {
+            "behavior": "CV",
+            "behavior_parameters": {},
+            "heading": 1.5707963267948966,
+            "id": "starboard_target",
+            "position": [
+              10.0,
+              20.0
+            ],
+            "speed": 1.0
+          }
+        ]
+      },
+      {
+        "current": [
+          0.0,
+          0.0
+        ],
+        "encounter": "PORT_CROSSING",
+        "id": "port_crossing",
+        "max_episode_steps": 4,
+        "ownship": {
+          "goal": [
+            45.0,
+            25.0
+          ],
+          "heading": 0.0,
+          "speed": 1.2,
+          "start": [
+            5.0,
+            25.0
+          ]
+        },
+        "seed_offset": 3,
+        "static_obstacles": [],
+        "targets": [
+          {
+            "behavior": "CV",
+            "behavior_parameters": {},
+            "heading": -1.5707963267948966,
+            "id": "port_target",
+            "position": [
+              10.0,
+              30.0
+            ],
+            "speed": 1.0
+          }
+        ]
+      },
+      {
+        "current": [
+          0.0,
+          0.0
+        ],
+        "encounter": "OVERTAKING",
+        "id": "overtaking",
+        "max_episode_steps": 4,
+        "ownship": {
+          "goal": [
+            45.0,
+            25.0
+          ],
+          "heading": 0.0,
+          "speed": 1.2,
+          "start": [
+            5.0,
+            25.0
+          ]
+        },
+        "seed_offset": 4,
+        "static_obstacles": [],
+        "targets": [
+          {
+            "behavior": "CV",
+            "behavior_parameters": {},
+            "heading": 0.0,
+            "id": "overtaken_target",
+            "position": [
+              9.0,
+              25.0
+            ],
+            "speed": 0.6
+          }
+        ]
+      },
+      {
+        "current": [
+          0.0,
+          0.0
+        ],
+        "encounter": "DELAYED_MANEUVER",
+        "id": "delayed_maneuver",
+        "max_episode_steps": 4,
+        "ownship": {
+          "goal": [
+            45.0,
+            25.0
+          ],
+          "heading": 0.0,
+          "speed": 1.2,
+          "start": [
+            5.0,
+            25.0
+          ]
+        },
+        "seed_offset": 5,
+        "static_obstacles": [],
+        "targets": [
+          {
+            "behavior": "DELAYED_COMPLIANCE",
+            "behavior_parameters": {
+              "delay_steps": 2
+            },
+            "heading": 1.5707963267948966,
+            "id": "delayed_target",
+            "position": [
+              10.0,
+              20.0
+            ],
+            "speed": 1.0
+          }
+        ]
+      },
+      {
+        "current": [
+          0.0,
+          0.0
+        ],
+        "encounter": "NON_COMPLIANCE",
+        "id": "non_compliance",
+        "max_episode_steps": 4,
+        "ownship": {
+          "goal": [
+            45.0,
+            25.0
+          ],
+          "heading": 0.0,
+          "speed": 1.2,
+          "start": [
+            5.0,
+            25.0
+          ]
+        },
+        "seed_offset": 6,
+        "static_obstacles": [],
+        "targets": [
+          {
+            "behavior": "NON_COOPERATIVE",
+            "behavior_parameters": {},
+            "heading": 1.5707963267948966,
+            "id": "noncompliant_target",
+            "position": [
+              10.0,
+              20.0
+            ],
+            "speed": 1.0
+          }
+        ]
+      },
+      {
+        "current": [
+          0.0,
+          0.0
+        ],
+        "encounter": "UNSEEN",
+        "id": "unseen_maneuver",
+        "max_episode_steps": 4,
+        "ownship": {
+          "goal": [
+            45.0,
+            25.0
+          ],
+          "heading": 0.0,
+          "speed": 1.2,
+          "start": [
+            5.0,
+            25.0
+          ]
+        },
+        "seed_offset": 7,
+        "static_obstacles": [],
+        "targets": [
+          {
+            "behavior": "UNSEEN_TEST_BEHAVIOR",
+            "behavior_parameters": {
+              "acceleration_frequency": 0.31,
+              "yaw_frequency": 0.17
+            },
+            "heading": 1.5707963267948966,
+            "id": "unseen_target",
+            "position": [
+              10.0,
+              20.0
+            ],
+            "speed": 1.0
+          }
+        ]
+      }
+    ],
+    "oracle": false,
+    "periodic_scenario_ids": [
+      "head_on",
+      "starboard_crossing",
+      "port_crossing",
+      "overtaking",
+      "delayed_maneuver",
+      "non_compliance"
+    ],
+    "periodic_seeds": [
+      101,
+      102,
+      103,
+      104,
+      105
+    ],
+    "scenario_episode_steps_override": 240,
+    "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105
+    ],
+    "switch_detection_window": 2,
+    "switch_probability_threshold": 0.5
+  },
+  "logging": {
+    "directory": "logs",
+    "event_log": "events.jsonl",
+    "level": "INFO",
+    "run_name": "phase7_research_seed101"
+  },
+  "mode": "acbr_phase7",
+  "observation": {
+    "include_true_behavior": false,
+    "learned_belief_features": {
+      "duration_scale": 20.0,
+      "enabled": true,
+      "position_uncertainty_scale": 4.0,
+      "schema_version": 1,
+      "velocity_uncertainty_scale": 1.0
+    },
+    "max_static_obstacles": 5,
+    "max_targets": 8,
+    "range": 30.0
+  },
+  "ownship": {
+    "collision_radius": 0.8,
+    "drag_coefficient": 0.2,
+    "goal": [
+      45.0,
+      25.0
+    ],
+    "goal_radius": 2.0,
+    "heading": 0.0,
+    "length": 1.0,
+    "max_speed": 2.0,
+    "speed": 1.2,
+    "start": [
+      5.0,
+      25.0
+    ],
+    "width": 0.5
+  },
+  "prediction": {
+    "apply_command_rate_limits": true,
+    "enabled": true,
+    "horizon_steps": 4,
+    "position_noise_std": 0.04,
+    "time_step_seconds": 0.5,
+    "trajectory_samples": 256,
+    "unknown_acceleration_std": 0.3,
+    "unknown_yaw_rate_std": 0.35,
+    "velocity_noise_std": 0.03
+  },
+  "reward": {
+    "action_smoothness_scale": 0.05,
+    "energy_cost_scale": 0.02,
+    "goal_completion": 100.0,
+    "goal_progress_scale": 1.0,
+    "time_cost": -0.1
+  },
+  "safety_cost": {
+    "collision": 1.0,
+    "dangerous_cpa": 0.25,
+    "ship_domain_intrusion": 0.25
+  },
+  "safety_gate": {
+    "collision_probability_threshold": 0.25,
+    "enabled": true,
+    "long_term_cvar_threshold": 1.0,
+    "normalized_violation_tolerance": 1e-09,
+    "rule_score_tolerance": 0.05,
+    "short_term_cvar_threshold": 2.0
+  },
+  "safety_iqn": {
+    "cosine_embedding_dimension": 32,
+    "default_num_tau": 8,
+    "enabled": true,
+    "evaluation_num_tau": 32,
+    "hidden_dimension": 64,
+    "quantile_huber_kappa": 1.0,
+    "target_num_tau": 8,
+    "upper_tail_beta": 0.9
+  },
+  "schema_version": 1,
+  "ship_domain": {
+    "aft": 3.0,
+    "fore": 6.0,
+    "phase1_radius": 5.0,
+    "port": 4.0,
+    "starboard": 5.0
+  },
+  "short_term_risk": {
+    "collision_cost": 1.0,
+    "cpa_horizon_seconds": 20.0,
+    "dangerous_dcpa": 3.0,
+    "discount_factor": 0.99,
+    "domain_intrusion_cost": 0.25,
+    "enabled": true,
+    "logsumexp_eta": 1.0,
+    "multi_vessel_aggregation": "logsumexp",
+    "static_obstacle_cost": 0.5,
+    "static_safety_distance": 1.5,
+    "upper_tail_beta": 0.9
+  },
+  "target_vessels": {
+    "default_collision_radius": 0.8,
+    "default_drag_coefficient": 0.0,
+    "default_length": 1.0,
+    "default_max_speed": 2.0,
+    "default_width": 0.5,
+    "history_length": 6,
+    "max_acceleration": 0.3,
+    "max_yaw_rate": 0.35,
+    "vessels": [
+      {
+        "behavior": "CV",
+        "behavior_parameters": {},
+        "heading": 3.141592653589793,
+        "id": "train_cv",
+        "position": [
+          15.0,
+          25.0
+        ],
+        "speed": 1.0
+      },
+      {
+        "behavior": "SUDDEN_SWITCH",
+        "behavior_parameters": {
+          "after_behavior": "CT_RIGHT",
+          "switch_step": 2
+        },
+        "heading": 1.5707963267948966,
+        "id": "train_switch",
+        "position": [
+          12.0,
+          18.0
+        ],
+        "speed": 1.0
+      },
+      {
+        "behavior": "DELAYED_COMPLIANCE",
+        "behavior_parameters": {
+          "delay_steps": 2
+        },
+        "heading": -1.5707963267948966,
+        "id": "train_delayed",
+        "position": [
+          12.0,
+          32.0
+        ],
+        "speed": 1.0
+      },
+      {
+        "behavior": "CT_RIGHT",
+        "behavior_parameters": {},
+        "heading": 1.5707963267948966,
+        "id": "train_turn",
+        "position": [
+          20.0,
+          20.0
+        ],
+        "speed": 0.8
+      }
+    ]
+  },
+  "task_network": {
+    "action_count": 15,
+    "enabled": true,
+    "head_hidden_dimension": 64,
+    "shared_encoder": {
+      "fixed_hidden_dimension": 64,
+      "scene_embedding_dimension": 64,
+      "target_embedding_dimension": 32,
+      "target_hidden_dimension": 32
+    }
+  },
+  "training": {
+    "action_conditioned_data": {
+      "batch_size": 64,
+      "dataset_version": 3,
+      "learning_rate": 0.001,
+      "smoke_episodes_per_scenario": 1,
+      "smoke_scenarios": [
+        "head_on",
+        "starboard_crossing",
+        "port_crossing",
+        "overtaking",
+        "delayed_maneuver"
+      ],
+      "smoke_seeds": [
+        101
+      ],
+      "smoke_updates": 1
+    },
+    "batch_size": 64,
+    "bootstrap_on_truncation": true,
+    "curriculum": {
+      "enabled": true,
+      "stages": [
+        {
+          "behavior_families": [
+            "CV",
+            "CA_POSITIVE",
+            "CA_NEGATIVE",
+            "CT_LEFT",
+            "CT_RIGHT"
+          ],
+          "name": "single_nominal",
+          "spawn_jitter": 0.1,
+          "start_step": 0,
+          "target_count": 1
+        },
+        {
+          "behavior_families": [
+            "CV",
+            "SUDDEN_SWITCH",
+            "DELAYED_COMPLIANCE"
+          ],
+          "name": "mode_switch",
+          "spawn_jitter": 0.3,
+          "start_step": 100000,
+          "target_count": 2
+        },
+        {
+          "behavior_families": [
+            "CV",
+            "CA_POSITIVE",
+            "CA_NEGATIVE",
+            "CT_LEFT",
+            "CT_RIGHT",
+            "COLREGS_COMPLIANT",
+            "DELAYED_COMPLIANCE",
+            "SUDDEN_SWITCH"
+          ],
+          "name": "mixed_traffic",
+          "spawn_jitter": 0.5,
+          "start_step": 300000,
+          "target_count": 4
+        }
+      ]
+    },
+    "device": "cpu",
+    "experiment": {
+      "checkpoint_interval_steps": 5000,
+      "collection_steps_per_iteration": 64,
+      "enabled": true,
+      "evaluation_at_start": false,
+      "evaluation_interval_steps": 1000000,
+      "require_residual_artifact": true,
+      "save_at_end": true,
+      "total_environment_steps": 1000000,
+      "updates_per_iteration": 16,
+      "warmup_environment_steps": 256
+    },
+    "exploration_epsilon": 0.1,
+    "gradient_clip_norm": 10.0,
+    "learning_rate": 0.0003,
+    "replay_capacity": 10000,
+    "residual_artifact": {
+      "artifact_version": 1,
+      "data_version": 3,
+      "feature_schema_version": 2,
+      "model_architecture_version": 2,
+      "normalization_version": 1
+    },
+    "safety_gamma": 0.99,
+    "seed": 101,
+    "smoke_collection_steps": 64,
+    "smoke_updates": 1,
+    "target_update_tau": 0.01,
+    "task_gamma": 0.99
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "checkpoint_id": "sha256:5f7cf828e404a6c5f5ca6ef69c5d6fe148287189715cd2e55b35cf10034eedf4",
+  "checkpoint_path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000020000.pt",
+  "config_path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\resolved_config.json",
+  "curriculum_boundaries": [
+    {
+      "behavior_families": [
+        "CV",
+        "CA_POSITIVE",
+        "CA_NEGATIVE",
+        "CT_LEFT",
+        "CT_RIGHT"
+      ],
+      "name": "single_nominal",
+      "spawn_jitter": 0.1,
+      "start_step": 0,
+      "target_count": 1
+    },
+    {
+      "behavior_families": [
+        "CV",
+        "SUDDEN_SWITCH",
+        "DELAYED_COMPLIANCE"
+      ],
+      "name": "mode_switch",
+      "spawn_jitter": 0.3,
+      "start_step": 100000,
+      "target_count": 2
+    },
+    {
+      "behavior_families": [
+        "CV",
+        "CA_POSITIVE",
+        "CA_NEGATIVE",
+        "CT_LEFT",
+        "CT_RIGHT",
+        "COLREGS_COMPLIANT",
+        "DELAYED_COMPLIANCE",
+        "SUDDEN_SWITCH"
+      ],
+      "name": "mixed_traffic",
+      "spawn_jitter": 0.5,
+      "start_step": 300000,
+      "target_count": 4
+    }
+  ],
+  "curriculum_stage_at_20000": "single_nominal",
+  "episode_count": 10,
+  "note": "DCPA/TCPA and reward component breakdown are unavailable in the current trace payload; they are marked not_available rather than recomputed in plotting code.",
+  "risk_recomputed": false,
+  "scenarios": [
+    "head_on",
+    "starboard_crossing"
+  ],
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "status": "ENGINEERING DIAGNOSIS ONLY",
+  "trace_source": "ScenarioEvaluator.last_step_summaries"
+}

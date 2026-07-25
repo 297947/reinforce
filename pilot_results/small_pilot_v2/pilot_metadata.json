@@ -1,0 +1,12 @@
+{
+  "completed_phase": "A",
+  "configured_budget_per_seed": 20000,
+  "manifest_hash": "3d0dab5ff8d68b778df7ddc6e367a62673810ad1c27f79a0666cdb1ff22c34ab",
+  "residual_artifact_hash": "8a8223d4ee0b08ca74d6f7bec6acae0897737dd80f852c8e762d45fae44086c0  residual_model.pt\n7cd26ecf6844633b8df80abe5a8c05016ee371a1369a48e2b6f15af1074f3f8f  config.yaml\n93804d28a8f7fcc9aedf5bf0ba94d352d0e67b7d4a66f25d7d3608be7f3b9beb  feature_normalization.json\nbf55cbe30dbaf76fa8562c65a32eb622b51da9ceba4e33acd09ff06d47084a97  feature_schema.json\nd9d231110039a9af37841b326289d3101428959852bb7bee9d59aeccaa08020d  mode_mapping.json\nc9e9bfe2820ab51e438af929e0385e124023e5efa3378674541a439e24180bf4  action_mapping.json\nc564666b724c8b15b1015952c672a923ac68b95723057ad9fdfd7443944030c9  data_manifest.json\n499a76a89962b6fecd8933f0c892e70f033517c81a7859ee7d04523d8fda5afa  train_metrics.json\n668a3e0030a217c96c09f635a5fb29cb2b98c8bb1a1af0f4b1882befb7c878d8  validation_metrics.json\nc39124a8502f17b69212d7b5727a438c4ec48a765620e6136a6144c5f6f06659  test_metrics.json\n2c54458ee53863af8670f78aefb39a5430388af27124285a483df43c9292b1ab  git_commit.txt\n58964a9751d9216bc9bccb886440b5476ac3ac8ad4a34f8d6c7be9514389fc05  dependency_snapshot.txt",
+  "seeds": [
+    101,
+    102,
+    103
+  ],
+  "status": "PILOT_A_COMPLETE"
+}

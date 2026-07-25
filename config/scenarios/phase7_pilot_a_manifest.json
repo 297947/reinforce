@@ -1,0 +1,363 @@
+{
+  "deterministic_case_b": {
+    "scenario_id": "deterministic_case_b",
+    "seed": 71,
+    "source_config": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\config\\rl_smoke.yaml",
+    "target_vessels": [
+      {
+        "behavior": "CV",
+        "behavior_parameters": {},
+        "heading": 3.141592653589793,
+        "id": "train_cv",
+        "position": [
+          15.0,
+          25.0
+        ],
+        "speed": 1.0
+      },
+      {
+        "behavior": "SUDDEN_SWITCH",
+        "behavior_parameters": {
+          "after_behavior": "CT_RIGHT",
+          "switch_step": 2
+        },
+        "heading": 1.5707963267948966,
+        "id": "train_switch",
+        "position": [
+          12.0,
+          18.0
+        ],
+        "speed": 1.0
+      },
+      {
+        "behavior": "DELAYED_COMPLIANCE",
+        "behavior_parameters": {
+          "delay_steps": 2
+        },
+        "heading": -1.5707963267948966,
+        "id": "train_delayed",
+        "position": [
+          12.0,
+          32.0
+        ],
+        "speed": 1.0
+      },
+      {
+        "behavior": "CT_RIGHT",
+        "behavior_parameters": {},
+        "heading": 1.5707963267948966,
+        "id": "train_turn",
+        "position": [
+          20.0,
+          20.0
+        ],
+        "speed": 0.8
+      }
+    ]
+  },
+  "scenario_ids": [
+    "head_on",
+    "starboard_crossing",
+    "port_crossing",
+    "overtaking",
+    "delayed_maneuver",
+    "non_compliance",
+    "unseen_maneuver"
+  ],
+  "scenarios": [
+    {
+      "behavior_families": [
+        "COLREGS_COMPLIANT"
+      ],
+      "current": [
+        0.0,
+        0.0
+      ],
+      "encounter": "HEAD_ON",
+      "max_episode_steps": 4,
+      "ownship": {
+        "goal": [
+          45.0,
+          25.0
+        ],
+        "heading": 0.0,
+        "speed": 1.2,
+        "start": [
+          5.0,
+          25.0
+        ]
+      },
+      "scenario_id": "head_on",
+      "seed_offset": 1,
+      "static_obstacles": [],
+      "targets": [
+        {
+          "behavior": "COLREGS_COMPLIANT",
+          "behavior_parameters": {},
+          "heading": 3.141592653589793,
+          "id": "head_on_target",
+          "position": [
+            12.0,
+            25.0
+          ],
+          "speed": 1.0
+        }
+      ]
+    },
+    {
+      "behavior_families": [
+        "CV"
+      ],
+      "current": [
+        0.0,
+        0.0
+      ],
+      "encounter": "STARBOARD_CROSSING",
+      "max_episode_steps": 4,
+      "ownship": {
+        "goal": [
+          45.0,
+          25.0
+        ],
+        "heading": 0.0,
+        "speed": 1.2,
+        "start": [
+          5.0,
+          25.0
+        ]
+      },
+      "scenario_id": "starboard_crossing",
+      "seed_offset": 2,
+      "static_obstacles": [],
+      "targets": [
+        {
+          "behavior": "CV",
+          "behavior_parameters": {},
+          "heading": 1.5707963267948966,
+          "id": "starboard_target",
+          "position": [
+            10.0,
+            20.0
+          ],
+          "speed": 1.0
+        }
+      ]
+    },
+    {
+      "behavior_families": [
+        "CV"
+      ],
+      "current": [
+        0.0,
+        0.0
+      ],
+      "encounter": "PORT_CROSSING",
+      "max_episode_steps": 4,
+      "ownship": {
+        "goal": [
+          45.0,
+          25.0
+        ],
+        "heading": 0.0,
+        "speed": 1.2,
+        "start": [
+          5.0,
+          25.0
+        ]
+      },
+      "scenario_id": "port_crossing",
+      "seed_offset": 3,
+      "static_obstacles": [],
+      "targets": [
+        {
+          "behavior": "CV",
+          "behavior_parameters": {},
+          "heading": -1.5707963267948966,
+          "id": "port_target",
+          "position": [
+            10.0,
+            30.0
+          ],
+          "speed": 1.0
+        }
+      ]
+    },
+    {
+      "behavior_families": [
+        "CV"
+      ],
+      "current": [
+        0.0,
+        0.0
+      ],
+      "encounter": "OVERTAKING",
+      "max_episode_steps": 4,
+      "ownship": {
+        "goal": [
+          45.0,
+          25.0
+        ],
+        "heading": 0.0,
+        "speed": 1.2,
+        "start": [
+          5.0,
+          25.0
+        ]
+      },
+      "scenario_id": "overtaking",
+      "seed_offset": 4,
+      "static_obstacles": [],
+      "targets": [
+        {
+          "behavior": "CV",
+          "behavior_parameters": {},
+          "heading": 0.0,
+          "id": "overtaken_target",
+          "position": [
+            9.0,
+            25.0
+          ],
+          "speed": 0.6
+        }
+      ]
+    },
+    {
+      "behavior_families": [
+        "DELAYED_COMPLIANCE"
+      ],
+      "current": [
+        0.0,
+        0.0
+      ],
+      "encounter": "DELAYED_MANEUVER",
+      "max_episode_steps": 4,
+      "ownship": {
+        "goal": [
+          45.0,
+          25.0
+        ],
+        "heading": 0.0,
+        "speed": 1.2,
+        "start": [
+          5.0,
+          25.0
+        ]
+      },
+      "scenario_id": "delayed_maneuver",
+      "seed_offset": 5,
+      "static_obstacles": [],
+      "targets": [
+        {
+          "behavior": "DELAYED_COMPLIANCE",
+          "behavior_parameters": {
+            "delay_steps": 2
+          },
+          "heading": 1.5707963267948966,
+          "id": "delayed_target",
+          "position": [
+            10.0,
+            20.0
+          ],
+          "speed": 1.0
+        }
+      ]
+    },
+    {
+      "behavior_families": [
+        "NON_COOPERATIVE"
+      ],
+      "current": [
+        0.0,
+        0.0
+      ],
+      "encounter": "NON_COMPLIANCE",
+      "max_episode_steps": 4,
+      "ownship": {
+        "goal": [
+          45.0,
+          25.0
+        ],
+        "heading": 0.0,
+        "speed": 1.2,
+        "start": [
+          5.0,
+          25.0
+        ]
+      },
+      "scenario_id": "non_compliance",
+      "seed_offset": 6,
+      "static_obstacles": [],
+      "targets": [
+        {
+          "behavior": "NON_COOPERATIVE",
+          "behavior_parameters": {},
+          "heading": 1.5707963267948966,
+          "id": "noncompliant_target",
+          "position": [
+            10.0,
+            20.0
+          ],
+          "speed": 1.0
+        }
+      ]
+    },
+    {
+      "behavior_families": [
+        "UNSEEN_TEST_BEHAVIOR"
+      ],
+      "current": [
+        0.0,
+        0.0
+      ],
+      "encounter": "UNSEEN",
+      "max_episode_steps": 4,
+      "ownship": {
+        "goal": [
+          45.0,
+          25.0
+        ],
+        "heading": 0.0,
+        "speed": 1.2,
+        "start": [
+          5.0,
+          25.0
+        ]
+      },
+      "scenario_id": "unseen_maneuver",
+      "seed_offset": 7,
+      "static_obstacles": [],
+      "targets": [
+        {
+          "behavior": "UNSEEN_TEST_BEHAVIOR",
+          "behavior_parameters": {
+            "acceleration_frequency": 0.31,
+            "yaw_frequency": 0.17
+          },
+          "heading": 1.5707963267948966,
+          "id": "unseen_target",
+          "position": [
+            10.0,
+            20.0
+          ],
+          "speed": 1.0
+        }
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "seed_mapping": {
+    "test": [
+      301
+    ],
+    "test_unseen": [
+      401
+    ],
+    "train": [
+      101
+    ],
+    "validation": [
+      201
+    ]
+  },
+  "source_config": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\config\\pilot\\small_pilot_v1.json"
+}

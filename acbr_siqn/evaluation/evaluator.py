@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from time import perf_counter
-from typing import Sequence
+from typing import Callable, Sequence
+import hashlib
+import json
 
 import numpy as np
 import torch
@@ -30,6 +32,12 @@ from acbr_siqn.evaluation.scenario_suite import (
 from acbr_siqn.policy.decision_gate import Phase5DecisionCoordinator
 from acbr_siqn.policy.model import Phase2Policy
 from acbr_siqn.policy.shared_encoder import SceneTensorizer
+from visualization.trace_callback import TraceCallback, TraceStepPayload
+from visualization.trace_recorder import _plain
+
+
+def _stable_digest(value: object) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True, default=str).encode("utf-8")).hexdigest()
 
 
 class ScenarioEvaluator:
@@ -64,6 +72,11 @@ class ScenarioEvaluator:
         definition: ScenarioDefinition,
         seed: int,
         oracle: bool = False,
+        trace_callback: TraceCallback | None = None,
+        trace_strict: bool = True,
+        trace_diagnostics_level: int = 0,
+        trace_include_ground_truth: bool = False,
+        capture_step_summary: bool = False,
     ) -> EpisodeMetrics:
         """Run one scenario until its environment terminates or truncates."""
 
@@ -81,8 +94,15 @@ class ScenarioEvaluator:
             self.tensorizer,
             device=self.device,
             action_conditioned_model=self.action_conditioned_model,
+            diagnostics_level=int(trace_diagnostics_level) if trace_callback else 0,
         )
+        self.last_trace_errors: list[str] = []
+        self.last_step_summaries: list[dict] = []
         oracle_provider = OracleSnapshotProvider(environment) if oracle else None
+        trace_truth_provider = (
+            OracleSnapshotProvider(environment, allow_trace=True)
+            if trace_include_ground_truth and not oracle else None
+        )
         navigation_return = 0.0
         domain_steps = 0
         cpa_steps = 0
@@ -102,6 +122,7 @@ class ScenarioEvaluator:
 
         while True:
             decision_observation = observation
+            trace_truth_states = None
             if oracle_provider is not None:
                 oracle_states = oracle_provider.snapshot()
                 snapshot = {item.target_id: item for item in oracle_states}
@@ -124,6 +145,8 @@ class ScenarioEvaluator:
                 decision_observation = apply_oracle_beliefs(
                     observation, oracle_states
                 )
+            elif trace_truth_provider is not None:
+                trace_truth_states = trace_truth_provider.snapshot()
 
             prediction_by_target = {
                 belief.target_id: np.asarray(belief.state_mean[:2])
@@ -148,6 +171,35 @@ class ScenarioEvaluator:
             )
             colregs_scores.append(float(decision.colregs_scores[action]))
             result = environment.step(action, emergency_redecision=decision.emergency)
+            if trace_callback is not None or capture_step_summary:
+                payload = self._trace_payload(
+                    episode_step=environment.episode_step - 1,
+                    timestamp=(environment.episode_step - 1)
+                    * float(scenario_config["environment"]["integration_dt"])
+                    * int(scenario_config["environment"]["integration_substeps"]),
+                    pre_observation=observation,
+                    decision=decision,
+                    result=result,
+                    oracle_states=(oracle_states if oracle_provider is not None else trace_truth_states),
+                )
+                detached_payload = payload.detached()
+                self.last_step_summaries.append({
+                    "episode_step": detached_payload.episode_step,
+                    "pre_decision_state": detached_payload.pre_decision_state,
+                    "decision_outputs": detached_payload.decision_outputs,
+                    "executed_command": detached_payload.executed_command,
+                    "post_step_state": detached_payload.post_step_state,
+                    "environment_rng_state_hash": _stable_digest(environment.rng.bit_generator.state),
+                })
+                if trace_callback is not None:
+                    try:
+                        trace_callback(detached_payload)
+                    except Exception as error:
+                        message = f"trace callback failed at step {payload.episode_step}: {error}"
+                        if trace_strict:
+                            raise RuntimeError(message) from error
+                        self.last_trace_errors.append(message)
+                        trace_callback = None
             navigation_return += float(result.navigation_reward)
             domain_steps += int(result.info.safety.ship_domain_intrusion > 0.0)
             cpa_steps += int(result.info.safety.dangerous_cpa > 0.0)
@@ -225,19 +277,106 @@ class ScenarioEvaluator:
             trajectory_fde=trajectory_fde,
         )
 
+    @staticmethod
+    def _trace_payload(*, episode_step: int, timestamp: float, pre_observation,
+                       decision, result, oracle_states) -> TraceStepPayload:
+        """Build a detached payload after formal decision and environment step."""
+        pre_state = {
+            "ownship": {"state": _plain(pre_observation.ownship),
+                         "goal_relative": _plain(pre_observation.goal_relative)},
+            "targets": tuple(_plain(item) for item in pre_observation.targets),
+            "target_histories": tuple(_plain(item) for item in pre_observation.target_history),
+            "obstacles": tuple(_plain(item) for item in pre_observation.static_obstacles),
+        }
+        gate = decision.gate
+        risk_items = list(decision.short_term_risk)
+        short = [float(item.upper_tail_cvar) for item in risk_items]
+        collision = [float(item.predicted_collision_probability) for item in risk_items]
+        risk = {
+            "short_term_cvar": short,
+            "long_term_cvar": list(decision.long_term_cvar),
+            "collision_probability": collision,
+            "short_safe_mask": [index in gate.short_term_safe_actions for index in range(15)],
+            "long_safe_mask": [index in gate.long_term_safe_actions for index in range(15)],
+            "combined_safe_mask": [index in gate.safe_actions for index in range(15)],
+            "selected_action": int(gate.selected_action),
+            "empty_safe_set": bool(gate.used_empty_safe_set_fallback),
+            "emergency_fallback": bool(gate.emergency_override),
+        }
+        geometry: dict[str, object] = {}
+        for item in risk_items:
+            if item.diagnostics is None:
+                continue
+            geometry[str(item.action_index)] = {
+                "ownship_positions": _plain(item.diagnostics.ownship_positions),
+                "target_mean_positions": _plain(item.diagnostics.target_mean_positions),
+                "target_sample_positions": _plain(item.diagnostics.target_sample_positions)
+                if item.diagnostics.target_sample_positions is not None else "not_available",
+            }
+        decision_outputs = {
+            "belief": _plain(pre_observation.belief_summaries) if pre_observation.belief_summaries else "not_available",
+            "prediction": geometry if geometry else "not_available",
+            "risk": risk,
+            "colregs": {
+                "scores": list(decision.colregs_scores),
+                "task_q_values": list(decision.task_q_values),
+                "contexts": _plain(decision.rule_contexts),
+                "candidate_contexts": _plain(decision.candidate_rule_contexts),
+                "safe_actions": list(gate.safe_actions),
+                "rule_eligible_actions": list(gate.rule_eligible_actions),
+            },
+        }
+        applied = result.info.action
+        executed = {
+            "requested_action": int(applied.requested_index),
+            "resolved_action": int(applied.selected_index),
+            "executed_action": int(applied.selected_index),
+            "executed_command": {
+                "longitudinal": float(applied.applied_longitudinal_command),
+                "yaw_rate": float(applied.applied_yaw_rate_command),
+            },
+            "emergency_interruption": bool(applied.emergency_interruption),
+        }
+        post_state = {
+            "ownship": {"state": _plain(result.observation.ownship),
+                         "goal_relative": _plain(result.observation.goal_relative)},
+            "target_histories": tuple(_plain(item) for item in result.observation.target_history),
+            "outcome": {
+                "navigation_reward": float(result.navigation_reward),
+                "actual_safety_cost": float(result.actual_safety_cost),
+                "terminated": bool(result.terminated), "truncated": bool(result.truncated),
+                "termination_reason": str(result.info.termination_reason),
+                "colregs_violation_score": float(result.info.colregs_violation_score),
+            },
+        }
+        truth = _plain(oracle_states) if oracle_states is not None else "not_available"
+        return TraceStepPayload(
+            episode_step=int(episode_step), timestamp=float(timestamp),
+            pre_decision_state=pre_state, decision_outputs=decision_outputs,
+            executed_command=executed, post_step_state=post_state,
+            geometry=geometry, ground_truth=truth,
+        )
+
     def evaluate(
         self,
         definitions: Sequence[ScenarioDefinition],
         seeds: Sequence[int],
         oracle: bool = False,
+        progress_callback: Callable[[int, int], None] | None = None,
     ) -> EvaluationReport:
         """Run an explicit deterministic scenario/seed Cartesian product."""
 
-        episodes = [
-            self.run_episode(definition, int(seed), oracle=oracle)
-            for definition in definitions
-            for seed in seeds
-        ]
+        total = len(definitions) * len(seeds)
+        completed = 0
+        episodes = []
+        for definition in definitions:
+            for seed in seeds:
+                episodes.append(
+                    self.run_episode(definition, int(seed), oracle=oracle)
+                )
+                completed += 1
+                if progress_callback is not None:
+                    progress_callback(completed, total)
         return EvaluationReport.from_episodes(
             episodes,
             checkpoint_id=self.checkpoint_id,

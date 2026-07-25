@@ -1,0 +1,4 @@
+﻿command: .\.venv\Scripts\python.exe scripts\run_rl_smoke.py --output artifacts/certification_alignment/smoke_results
+exit_code: 0
+status: PASS
+checkpoint_id: sha256:9bb1f776ce0ce9dff17426e35668520bbde8eca9f0fafaa82e741c11aa4aceeb

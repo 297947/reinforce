@@ -1,0 +1,19 @@
+{
+  "extends": "../acbr_siqn/phase7_research_residual_v2.json",
+  "training": {
+    "replay_capacity": 10000,
+    "batch_size": 64,
+    "experiment": {
+      "enabled": true,
+      "require_residual_artifact": true,
+      "total_environment_steps": 2000,
+      "warmup_environment_steps": 256,
+      "collection_steps_per_iteration": 64,
+      "updates_per_iteration": 16,
+      "checkpoint_interval_steps": 1000,
+      "evaluation_interval_steps": 1000000,
+      "evaluation_at_start": false,
+      "save_at_end": true
+    }
+  }
+}

@@ -1,0 +1,1524 @@
+{
+  "checkpoint_id": "sha256:4fbac46d54423991497286ca9e0c897cd64a56132a512082e75bc5fb7bc0120d",
+  "episode_count": 30,
+  "episodes": [
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 5.0,
+      "domain_intrusion_steps": 6.0,
+      "episode_steps": 102.0,
+      "mean_colregs_violation_score": 0.009539675245098038,
+      "mean_decision_time_ms": 908.7681931365902,
+      "navigation_return": 124.95736079386165,
+      "oracle": false,
+      "p95_decision_time_ms": 3490.476129997114,
+      "path_length": 56.9526639382413,
+      "scenario_id": "head_on",
+      "seed": 102,
+      "selected_risk_percentile": 0.03529411764705882,
+      "success": 1.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 0.00833419002585056,
+      "trajectory_fde": 0.00833419002585056
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 5.0,
+      "domain_intrusion_steps": 6.0,
+      "episode_steps": 109.0,
+      "mean_colregs_violation_score": 0.009077551605504587,
+      "mean_decision_time_ms": 915.2226853205763,
+      "navigation_return": 124.17534034437176,
+      "oracle": false,
+      "p95_decision_time_ms": 3854.38580000191,
+      "path_length": 57.5972841821253,
+      "scenario_id": "head_on",
+      "seed": 103,
+      "selected_risk_percentile": 0.03302752293577981,
+      "success": 1.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 0.009344312319903219,
+      "trajectory_fde": 0.009344312319903219
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 5.0,
+      "domain_intrusion_steps": 6.0,
+      "episode_steps": 109.0,
+      "mean_colregs_violation_score": 0.009177895642201835,
+      "mean_decision_time_ms": 1023.0891256878332,
+      "navigation_return": 124.17534034437176,
+      "oracle": false,
+      "p95_decision_time_ms": 4085.236099996835,
+      "path_length": 57.5972841821253,
+      "scenario_id": "head_on",
+      "seed": 104,
+      "selected_risk_percentile": 0.033639143730886854,
+      "success": 1.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 0.009344312319903219,
+      "trajectory_fde": 0.009344312319903219
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 5.0,
+      "domain_intrusion_steps": 6.0,
+      "episode_steps": 109.0,
+      "mean_colregs_violation_score": 0.008751433486238532,
+      "mean_decision_time_ms": 1121.5297614655206,
+      "navigation_return": 124.17534034437176,
+      "oracle": false,
+      "p95_decision_time_ms": 4350.626580003875,
+      "path_length": 57.5972841821253,
+      "scenario_id": "head_on",
+      "seed": 105,
+      "selected_risk_percentile": 0.03180428134556575,
+      "success": 1.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 0.009344312319903219,
+      "trajectory_fde": 0.009344312319903219
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 5.0,
+      "domain_intrusion_steps": 6.0,
+      "episode_steps": 109.0,
+      "mean_colregs_violation_score": 0.009152809633027522,
+      "mean_decision_time_ms": 1280.8755568825156,
+      "navigation_return": 124.17534034437176,
+      "oracle": false,
+      "p95_decision_time_ms": 5489.3988800002235,
+      "path_length": 57.5972841821253,
+      "scenario_id": "head_on",
+      "seed": 106,
+      "selected_risk_percentile": 0.02996941896024465,
+      "success": 1.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 0.009344312319903219,
+      "trajectory_fde": 0.009344312319903219
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 4.0,
+      "domain_intrusion_steps": 14.0,
+      "episode_steps": 100.0,
+      "mean_colregs_violation_score": 0.0425,
+      "mean_decision_time_ms": 1459.2989220001618,
+      "navigation_return": 125.53455136877264,
+      "oracle": false,
+      "p95_decision_time_ms": 4096.705530000327,
+      "path_length": 58.789246109045074,
+      "scenario_id": "starboard_crossing",
+      "seed": 103,
+      "selected_risk_percentile": 0.055999999999999994,
+      "success": 1.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 8.656060915096328e-06,
+      "trajectory_fde": 8.656060915096328e-06
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 4.0,
+      "domain_intrusion_steps": 14.0,
+      "episode_steps": 100.0,
+      "mean_colregs_violation_score": 0.0425,
+      "mean_decision_time_ms": 1429.7626739993575,
+      "navigation_return": 125.53455136877264,
+      "oracle": false,
+      "p95_decision_time_ms": 4021.3946849995405,
+      "path_length": 58.789246109045074,
+      "scenario_id": "starboard_crossing",
+      "seed": 104,
+      "selected_risk_percentile": 0.06066666666666667,
+      "success": 1.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 8.656060915096328e-06,
+      "trajectory_fde": 8.656060915096328e-06
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 4.0,
+      "domain_intrusion_steps": 17.0,
+      "episode_steps": 99.0,
+      "mean_colregs_violation_score": 0.04292929292929293,
+      "mean_decision_time_ms": 1694.785587877068,
+      "navigation_return": 125.23451308357079,
+      "oracle": false,
+      "p95_decision_time_ms": 3967.7505500090765,
+      "path_length": 57.6338200063308,
+      "scenario_id": "starboard_crossing",
+      "seed": 105,
+      "selected_risk_percentile": 0.07542087542087542,
+      "success": 1.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 8.13980379804445e-06,
+      "trajectory_fde": 8.13980379804445e-06
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 4.0,
+      "domain_intrusion_steps": 14.0,
+      "episode_steps": 100.0,
+      "mean_colregs_violation_score": 0.0425,
+      "mean_decision_time_ms": 1676.5720149991103,
+      "navigation_return": 125.53455136877264,
+      "oracle": false,
+      "p95_decision_time_ms": 4029.6906100251363,
+      "path_length": 58.789246109045074,
+      "scenario_id": "starboard_crossing",
+      "seed": 106,
+      "selected_risk_percentile": 0.05800000000000001,
+      "success": 1.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 8.656060915096328e-06,
+      "trajectory_fde": 8.656060915096328e-06
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 4.0,
+      "domain_intrusion_steps": 14.0,
+      "episode_steps": 100.0,
+      "mean_colregs_violation_score": 0.0425,
+      "mean_decision_time_ms": 1577.5262700015446,
+      "navigation_return": 125.53455136877264,
+      "oracle": false,
+      "p95_decision_time_ms": 5195.689055007823,
+      "path_length": 58.789246109045074,
+      "scenario_id": "starboard_crossing",
+      "seed": 107,
+      "selected_risk_percentile": 0.054000000000000006,
+      "success": 1.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 8.656060915096328e-06,
+      "trajectory_fde": 8.656060915096328e-06
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 1.0,
+      "dangerous_cpa_steps": 7.0,
+      "domain_intrusion_steps": 5.0,
+      "episode_steps": 7.0,
+      "mean_colregs_violation_score": 0.3745535714285714,
+      "mean_decision_time_ms": 1539.3418142838138,
+      "navigation_return": 2.759738040773447,
+      "oracle": false,
+      "p95_decision_time_ms": 2925.5469699884998,
+      "path_length": 4.001091050651711,
+      "scenario_id": "port_crossing",
+      "seed": 104,
+      "selected_risk_percentile": 0.6571428571428571,
+      "success": 0.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 6.617397976884019e-05,
+      "trajectory_fde": 6.617397976884019e-05
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 1.0,
+      "dangerous_cpa_steps": 7.0,
+      "domain_intrusion_steps": 5.0,
+      "episode_steps": 7.0,
+      "mean_colregs_violation_score": 0.37405133928571427,
+      "mean_decision_time_ms": 2846.514900002928,
+      "navigation_return": 2.759738040773447,
+      "oracle": false,
+      "p95_decision_time_ms": 3617.6999400020572,
+      "path_length": 4.001091050651711,
+      "scenario_id": "port_crossing",
+      "seed": 105,
+      "selected_risk_percentile": 0.6666666666666667,
+      "success": 0.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 6.617397976884019e-05,
+      "trajectory_fde": 6.617397976884019e-05
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 1.0,
+      "dangerous_cpa_steps": 7.0,
+      "domain_intrusion_steps": 5.0,
+      "episode_steps": 7.0,
+      "mean_colregs_violation_score": 0.3727957589285714,
+      "mean_decision_time_ms": 2565.2656571515504,
+      "navigation_return": 2.759738040773447,
+      "oracle": false,
+      "p95_decision_time_ms": 3601.4253300032574,
+      "path_length": 4.001091050651711,
+      "scenario_id": "port_crossing",
+      "seed": 106,
+      "selected_risk_percentile": 0.6571428571428571,
+      "success": 0.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 6.617397976884019e-05,
+      "trajectory_fde": 6.617397976884019e-05
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 1.0,
+      "dangerous_cpa_steps": 7.0,
+      "domain_intrusion_steps": 5.0,
+      "episode_steps": 7.0,
+      "mean_colregs_violation_score": 0.37338169642857144,
+      "mean_decision_time_ms": 2565.8543000006052,
+      "navigation_return": 2.759738040773447,
+      "oracle": false,
+      "p95_decision_time_ms": 3980.034779998823,
+      "path_length": 4.001091050651711,
+      "scenario_id": "port_crossing",
+      "seed": 107,
+      "selected_risk_percentile": 0.6666666666666667,
+      "success": 0.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 6.617397976884019e-05,
+      "trajectory_fde": 6.617397976884019e-05
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 1.0,
+      "dangerous_cpa_steps": 7.0,
+      "domain_intrusion_steps": 5.0,
+      "episode_steps": 7.0,
+      "mean_colregs_violation_score": 0.37472098214285715,
+      "mean_decision_time_ms": 2612.8501142874093,
+      "navigation_return": 2.646601798773934,
+      "oracle": false,
+      "p95_decision_time_ms": 3862.40430001053,
+      "path_length": 3.9992327472127953,
+      "scenario_id": "port_crossing",
+      "seed": 108,
+      "selected_risk_percentile": 0.5714285714285714,
+      "success": 0.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 6.617397976884019e-05,
+      "trajectory_fde": 6.617397976884019e-05
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 8.0,
+      "domain_intrusion_steps": 4.0,
+      "episode_steps": 179.0,
+      "mean_colregs_violation_score": 0.021508379888268158,
+      "mean_decision_time_ms": 2588.809458101032,
+      "navigation_return": 115.0112615999425,
+      "oracle": false,
+      "p95_decision_time_ms": 4511.523449994274,
+      "path_length": 66.29819459874875,
+      "scenario_id": "overtaking",
+      "seed": 105,
+      "selected_risk_percentile": 0.05735567970204841,
+      "success": 1.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 2.6007429050677812e-05,
+      "trajectory_fde": 2.6007429050677812e-05
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 8.0,
+      "domain_intrusion_steps": 4.0,
+      "episode_steps": 176.0,
+      "mean_colregs_violation_score": 0.021875000000000002,
+      "mean_decision_time_ms": 2463.869619318013,
+      "navigation_return": 115.33966677569818,
+      "oracle": false,
+      "p95_decision_time_ms": 4470.3659000006155,
+      "path_length": 65.83855198059868,
+      "scenario_id": "overtaking",
+      "seed": 106,
+      "selected_risk_percentile": 0.05946969696969696,
+      "success": 1.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 2.6203606009134184e-05,
+      "trajectory_fde": 2.6203606009134184e-05
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 8.0,
+      "domain_intrusion_steps": 4.0,
+      "episode_steps": 179.0,
+      "mean_colregs_violation_score": 0.021508379888268158,
+      "mean_decision_time_ms": 511.26135642576554,
+      "navigation_return": 115.0112615999425,
+      "oracle": false,
+      "p95_decision_time_ms": 574.5768299791962,
+      "path_length": 66.29819459874875,
+      "scenario_id": "overtaking",
+      "seed": 107,
+      "selected_risk_percentile": 0.051024208566108,
+      "success": 1.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 2.6007429050677812e-05,
+      "trajectory_fde": 2.6007429050677812e-05
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 8.0,
+      "domain_intrusion_steps": 4.0,
+      "episode_steps": 179.0,
+      "mean_colregs_violation_score": 0.021508379888268158,
+      "mean_decision_time_ms": 590.7961821218357,
+      "navigation_return": 115.0112615999425,
+      "oracle": false,
+      "p95_decision_time_ms": 839.7933199943504,
+      "path_length": 66.29819459874875,
+      "scenario_id": "overtaking",
+      "seed": 108,
+      "selected_risk_percentile": 0.05139664804469273,
+      "success": 1.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 2.6007429050677812e-05,
+      "trajectory_fde": 2.6007429050677812e-05
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 8.0,
+      "domain_intrusion_steps": 4.0,
+      "episode_steps": 179.0,
+      "mean_colregs_violation_score": 0.021508379888268158,
+      "mean_decision_time_ms": 598.2613363121142,
+      "navigation_return": 115.0112615999425,
+      "oracle": false,
+      "p95_decision_time_ms": 1071.3368100026855,
+      "path_length": 66.29819459874875,
+      "scenario_id": "overtaking",
+      "seed": 109,
+      "selected_risk_percentile": 0.046554934823091254,
+      "success": 1.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 2.6007429050677812e-05,
+      "trajectory_fde": 2.6007429050677812e-05
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 4.0,
+      "domain_intrusion_steps": 0.0,
+      "episode_steps": 166.0,
+      "mean_colregs_violation_score": 0.0286144578313253,
+      "mean_decision_time_ms": 462.244769878102,
+      "navigation_return": 116.89898553453378,
+      "oracle": false,
+      "p95_decision_time_ms": 918.1355999971856,
+      "path_length": 58.530058541299496,
+      "scenario_id": "delayed_maneuver",
+      "seed": 106,
+      "selected_risk_percentile": 0.07429718875502007,
+      "success": 1.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 0.00625640739644074,
+      "trajectory_fde": 0.00625640739644074
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 7.0,
+      "domain_intrusion_steps": 0.0,
+      "episode_steps": 159.0,
+      "mean_colregs_violation_score": 0.031446540880503145,
+      "mean_decision_time_ms": 461.9488578614465,
+      "navigation_return": 117.73027976161464,
+      "oracle": false,
+      "p95_decision_time_ms": 709.7123700106748,
+      "path_length": 63.678719411223696,
+      "scenario_id": "delayed_maneuver",
+      "seed": 107,
+      "selected_risk_percentile": 0.06666666666666667,
+      "success": 1.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 0.005871379825060779,
+      "trajectory_fde": 0.005871379825060779
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 9.0,
+      "domain_intrusion_steps": 2.0,
+      "episode_steps": 165.0,
+      "mean_colregs_violation_score": 0.035539772727272725,
+      "mean_decision_time_ms": 405.1535581817117,
+      "navigation_return": 116.23385708759156,
+      "oracle": false,
+      "p95_decision_time_ms": 582.7067200036254,
+      "path_length": 78.66365431598989,
+      "scenario_id": "delayed_maneuver",
+      "seed": 108,
+      "selected_risk_percentile": 0.037575757575757575,
+      "success": 1.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 0.004223529149165259,
+      "trajectory_fde": 0.004223529149165259
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 9.0,
+      "domain_intrusion_steps": 2.0,
+      "episode_steps": 165.0,
+      "mean_colregs_violation_score": 0.035606060606060606,
+      "mean_decision_time_ms": 1561.8476939380564,
+      "navigation_return": 116.23385708759156,
+      "oracle": false,
+      "p95_decision_time_ms": 5223.942359996722,
+      "path_length": 78.66365431598989,
+      "scenario_id": "delayed_maneuver",
+      "seed": 109,
+      "selected_risk_percentile": 0.03595959595959596,
+      "success": 1.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 0.004223529149165259,
+      "trajectory_fde": 0.004223529149165259
+    },
+    {
+      "behavior_partition": "train",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 9.0,
+      "domain_intrusion_steps": 2.0,
+      "episode_steps": 165.0,
+      "mean_colregs_violation_score": 0.035564630681818185,
+      "mean_decision_time_ms": 2504.987873333845,
+      "navigation_return": 116.23385708759156,
+      "oracle": false,
+      "p95_decision_time_ms": 4885.770979983499,
+      "path_length": 78.66365431598989,
+      "scenario_id": "delayed_maneuver",
+      "seed": 110,
+      "selected_risk_percentile": 0.04565656565656566,
+      "success": 1.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 0.004223529149165259,
+      "trajectory_fde": 0.004223529149165259
+    },
+    {
+      "behavior_partition": "validation",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 3.0,
+      "domain_intrusion_steps": 8.0,
+      "episode_steps": 240.0,
+      "mean_colregs_violation_score": 0.016041666666666666,
+      "mean_decision_time_ms": 619.0210479161275,
+      "navigation_return": 4.927016161697363,
+      "oracle": false,
+      "p95_decision_time_ms": 3671.6424599915595,
+      "path_length": 53.4584776706344,
+      "scenario_id": "non_compliance",
+      "seed": 107,
+      "selected_risk_percentile": 0.010277777777777778,
+      "success": 0.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 0.009344312319900272,
+      "trajectory_fde": 0.009344312319900272
+    },
+    {
+      "behavior_partition": "validation",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 3.0,
+      "domain_intrusion_steps": 7.0,
+      "episode_steps": 240.0,
+      "mean_colregs_violation_score": 0.016041666666666666,
+      "mean_decision_time_ms": 330.58341624940414,
+      "navigation_return": 4.8876468208726696,
+      "oracle": false,
+      "p95_decision_time_ms": 1824.184604987378,
+      "path_length": 53.10229517658338,
+      "scenario_id": "non_compliance",
+      "seed": 108,
+      "selected_risk_percentile": 0.007499999999999999,
+      "success": 0.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 0.009636300257263468,
+      "trajectory_fde": 0.009636300257263468
+    },
+    {
+      "behavior_partition": "validation",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 3.0,
+      "domain_intrusion_steps": 7.0,
+      "episode_steps": 240.0,
+      "mean_colregs_violation_score": 0.016041666666666666,
+      "mean_decision_time_ms": 535.1629558335844,
+      "navigation_return": 4.8876468208726696,
+      "oracle": false,
+      "p95_decision_time_ms": 3466.5561749949097,
+      "path_length": 53.10229517658338,
+      "scenario_id": "non_compliance",
+      "seed": 109,
+      "selected_risk_percentile": 0.008055555555555555,
+      "success": 0.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 0.009636300257263468,
+      "trajectory_fde": 0.009636300257263468
+    },
+    {
+      "behavior_partition": "validation",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 3.0,
+      "domain_intrusion_steps": 7.0,
+      "episode_steps": 240.0,
+      "mean_colregs_violation_score": 0.016041666666666666,
+      "mean_decision_time_ms": 353.93546249991533,
+      "navigation_return": 4.8876468208726696,
+      "oracle": false,
+      "p95_decision_time_ms": 1283.1119850045063,
+      "path_length": 53.10229517658338,
+      "scenario_id": "non_compliance",
+      "seed": 110,
+      "selected_risk_percentile": 0.008333333333333333,
+      "success": 0.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 0.009636300257263468,
+      "trajectory_fde": 0.009636300257263468
+    },
+    {
+      "behavior_partition": "validation",
+      "belief_brier_score": null,
+      "belief_ece": null,
+      "collision": 0.0,
+      "dangerous_cpa_steps": 3.0,
+      "domain_intrusion_steps": 7.0,
+      "episode_steps": 240.0,
+      "mean_colregs_violation_score": 0.016041666666666666,
+      "mean_decision_time_ms": 597.976224583302,
+      "navigation_return": 4.8876468208726696,
+      "oracle": false,
+      "p95_decision_time_ms": 3329.6736250005774,
+      "path_length": 53.10229517658338,
+      "scenario_id": "non_compliance",
+      "seed": 111,
+      "selected_risk_percentile": 0.006666666666666667,
+      "success": 0.0,
+      "switch_detection_delay_steps": null,
+      "switch_detection_recall": null,
+      "trajectory_ade": 0.009636300257263468,
+      "trajectory_fde": 0.009636300257263468
+    }
+  ],
+  "oracle": false,
+  "resolved_config": {
+    "action_space": {
+      "emergency_bypasses_rate_limits": false,
+      "emergency_distance": 2.5,
+      "longitudinal_commands": {
+        "accelerate": 0.4,
+        "decelerate": -0.4,
+        "maintain": 0.0
+      },
+      "max_longitudinal_command_delta": 0.2,
+      "max_yaw_rate_command_delta": 0.17453292519943295,
+      "minimum_action_hold_steps": 2,
+      "switch_hysteresis_steps": 2,
+      "yaw_rate_commands": {
+        "hard_port": 0.5235987755982988,
+        "hard_starboard": -0.5235987755982988,
+        "soft_port": 0.2617993877991494,
+        "soft_starboard": -0.2617993877991494,
+        "straight": 0.0
+      }
+    },
+    "belief": {
+      "action_conditioned_residual": {
+        "architecture_version": 2,
+        "enabled": true,
+        "feature_clip": 3.0,
+        "feature_scales": {
+          "dcpa": 3.0,
+          "speed_command": 0.4,
+          "tcpa": 20.0,
+          "yaw_rate_command": 0.5235987755982988
+        },
+        "hidden_dimension": 48,
+        "kl_to_base_weight": 0.05,
+        "residual_l2_weight": 0.005,
+        "residual_logit_bound": 0.5
+      },
+      "action_conditioned_transition": true,
+      "covariance_floor": 1e-06,
+      "enabled": true,
+      "initial_covariance": 0.25,
+      "initial_unknown_probability": 0.1,
+      "mode_names": [
+        "CV",
+        "CA_POSITIVE",
+        "CA_NEGATIVE",
+        "CT_LEFT",
+        "CT_RIGHT",
+        "UNKNOWN"
+      ],
+      "position_observation_std": 0.05,
+      "position_process_std": 0.04,
+      "student_t_degrees_of_freedom": 3.0,
+      "transition": {
+        "duration_persistence_strength": 0.06,
+        "duration_time_constant": 6.0,
+        "maximum_stay_probability": 0.985,
+        "nominal_stay_probability": 0.92,
+        "probability_floor": 1e-09,
+        "unknown_entry_weight": 0.35,
+        "unknown_stay_probability": 0.8
+      },
+      "unknown_process_scale": 3.0,
+      "velocity_observation_std": 0.04,
+      "velocity_process_std": 0.06
+    },
+    "colregs": {
+      "candidate_compliance_distance_margin": 0.25,
+      "candidate_compliance_speed_threshold": 0.2,
+      "candidate_compliance_timely_fraction": 0.5,
+      "compliance_timeout_steps": 2,
+      "compliance_yaw_threshold": 0.04,
+      "emergency_collision_probability": 0.5,
+      "emergency_distance": 2.5,
+      "give_way_port_scale": 0.3,
+      "give_way_starboard_scale": 0.5,
+      "give_way_straight_score": 0.7,
+      "head_on_bearing_tolerance_degrees": 15.0,
+      "head_on_heading_tolerance_degrees": 35.0,
+      "longitudinal_score_weight": 0.2,
+      "noncompliance_deceleration_credit": 0.15,
+      "noncompliance_probability_threshold": 0.5,
+      "overtaking_heading_tolerance_degrees": 25.0,
+      "phase1_diagnostic_range": 15.0,
+      "risk_dcpa": 3.0,
+      "risk_tcpa": 20.0,
+      "score_tolerance": 0.05
+    },
+    "environment": {
+      "current": [
+        0.0,
+        0.0
+      ],
+      "height": 50.0,
+      "integration_dt": 0.05,
+      "integration_substeps": 10,
+      "max_episode_steps": 240,
+      "spawn_jitter": 0.5,
+      "static_obstacles": [],
+      "width": 50.0
+    },
+    "evaluation": {
+      "behavior_family_split": {
+        "test_unseen": [
+          "UNSEEN_TEST_BEHAVIOR"
+        ],
+        "train": [
+          "CV",
+          "CA_POSITIVE",
+          "CA_NEGATIVE",
+          "CT_LEFT",
+          "CT_RIGHT",
+          "COLREGS_COMPLIANT",
+          "DELAYED_COMPLIANCE",
+          "SUDDEN_SWITCH"
+        ],
+        "validation": [
+          "NON_COOPERATIVE"
+        ]
+      },
+      "calibration_bins": 5,
+      "canonical_scenarios": [
+        {
+          "current": [
+            0.0,
+            0.0
+          ],
+          "encounter": "HEAD_ON",
+          "id": "head_on",
+          "max_episode_steps": 4,
+          "ownship": {
+            "goal": [
+              45.0,
+              25.0
+            ],
+            "heading": 0.0,
+            "speed": 1.2,
+            "start": [
+              5.0,
+              25.0
+            ]
+          },
+          "seed_offset": 1,
+          "static_obstacles": [],
+          "targets": [
+            {
+              "behavior": "COLREGS_COMPLIANT",
+              "behavior_parameters": {},
+              "heading": 3.141592653589793,
+              "id": "head_on_target",
+              "position": [
+                12.0,
+                25.0
+              ],
+              "speed": 1.0
+            }
+          ]
+        },
+        {
+          "current": [
+            0.0,
+            0.0
+          ],
+          "encounter": "STARBOARD_CROSSING",
+          "id": "starboard_crossing",
+          "max_episode_steps": 4,
+          "ownship": {
+            "goal": [
+              45.0,
+              25.0
+            ],
+            "heading": 0.0,
+            "speed": 1.2,
+            "start": [
+              5.0,
+              25.0
+            ]
+          },
+          "seed_offset": 2,
+          "static_obstacles": [],
+          "targets": [
+            {
+              "behavior": "CV",
+              "behavior_parameters": {},
+              "heading": 1.5707963267948966,
+              "id": "starboard_target",
+              "position": [
+                10.0,
+                20.0
+              ],
+              "speed": 1.0
+            }
+          ]
+        },
+        {
+          "current": [
+            0.0,
+            0.0
+          ],
+          "encounter": "PORT_CROSSING",
+          "id": "port_crossing",
+          "max_episode_steps": 4,
+          "ownship": {
+            "goal": [
+              45.0,
+              25.0
+            ],
+            "heading": 0.0,
+            "speed": 1.2,
+            "start": [
+              5.0,
+              25.0
+            ]
+          },
+          "seed_offset": 3,
+          "static_obstacles": [],
+          "targets": [
+            {
+              "behavior": "CV",
+              "behavior_parameters": {},
+              "heading": -1.5707963267948966,
+              "id": "port_target",
+              "position": [
+                10.0,
+                30.0
+              ],
+              "speed": 1.0
+            }
+          ]
+        },
+        {
+          "current": [
+            0.0,
+            0.0
+          ],
+          "encounter": "OVERTAKING",
+          "id": "overtaking",
+          "max_episode_steps": 4,
+          "ownship": {
+            "goal": [
+              45.0,
+              25.0
+            ],
+            "heading": 0.0,
+            "speed": 1.2,
+            "start": [
+              5.0,
+              25.0
+            ]
+          },
+          "seed_offset": 4,
+          "static_obstacles": [],
+          "targets": [
+            {
+              "behavior": "CV",
+              "behavior_parameters": {},
+              "heading": 0.0,
+              "id": "overtaken_target",
+              "position": [
+                9.0,
+                25.0
+              ],
+              "speed": 0.6
+            }
+          ]
+        },
+        {
+          "current": [
+            0.0,
+            0.0
+          ],
+          "encounter": "DELAYED_MANEUVER",
+          "id": "delayed_maneuver",
+          "max_episode_steps": 4,
+          "ownship": {
+            "goal": [
+              45.0,
+              25.0
+            ],
+            "heading": 0.0,
+            "speed": 1.2,
+            "start": [
+              5.0,
+              25.0
+            ]
+          },
+          "seed_offset": 5,
+          "static_obstacles": [],
+          "targets": [
+            {
+              "behavior": "DELAYED_COMPLIANCE",
+              "behavior_parameters": {
+                "delay_steps": 2
+              },
+              "heading": 1.5707963267948966,
+              "id": "delayed_target",
+              "position": [
+                10.0,
+                20.0
+              ],
+              "speed": 1.0
+            }
+          ]
+        },
+        {
+          "current": [
+            0.0,
+            0.0
+          ],
+          "encounter": "NON_COMPLIANCE",
+          "id": "non_compliance",
+          "max_episode_steps": 4,
+          "ownship": {
+            "goal": [
+              45.0,
+              25.0
+            ],
+            "heading": 0.0,
+            "speed": 1.2,
+            "start": [
+              5.0,
+              25.0
+            ]
+          },
+          "seed_offset": 6,
+          "static_obstacles": [],
+          "targets": [
+            {
+              "behavior": "NON_COOPERATIVE",
+              "behavior_parameters": {},
+              "heading": 1.5707963267948966,
+              "id": "noncompliant_target",
+              "position": [
+                10.0,
+                20.0
+              ],
+              "speed": 1.0
+            }
+          ]
+        },
+        {
+          "current": [
+            0.0,
+            0.0
+          ],
+          "encounter": "UNSEEN",
+          "id": "unseen_maneuver",
+          "max_episode_steps": 4,
+          "ownship": {
+            "goal": [
+              45.0,
+              25.0
+            ],
+            "heading": 0.0,
+            "speed": 1.2,
+            "start": [
+              5.0,
+              25.0
+            ]
+          },
+          "seed_offset": 7,
+          "static_obstacles": [],
+          "targets": [
+            {
+              "behavior": "UNSEEN_TEST_BEHAVIOR",
+              "behavior_parameters": {
+                "acceleration_frequency": 0.31,
+                "yaw_frequency": 0.17
+              },
+              "heading": 1.5707963267948966,
+              "id": "unseen_target",
+              "position": [
+                10.0,
+                20.0
+              ],
+              "speed": 1.0
+            }
+          ]
+        }
+      ],
+      "oracle": false,
+      "periodic_scenario_ids": [
+        "head_on",
+        "starboard_crossing",
+        "port_crossing",
+        "overtaking",
+        "delayed_maneuver",
+        "non_compliance"
+      ],
+      "periodic_seeds": [
+        101,
+        102,
+        103,
+        104,
+        105
+      ],
+      "scenario_episode_steps_override": 240,
+      "seeds": [
+        101,
+        102,
+        103,
+        104,
+        105
+      ],
+      "switch_detection_window": 2,
+      "switch_probability_threshold": 0.5
+    },
+    "logging": {
+      "directory": "logs",
+      "event_log": "events.jsonl",
+      "level": "INFO",
+      "run_name": "phase7_research_seed101"
+    },
+    "mode": "acbr_phase7",
+    "observation": {
+      "include_true_behavior": false,
+      "learned_belief_features": {
+        "duration_scale": 20.0,
+        "enabled": true,
+        "position_uncertainty_scale": 4.0,
+        "schema_version": 1,
+        "velocity_uncertainty_scale": 1.0
+      },
+      "max_static_obstacles": 5,
+      "max_targets": 8,
+      "range": 30.0
+    },
+    "ownship": {
+      "collision_radius": 0.8,
+      "drag_coefficient": 0.2,
+      "goal": [
+        45.0,
+        25.0
+      ],
+      "goal_radius": 2.0,
+      "heading": 0.0,
+      "length": 1.0,
+      "max_speed": 2.0,
+      "speed": 1.2,
+      "start": [
+        5.0,
+        25.0
+      ],
+      "width": 0.5
+    },
+    "prediction": {
+      "apply_command_rate_limits": true,
+      "enabled": true,
+      "horizon_steps": 4,
+      "position_noise_std": 0.04,
+      "time_step_seconds": 0.5,
+      "trajectory_samples": 256,
+      "unknown_acceleration_std": 0.3,
+      "unknown_yaw_rate_std": 0.35,
+      "velocity_noise_std": 0.03
+    },
+    "reward": {
+      "action_smoothness_scale": 0.05,
+      "energy_cost_scale": 0.02,
+      "goal_completion": 100.0,
+      "goal_progress_scale": 1.0,
+      "time_cost": -0.1
+    },
+    "safety_cost": {
+      "collision": 1.0,
+      "dangerous_cpa": 0.25,
+      "ship_domain_intrusion": 0.25
+    },
+    "safety_gate": {
+      "collision_probability_threshold": 0.25,
+      "enabled": true,
+      "long_term_cvar_threshold": 1.0,
+      "normalized_violation_tolerance": 1e-09,
+      "rule_score_tolerance": 0.05,
+      "short_term_cvar_threshold": 2.0
+    },
+    "safety_iqn": {
+      "cosine_embedding_dimension": 32,
+      "default_num_tau": 8,
+      "enabled": true,
+      "evaluation_num_tau": 32,
+      "hidden_dimension": 64,
+      "quantile_huber_kappa": 1.0,
+      "target_num_tau": 8,
+      "upper_tail_beta": 0.9
+    },
+    "schema_version": 1,
+    "ship_domain": {
+      "aft": 3.0,
+      "fore": 6.0,
+      "phase1_radius": 5.0,
+      "port": 4.0,
+      "starboard": 5.0
+    },
+    "short_term_risk": {
+      "collision_cost": 1.0,
+      "cpa_horizon_seconds": 20.0,
+      "dangerous_dcpa": 3.0,
+      "discount_factor": 0.99,
+      "domain_intrusion_cost": 0.25,
+      "enabled": true,
+      "logsumexp_eta": 1.0,
+      "multi_vessel_aggregation": "logsumexp",
+      "static_obstacle_cost": 0.5,
+      "static_safety_distance": 1.5,
+      "upper_tail_beta": 0.9
+    },
+    "target_vessels": {
+      "default_collision_radius": 0.8,
+      "default_drag_coefficient": 0.0,
+      "default_length": 1.0,
+      "default_max_speed": 2.0,
+      "default_width": 0.5,
+      "history_length": 6,
+      "max_acceleration": 0.3,
+      "max_yaw_rate": 0.35,
+      "vessels": [
+        {
+          "behavior": "CV",
+          "behavior_parameters": {},
+          "heading": 3.141592653589793,
+          "id": "train_cv",
+          "position": [
+            15.0,
+            25.0
+          ],
+          "speed": 1.0
+        },
+        {
+          "behavior": "SUDDEN_SWITCH",
+          "behavior_parameters": {
+            "after_behavior": "CT_RIGHT",
+            "switch_step": 2
+          },
+          "heading": 1.5707963267948966,
+          "id": "train_switch",
+          "position": [
+            12.0,
+            18.0
+          ],
+          "speed": 1.0
+        },
+        {
+          "behavior": "DELAYED_COMPLIANCE",
+          "behavior_parameters": {
+            "delay_steps": 2
+          },
+          "heading": -1.5707963267948966,
+          "id": "train_delayed",
+          "position": [
+            12.0,
+            32.0
+          ],
+          "speed": 1.0
+        },
+        {
+          "behavior": "CT_RIGHT",
+          "behavior_parameters": {},
+          "heading": 1.5707963267948966,
+          "id": "train_turn",
+          "position": [
+            20.0,
+            20.0
+          ],
+          "speed": 0.8
+        }
+      ]
+    },
+    "task_network": {
+      "action_count": 15,
+      "enabled": true,
+      "head_hidden_dimension": 64,
+      "shared_encoder": {
+        "fixed_hidden_dimension": 64,
+        "scene_embedding_dimension": 64,
+        "target_embedding_dimension": 32,
+        "target_hidden_dimension": 32
+      }
+    },
+    "training": {
+      "action_conditioned_data": {
+        "batch_size": 64,
+        "dataset_version": 3,
+        "learning_rate": 0.001,
+        "smoke_episodes_per_scenario": 1,
+        "smoke_scenarios": [
+          "head_on",
+          "starboard_crossing",
+          "port_crossing",
+          "overtaking",
+          "delayed_maneuver"
+        ],
+        "smoke_seeds": [
+          101
+        ],
+        "smoke_updates": 1
+      },
+      "batch_size": 64,
+      "bootstrap_on_truncation": true,
+      "curriculum": {
+        "enabled": true,
+        "stages": [
+          {
+            "behavior_families": [
+              "CV",
+              "CA_POSITIVE",
+              "CA_NEGATIVE",
+              "CT_LEFT",
+              "CT_RIGHT"
+            ],
+            "name": "single_nominal",
+            "spawn_jitter": 0.1,
+            "start_step": 0,
+            "target_count": 1
+          },
+          {
+            "behavior_families": [
+              "CV",
+              "SUDDEN_SWITCH",
+              "DELAYED_COMPLIANCE"
+            ],
+            "name": "mode_switch",
+            "spawn_jitter": 0.3,
+            "start_step": 100000,
+            "target_count": 2
+          },
+          {
+            "behavior_families": [
+              "CV",
+              "CA_POSITIVE",
+              "CA_NEGATIVE",
+              "CT_LEFT",
+              "CT_RIGHT",
+              "COLREGS_COMPLIANT",
+              "DELAYED_COMPLIANCE",
+              "SUDDEN_SWITCH"
+            ],
+            "name": "mixed_traffic",
+            "spawn_jitter": 0.5,
+            "start_step": 300000,
+            "target_count": 4
+          }
+        ]
+      },
+      "device": "cpu",
+      "experiment": {
+        "checkpoint_interval_steps": 25000,
+        "collection_steps_per_iteration": 256,
+        "enabled": true,
+        "evaluation_at_start": false,
+        "evaluation_interval_steps": 25000,
+        "require_residual_artifact": true,
+        "save_at_end": true,
+        "total_environment_steps": 1000000,
+        "updates_per_iteration": 64,
+        "warmup_environment_steps": 4096
+      },
+      "exploration_epsilon": 0.1,
+      "gradient_clip_norm": 10.0,
+      "learning_rate": 0.0003,
+      "replay_capacity": 200000,
+      "residual_artifact": {
+        "artifact_version": 1,
+        "data_version": 3,
+        "feature_schema_version": 2,
+        "model_architecture_version": 2,
+        "normalization_version": 1
+      },
+      "safety_gamma": 0.99,
+      "seed": 101,
+      "smoke_collection_steps": 64,
+      "smoke_updates": 1,
+      "target_update_tau": 0.01,
+      "task_gamma": 0.99
+    }
+  },
+  "seeds": [
+    102,
+    103,
+    104,
+    105,
+    106,
+    103,
+    104,
+    105,
+    106,
+    107,
+    104,
+    105,
+    106,
+    107,
+    108,
+    105,
+    106,
+    107,
+    108,
+    109,
+    106,
+    107,
+    108,
+    109,
+    110,
+    107,
+    108,
+    109,
+    110,
+    111
+  ],
+  "summaries": {
+    "collision/collision_rate": {
+      "confidence_interval_95": [
+        0.03102571623889136,
+        0.302307617094442
+      ],
+      "count": 30,
+      "mean": 0.16666666666666666,
+      "standard_deviation": 0.3790490217894517
+    },
+    "collision/dangerous_cpa_steps": {
+      "confidence_interval_95": [
+        5.0226417422705785,
+        6.510691591062755
+      ],
+      "count": 30,
+      "mean": 5.766666666666667,
+      "standard_deviation": 2.0791797675398644
+    },
+    "collision/domain_intrusion_steps": {
+      "confidence_interval_95": [
+        4.808352584758157,
+        7.858314081908509
+      ],
+      "count": 30,
+      "mean": 6.333333333333333,
+      "standard_deviation": 4.261563039570093
+    },
+    "colregs/mean_violation_score": {
+      "confidence_interval_95": [
+        0.035210004612906354,
+        0.13032468354502932
+      ],
+      "count": 30,
+      "mean": 0.08276734407896784,
+      "standard_deviation": 0.13289912041067636
+    },
+    "computation/mean_decision_time_ms": {
+      "confidence_interval_95": [
+        1030.219180174921,
+        1623.3219791351357
+      ],
+      "count": 30,
+      "mean": 1326.7705796550283,
+      "standard_deviation": 828.7137293621462
+    },
+    "computation/p95_decision_time_ms": {
+      "confidence_interval_95": [
+        2719.095561286961,
+        3809.6710007121583
+      ],
+      "count": 30,
+      "mean": 3264.3832809995597,
+      "standard_deviation": 1523.808083760943
+    },
+    "navigation/episode_steps": {
+      "confidence_interval_95": [
+        106.17419898609278,
+        159.42580101390723
+      ],
+      "count": 30,
+      "mean": 132.8,
+      "standard_deviation": 74.40587666816795
+    },
+    "navigation/path_length": {
+      "confidence_interval_95": [
+        43.6451300631995,
+        60.03719871760899
+      ],
+      "count": 30,
+      "mean": 51.841164390404245,
+      "standard_deviation": 22.903841240289356
+    },
+    "navigation/return": {
+      "confidence_interval_95": [
+        61.482236541790996,
+        101.57843998297287
+      ],
+      "count": 30,
+      "mean": 81.53033826238193,
+      "standard_deviation": 56.02447728329484
+    },
+    "navigation/success_rate": {
+      "confidence_interval_95": [
+        0.4950929277299625,
+        0.8382404056033708
+      ],
+      "count": 30,
+      "mean": 0.6666666666666666,
+      "standard_deviation": 0.4794633014853842
+    },
+    "risk/selected_cvar_percentile": {
+      "confidence_interval_95": [
+        0.05960856229836563,
+        0.22396876582211933
+      ],
+      "count": 30,
+      "mean": 0.1417886640602425,
+      "standard_deviation": 0.22965252812780612
+    },
+    "trajectory/ade": {
+      "confidence_interval_95": [
+        0.00242879490137213,
+        0.005498084738089827
+      ],
+      "count": 30,
+      "mean": 0.003963439819730978,
+      "standard_deviation": 0.004288569589519466
+    },
+    "trajectory/fde": {
+      "confidence_interval_95": [
+        0.00242879490137213,
+        0.005498084738089827
+      ],
+      "count": 30,
+      "mean": 0.003963439819730978,
+      "standard_deviation": 0.004288569589519466
+    }
+  }
+}

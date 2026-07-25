@@ -1,0 +1,714 @@
+{
+  "action_alignment": {
+    "checked_records": 1344,
+    "mismatch_count": 0,
+    "rejected_misaligned_records": 0,
+    "status": "PASS"
+  },
+  "behavior_family_counts": {
+    "colregs_compliant_response": 120,
+    "delayed_compliance": 120,
+    "emergency_close_quarters": 120,
+    "fixed_ca": 120,
+    "fixed_ct": 120,
+    "fixed_cv": 120,
+    "maintain_after_early_give_way": 120,
+    "maneuver_after_inaction": 120,
+    "non_cooperative_hold": 120,
+    "return_to_course": 120,
+    "scripted_sudden_switch": 120,
+    "unseen_oscillatory": 24
+  },
+  "cross_split_duplicate_trajectory_hashes": 0,
+  "data_version": 3,
+  "dataset_path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\artifacts\\action_conditioned_residual\\residual_dataset_v1.pkl",
+  "dataset_sha256": "f9ec7ddf35f27054f510baebac794519892d76dd525f5eee130ccf8931031e6b",
+  "group_key": [
+    "behavior_family",
+    "scenario_id",
+    "random_seed"
+  ],
+  "groups": [
+    {
+      "behavior_family": "colregs_compliant_response",
+      "random_seed": 1101,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_colregs",
+      "split": "train",
+      "trajectory_content_sha256": "5bea98bcb5d91e3d301c173f7c42faf81c240a258b1f8ef5118a03ac652d0f15",
+      "trajectory_ids": [
+        "colregs_compliant_response:responsive_colregs:1101"
+      ]
+    },
+    {
+      "behavior_family": "colregs_compliant_response",
+      "random_seed": 1102,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_colregs",
+      "split": "train",
+      "trajectory_content_sha256": "033591ae6dd2903bbb28f787e2253f98f916cce3d73e5b84e727c714348063d1",
+      "trajectory_ids": [
+        "colregs_compliant_response:responsive_colregs:1102"
+      ]
+    },
+    {
+      "behavior_family": "colregs_compliant_response",
+      "random_seed": 1103,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_colregs",
+      "split": "train",
+      "trajectory_content_sha256": "8de2626fb739545298ec5dfa72ef00292cd3d831e3f1ac13443698ac0d57f377",
+      "trajectory_ids": [
+        "colregs_compliant_response:responsive_colregs:1103"
+      ]
+    },
+    {
+      "behavior_family": "colregs_compliant_response",
+      "random_seed": 1201,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_colregs",
+      "split": "validation",
+      "trajectory_content_sha256": "35d1b95e9b8c30162ec12a78d3d5f7371b8d30317a22661bb4a84c4dde4320ad",
+      "trajectory_ids": [
+        "colregs_compliant_response:responsive_colregs:1201"
+      ]
+    },
+    {
+      "behavior_family": "colregs_compliant_response",
+      "random_seed": 1301,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_colregs",
+      "split": "test",
+      "trajectory_content_sha256": "d92a4d44e66e0bd50f6da9de365841b9bdc70ef2051b9756f106b477fadaf654",
+      "trajectory_ids": [
+        "colregs_compliant_response:responsive_colregs:1301"
+      ]
+    },
+    {
+      "behavior_family": "delayed_compliance",
+      "random_seed": 1101,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_delayed",
+      "split": "train",
+      "trajectory_content_sha256": "043d97f0da5b72fe2a51db60714a3dd8be2d81369ee83a1adfe7bc6f62f4eb94",
+      "trajectory_ids": [
+        "delayed_compliance:responsive_delayed:1101"
+      ]
+    },
+    {
+      "behavior_family": "delayed_compliance",
+      "random_seed": 1102,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_delayed",
+      "split": "train",
+      "trajectory_content_sha256": "0a6f870a7bbd38133f0208a71e7bfea112f57f555cd9ece232acc6a033e0ce01",
+      "trajectory_ids": [
+        "delayed_compliance:responsive_delayed:1102"
+      ]
+    },
+    {
+      "behavior_family": "delayed_compliance",
+      "random_seed": 1103,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_delayed",
+      "split": "train",
+      "trajectory_content_sha256": "3420ae0bf96f2ddcbcf9a138a23d1d16ad5530fdeae01af5abd2c78343a43c71",
+      "trajectory_ids": [
+        "delayed_compliance:responsive_delayed:1103"
+      ]
+    },
+    {
+      "behavior_family": "delayed_compliance",
+      "random_seed": 1201,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_delayed",
+      "split": "validation",
+      "trajectory_content_sha256": "a2c3ca476b1c945291553b58773c7e174f31983d058668dc5eff8073a0f29b82",
+      "trajectory_ids": [
+        "delayed_compliance:responsive_delayed:1201"
+      ]
+    },
+    {
+      "behavior_family": "delayed_compliance",
+      "random_seed": 1301,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_delayed",
+      "split": "test",
+      "trajectory_content_sha256": "cf5b33a8d6ad63a207772fc7a6762030ea2b0eb30fab37c47805399730daf468",
+      "trajectory_ids": [
+        "delayed_compliance:responsive_delayed:1301"
+      ]
+    },
+    {
+      "behavior_family": "emergency_close_quarters",
+      "random_seed": 1101,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_emergency",
+      "split": "train",
+      "trajectory_content_sha256": "f9d2af775dbe5797310929afdda1ef7a206770fd7995efc1637bbb12e284f8fd",
+      "trajectory_ids": [
+        "emergency_close_quarters:responsive_emergency:1101"
+      ]
+    },
+    {
+      "behavior_family": "emergency_close_quarters",
+      "random_seed": 1102,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_emergency",
+      "split": "train",
+      "trajectory_content_sha256": "3219af580da9a9d639957563dc8558355500158ff8a2dfff85a80c7da3a180d8",
+      "trajectory_ids": [
+        "emergency_close_quarters:responsive_emergency:1102"
+      ]
+    },
+    {
+      "behavior_family": "emergency_close_quarters",
+      "random_seed": 1103,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_emergency",
+      "split": "train",
+      "trajectory_content_sha256": "bbb948a8a15b790a9df015c97bfcf5521646826e8b79c876f9bd6d219d45a57c",
+      "trajectory_ids": [
+        "emergency_close_quarters:responsive_emergency:1103"
+      ]
+    },
+    {
+      "behavior_family": "emergency_close_quarters",
+      "random_seed": 1201,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_emergency",
+      "split": "validation",
+      "trajectory_content_sha256": "d4caab272623af6b473e50dd136e7e6bb1cffa84d31cafc9a875e7385afb2765",
+      "trajectory_ids": [
+        "emergency_close_quarters:responsive_emergency:1201"
+      ]
+    },
+    {
+      "behavior_family": "emergency_close_quarters",
+      "random_seed": 1301,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_emergency",
+      "split": "test",
+      "trajectory_content_sha256": "924b6f96cd0d257dbda89396802da1d9cda0715c6feb55140377f88733b25b06",
+      "trajectory_ids": [
+        "emergency_close_quarters:responsive_emergency:1301"
+      ]
+    },
+    {
+      "behavior_family": "fixed_ca",
+      "random_seed": 1101,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_ca_positive",
+      "split": "train",
+      "trajectory_content_sha256": "25cb17ec3d45c3b21a59544d66c8840a50236d0199601e7282e9bd2f90c5c8d2",
+      "trajectory_ids": [
+        "fixed_ca:independent_ca_positive:1101"
+      ]
+    },
+    {
+      "behavior_family": "fixed_ca",
+      "random_seed": 1102,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_ca_positive",
+      "split": "train",
+      "trajectory_content_sha256": "860350482ff6ed68e0062bc0cef44831acaa66f2e166400647f88bde3b398541",
+      "trajectory_ids": [
+        "fixed_ca:independent_ca_positive:1102"
+      ]
+    },
+    {
+      "behavior_family": "fixed_ca",
+      "random_seed": 1103,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_ca_positive",
+      "split": "train",
+      "trajectory_content_sha256": "2b6639d020716fc0e1ad0274cfc1b02d8f2403cee1c110e33076eee03c533ec7",
+      "trajectory_ids": [
+        "fixed_ca:independent_ca_positive:1103"
+      ]
+    },
+    {
+      "behavior_family": "fixed_ca",
+      "random_seed": 1201,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_ca_positive",
+      "split": "validation",
+      "trajectory_content_sha256": "73697be92fc2745e28d1298cd534c4c766d6bd3f6436c763bd79f58f8797c245",
+      "trajectory_ids": [
+        "fixed_ca:independent_ca_positive:1201"
+      ]
+    },
+    {
+      "behavior_family": "fixed_ca",
+      "random_seed": 1301,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_ca_positive",
+      "split": "test",
+      "trajectory_content_sha256": "b797942cc28ee0817f328cf73f4cbd53642f34bd0eef01881dd87a423dfc0aba",
+      "trajectory_ids": [
+        "fixed_ca:independent_ca_positive:1301"
+      ]
+    },
+    {
+      "behavior_family": "fixed_ct",
+      "random_seed": 1101,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_ct_right",
+      "split": "train",
+      "trajectory_content_sha256": "291d4ea9dfbf7f6d014937caeb50b9d6784349bcdb7ef71a7135408ae3529b02",
+      "trajectory_ids": [
+        "fixed_ct:independent_ct_right:1101"
+      ]
+    },
+    {
+      "behavior_family": "fixed_ct",
+      "random_seed": 1102,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_ct_right",
+      "split": "train",
+      "trajectory_content_sha256": "efedde7aebb0fb54431cf046d47cbb9446333cff4e75e97c3702b3459ab54518",
+      "trajectory_ids": [
+        "fixed_ct:independent_ct_right:1102"
+      ]
+    },
+    {
+      "behavior_family": "fixed_ct",
+      "random_seed": 1103,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_ct_right",
+      "split": "train",
+      "trajectory_content_sha256": "d3c8f5c2916a4c5e83b0f42a19e626aedd7988ed54abe77eb9687a2d4bc07ee8",
+      "trajectory_ids": [
+        "fixed_ct:independent_ct_right:1103"
+      ]
+    },
+    {
+      "behavior_family": "fixed_ct",
+      "random_seed": 1201,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_ct_right",
+      "split": "validation",
+      "trajectory_content_sha256": "b33b92076f56d138fa793ce41b31c21d31eb9a3e1de8b77b59e996aa79cf815a",
+      "trajectory_ids": [
+        "fixed_ct:independent_ct_right:1201"
+      ]
+    },
+    {
+      "behavior_family": "fixed_ct",
+      "random_seed": 1301,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_ct_right",
+      "split": "test",
+      "trajectory_content_sha256": "1b26ba6852d9bde1929e19a07aba95c0c15b8ea420446e7ae9810506e6069039",
+      "trajectory_ids": [
+        "fixed_ct:independent_ct_right:1301"
+      ]
+    },
+    {
+      "behavior_family": "fixed_cv",
+      "random_seed": 1101,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_cv",
+      "split": "train",
+      "trajectory_content_sha256": "118095540d79cce218b128389e0c199437b22453fc57e45e83b719488c8c7899",
+      "trajectory_ids": [
+        "fixed_cv:independent_cv:1101"
+      ]
+    },
+    {
+      "behavior_family": "fixed_cv",
+      "random_seed": 1102,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_cv",
+      "split": "train",
+      "trajectory_content_sha256": "2bb7e9ca94ca8516ebfcc72599eed5983695eea23a497a9f499033863119d605",
+      "trajectory_ids": [
+        "fixed_cv:independent_cv:1102"
+      ]
+    },
+    {
+      "behavior_family": "fixed_cv",
+      "random_seed": 1103,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_cv",
+      "split": "train",
+      "trajectory_content_sha256": "ca728b480677467e27e1b7d524cc1d7a24cc46db153291839a951845f93bf51a",
+      "trajectory_ids": [
+        "fixed_cv:independent_cv:1103"
+      ]
+    },
+    {
+      "behavior_family": "fixed_cv",
+      "random_seed": 1201,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_cv",
+      "split": "validation",
+      "trajectory_content_sha256": "b960f1b8eca3f512da694a71fd8e20774b34bbf5bfb0c5e151ac79a623d5dedb",
+      "trajectory_ids": [
+        "fixed_cv:independent_cv:1201"
+      ]
+    },
+    {
+      "behavior_family": "fixed_cv",
+      "random_seed": 1301,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_cv",
+      "split": "test",
+      "trajectory_content_sha256": "af14506f114def9855cb5823b4f1e807c97771723655c1045937d70802a33951",
+      "trajectory_ids": [
+        "fixed_cv:independent_cv:1301"
+      ]
+    },
+    {
+      "behavior_family": "maintain_after_early_give_way",
+      "random_seed": 1101,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_early_give_way",
+      "split": "train",
+      "trajectory_content_sha256": "a8837b043ee05bd38f1116cd109439773a30fe4f2479a3f92561fa21017399f0",
+      "trajectory_ids": [
+        "maintain_after_early_give_way:responsive_early_give_way:1101"
+      ]
+    },
+    {
+      "behavior_family": "maintain_after_early_give_way",
+      "random_seed": 1102,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_early_give_way",
+      "split": "train",
+      "trajectory_content_sha256": "ea70c4e9f836367739c533af05c06bb227df7475a54de4545a5603b9fe66beec",
+      "trajectory_ids": [
+        "maintain_after_early_give_way:responsive_early_give_way:1102"
+      ]
+    },
+    {
+      "behavior_family": "maintain_after_early_give_way",
+      "random_seed": 1103,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_early_give_way",
+      "split": "train",
+      "trajectory_content_sha256": "2d42f6d614a88d814240c26c361e65563c8d22f6ffed0c931eaf4a125d426b43",
+      "trajectory_ids": [
+        "maintain_after_early_give_way:responsive_early_give_way:1103"
+      ]
+    },
+    {
+      "behavior_family": "maintain_after_early_give_way",
+      "random_seed": 1201,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_early_give_way",
+      "split": "validation",
+      "trajectory_content_sha256": "08ef7b97fc2c4a6078a4613cad5549b1c2a7cd3a39af848058c3f62e588644fa",
+      "trajectory_ids": [
+        "maintain_after_early_give_way:responsive_early_give_way:1201"
+      ]
+    },
+    {
+      "behavior_family": "maintain_after_early_give_way",
+      "random_seed": 1301,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_early_give_way",
+      "split": "test",
+      "trajectory_content_sha256": "cbb9476e88a8c93b98a0b48708bc3dad27368a0adf8fd3f35a1e7ce827e06ce9",
+      "trajectory_ids": [
+        "maintain_after_early_give_way:responsive_early_give_way:1301"
+      ]
+    },
+    {
+      "behavior_family": "maneuver_after_inaction",
+      "random_seed": 1101,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_inaction",
+      "split": "train",
+      "trajectory_content_sha256": "8356cd22a3ddf26ed51f87050b953894acbebbb231ddfa702728a0ab8236a28b",
+      "trajectory_ids": [
+        "maneuver_after_inaction:responsive_inaction:1101"
+      ]
+    },
+    {
+      "behavior_family": "maneuver_after_inaction",
+      "random_seed": 1102,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_inaction",
+      "split": "train",
+      "trajectory_content_sha256": "40241fb5e2d5e518909a84fa69ebcde0ea15ec86e8bccc6e841b4f201aa1466d",
+      "trajectory_ids": [
+        "maneuver_after_inaction:responsive_inaction:1102"
+      ]
+    },
+    {
+      "behavior_family": "maneuver_after_inaction",
+      "random_seed": 1103,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_inaction",
+      "split": "train",
+      "trajectory_content_sha256": "dbffdf263080e9e1a800164d0caa7ed3c39b5a89ca207d3294f225c7028feadb",
+      "trajectory_ids": [
+        "maneuver_after_inaction:responsive_inaction:1103"
+      ]
+    },
+    {
+      "behavior_family": "maneuver_after_inaction",
+      "random_seed": 1201,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_inaction",
+      "split": "validation",
+      "trajectory_content_sha256": "952497f7ffd50fd9debda018e54b78853f7337de26f51a45d03945d0d1a259e2",
+      "trajectory_ids": [
+        "maneuver_after_inaction:responsive_inaction:1201"
+      ]
+    },
+    {
+      "behavior_family": "maneuver_after_inaction",
+      "random_seed": 1301,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_inaction",
+      "split": "test",
+      "trajectory_content_sha256": "ced951d4d47d5a5961addd5b642d235623504fc4a0fb9ca8ad56636ee561d90f",
+      "trajectory_ids": [
+        "maneuver_after_inaction:responsive_inaction:1301"
+      ]
+    },
+    {
+      "behavior_family": "non_cooperative_hold",
+      "random_seed": 1101,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_noncooperative",
+      "split": "train",
+      "trajectory_content_sha256": "4314fd477d57aa94c989daf99688c9f7661994eebcef083268e0908591760d47",
+      "trajectory_ids": [
+        "non_cooperative_hold:independent_noncooperative:1101"
+      ]
+    },
+    {
+      "behavior_family": "non_cooperative_hold",
+      "random_seed": 1102,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_noncooperative",
+      "split": "train",
+      "trajectory_content_sha256": "bf4243e8af446f1e7aecd9fc3077af9f3c4c3514b7e300eed408a99a5e85fdaf",
+      "trajectory_ids": [
+        "non_cooperative_hold:independent_noncooperative:1102"
+      ]
+    },
+    {
+      "behavior_family": "non_cooperative_hold",
+      "random_seed": 1103,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_noncooperative",
+      "split": "train",
+      "trajectory_content_sha256": "939d95e8e6d01380a37ea03a1ba4679dcd030911f219f471fcc1e6cb6deff3c8",
+      "trajectory_ids": [
+        "non_cooperative_hold:independent_noncooperative:1103"
+      ]
+    },
+    {
+      "behavior_family": "non_cooperative_hold",
+      "random_seed": 1201,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_noncooperative",
+      "split": "validation",
+      "trajectory_content_sha256": "286197494c4b2658aef12d7fe02dd1d50b5c5b871f089f908ea8a79f50618cd8",
+      "trajectory_ids": [
+        "non_cooperative_hold:independent_noncooperative:1201"
+      ]
+    },
+    {
+      "behavior_family": "non_cooperative_hold",
+      "random_seed": 1301,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_noncooperative",
+      "split": "test",
+      "trajectory_content_sha256": "e59d785ec2fca714079017c6383faf02b6c5229575fee7d26e065c954de2e896",
+      "trajectory_ids": [
+        "non_cooperative_hold:independent_noncooperative:1301"
+      ]
+    },
+    {
+      "behavior_family": "return_to_course",
+      "random_seed": 1101,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_return",
+      "split": "train",
+      "trajectory_content_sha256": "5fb96fbcd8bbb97198ffb1c8ad40369d2f0ab682865a33868af42a93aedf4d1f",
+      "trajectory_ids": [
+        "return_to_course:responsive_return:1101"
+      ]
+    },
+    {
+      "behavior_family": "return_to_course",
+      "random_seed": 1102,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_return",
+      "split": "train",
+      "trajectory_content_sha256": "047301994816653e32eeb2d746245dc44ac15dfdca5f07615419981150a59750",
+      "trajectory_ids": [
+        "return_to_course:responsive_return:1102"
+      ]
+    },
+    {
+      "behavior_family": "return_to_course",
+      "random_seed": 1103,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_return",
+      "split": "train",
+      "trajectory_content_sha256": "eeadda3f7d6cc49a441cd550a18e2a31880e564675e55f56a6ef2aa08172c65d",
+      "trajectory_ids": [
+        "return_to_course:responsive_return:1103"
+      ]
+    },
+    {
+      "behavior_family": "return_to_course",
+      "random_seed": 1201,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_return",
+      "split": "validation",
+      "trajectory_content_sha256": "655e89a5348dfb4f9ff8adf425b20fa4a2846680410f479f3fecddc9acd2878c",
+      "trajectory_ids": [
+        "return_to_course:responsive_return:1201"
+      ]
+    },
+    {
+      "behavior_family": "return_to_course",
+      "random_seed": 1301,
+      "record_count": 24,
+      "responsiveness": "action_responsive",
+      "scenario_id": "responsive_return",
+      "split": "test",
+      "trajectory_content_sha256": "75c804ab79b535da0fe4457798f974d4985d3ef755e9f4d859febab855459017",
+      "trajectory_ids": [
+        "return_to_course:responsive_return:1301"
+      ]
+    },
+    {
+      "behavior_family": "scripted_sudden_switch",
+      "random_seed": 1101,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_switch",
+      "split": "train",
+      "trajectory_content_sha256": "27691d194fa3de0a95499bf6239b09e349023286e452ed30a7fdd60cb7a97e1d",
+      "trajectory_ids": [
+        "scripted_sudden_switch:independent_switch:1101"
+      ]
+    },
+    {
+      "behavior_family": "scripted_sudden_switch",
+      "random_seed": 1102,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_switch",
+      "split": "train",
+      "trajectory_content_sha256": "59cb55f1e29e40908197bd034d2e7864babafff4c8684fd5df5a2f27543a0b5e",
+      "trajectory_ids": [
+        "scripted_sudden_switch:independent_switch:1102"
+      ]
+    },
+    {
+      "behavior_family": "scripted_sudden_switch",
+      "random_seed": 1103,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_switch",
+      "split": "train",
+      "trajectory_content_sha256": "2df6b8219568a82382fccf5675cfd8cdbc49a6cabbbe0def43836449ada13ea3",
+      "trajectory_ids": [
+        "scripted_sudden_switch:independent_switch:1103"
+      ]
+    },
+    {
+      "behavior_family": "scripted_sudden_switch",
+      "random_seed": 1201,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_switch",
+      "split": "validation",
+      "trajectory_content_sha256": "fcbcecb51c862553c1904764cadb23bba64bab22d463c53f7ed9d3ca39c1f1ee",
+      "trajectory_ids": [
+        "scripted_sudden_switch:independent_switch:1201"
+      ]
+    },
+    {
+      "behavior_family": "scripted_sudden_switch",
+      "random_seed": 1301,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "independent_switch",
+      "split": "test",
+      "trajectory_content_sha256": "2ece9b1bb5a456a8e9c94824925e70aa20d59d411ad12e58d1887b93af8e9ca9",
+      "trajectory_ids": [
+        "scripted_sudden_switch:independent_switch:1301"
+      ]
+    },
+    {
+      "behavior_family": "unseen_oscillatory",
+      "random_seed": 1401,
+      "record_count": 24,
+      "responsiveness": "action_independent",
+      "scenario_id": "unseen_oscillation",
+      "split": "test_unseen",
+      "trajectory_content_sha256": "4270beb681a0fc5db5db5edbb64778613ea5a4caeb021640c6447bcc8bdd4a3b",
+      "trajectory_ids": [
+        "unseen_oscillatory:unseen_oscillation:1401"
+      ]
+    }
+  ],
+  "label_source": "simulator_kinematic_command",
+  "manifest_sha256": "300f300d837745aa7944c0a8a7355937a5161438acc7e9e3240daf8ce3537010",
+  "record_count": 1344,
+  "split_counts": {
+    "test": 264,
+    "test_unseen": 24,
+    "train": 792,
+    "validation": 264
+  }
+}

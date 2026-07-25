@@ -67,7 +67,7 @@ def write_csv(path: Path, rows: list[dict[str, object]]) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=ROOT / "config" / "rl_smoke.yaml")
-    parser.add_argument("--residual-artifact", type=Path, default=ROOT / "artifacts" / "action_conditioned_residual" / "v1")
+    parser.add_argument("--residual-artifact", type=Path, default=ROOT / "artifacts" / "action_conditioned_residual" / "v2")
     parser.add_argument("--output", type=Path, default=ROOT / "smoke_results" / "rl_smoke_v1")
     arguments = parser.parse_args()
     config = load_config(arguments.config)

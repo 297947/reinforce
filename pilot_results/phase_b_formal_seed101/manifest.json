@@ -1,0 +1,180 @@
+{
+  "actual_environment_steps": 110000,
+  "checkpoints": [
+    {
+      "checkpoint_id": "sha256:da7adf41fb95783d6743be7235a5c6211f0a2998f46c028372f15fabc2d37435",
+      "environment_steps": 5000,
+      "optimizer_steps": 2400,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000005000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:1f4760cafcd9bcc5cab3dcf4b776cc139eb22ee92d5f9c9b19f6c7708313db08",
+      "environment_steps": 10000,
+      "optimizer_steps": 4896,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000010000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:40855180893fec49f66170b4dcb83cb417c6c437b0d7d126ecb7e1f6a444a4f1",
+      "environment_steps": 15000,
+      "optimizer_steps": 7392,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000015000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:5f7cf828e404a6c5f5ca6ef69c5d6fe148287189715cd2e55b35cf10034eedf4",
+      "environment_steps": 20000,
+      "optimizer_steps": 9888,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000020000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:fb2458478abdf0fde23e7b86076e0a783b6cc324d953e4e87e782bc35cb601ec",
+      "environment_steps": 25000,
+      "optimizer_steps": 12384,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000025000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:97ba4405b9e41080282f0ef3d6b2a07445daf712379a1c6d4b7e636d008625cf",
+      "environment_steps": 30000,
+      "optimizer_steps": 14880,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000030000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:8c6bf2c670eecebab7d384a2dc5ec0c104d815aed3390e074330fc0f343c25bb",
+      "environment_steps": 35000,
+      "optimizer_steps": 17376,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000035000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:81f556e1a8a73eaf403207872372592b5fc5067e5e05d15b1fa8a653dc0cb119",
+      "environment_steps": 40000,
+      "optimizer_steps": 19904,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000040000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:869fb5ca16e80616fc7b58e720500a992188d0a86e5b90ccb0c51d627b8a6517",
+      "environment_steps": 45000,
+      "optimizer_steps": 22400,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000045000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:f93a026ca3d4e68e3c858fb8395a244cec4e5bab70c55f54def431a48d386de0",
+      "environment_steps": 50000,
+      "optimizer_steps": 24896,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000050000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:a6045fb86f5816941734d9981fb3f95d2dd3110d2049e4cceb2045626445d679",
+      "environment_steps": 55000,
+      "optimizer_steps": 27392,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000055000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:6d1408bec1e7873383eedcb3bec32f8165305fed4a9f4116c5a11c8b7489de6f",
+      "environment_steps": 60000,
+      "optimizer_steps": 29888,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000060000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:3b9680c55ea35202e956dde2a50b1b28cd4d0e7927fa16f28cd0bfbea1292694",
+      "environment_steps": 65000,
+      "optimizer_steps": 32384,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000065000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:b34fd43d2a5c6447c109539475e3492fc9b88960024c48848ad11069bbee289e",
+      "environment_steps": 70000,
+      "optimizer_steps": 34880,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000070000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:50ba9481d72fc9862f08dd9865401d36e473aa932391dd87a3f4c726a00b3f69",
+      "environment_steps": 75000,
+      "optimizer_steps": 37376,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000075000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:5e142cc56b780cf5e1487e51297df60e704ce3e6c14b7b9b1e5aa05dcb856782",
+      "environment_steps": 80000,
+      "optimizer_steps": 39904,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000080000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:dd40938ecfac0f8db24c608856ea22e0c901939f02f8d24578bc841ac6d3c057",
+      "environment_steps": 85000,
+      "optimizer_steps": 42400,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000085000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:7651d7bf233191b624982667442245c24e6bf1e383b8699e513675d071b65c9b",
+      "environment_steps": 90000,
+      "optimizer_steps": 44896,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000090000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:907410a6af9a0196fbef216db52eb2c198e397ba863e1a64e8ddfb828486f061",
+      "environment_steps": 95000,
+      "optimizer_steps": 47392,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000095000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:c1c1a709cc244b757f40013060f25fea842136d8d360da5396c137b509aaaa1b",
+      "environment_steps": 100000,
+      "optimizer_steps": 49888,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000100000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:c942c7f96bbf1dd5a0f6f14ea735ea646bf1047b8281b51dfc63a511cb16d714",
+      "environment_steps": 105000,
+      "optimizer_steps": 52384,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000105000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:a0cff7938181a648b05c798bd4ca7a93dcb9d1fbedfa88ba0bfd86e33a118f9b",
+      "environment_steps": 110000,
+      "optimizer_steps": 54880,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\checkpoints\\step_000110000.pt",
+      "reason": "periodic"
+    }
+  ],
+  "config_sha256": "24346018b5c35204d27d57671fc53c6d9269ad8ce00e316acde4a058d91cda14",
+  "configured_environment_steps": 1000000,
+  "evaluations": [],
+  "final_checkpoint_id": "sha256:a0cff7938181a648b05c798bd4ca7a93dcb9d1fbedfa88ba0bfd86e33a118f9b",
+  "manifest_version": 1,
+  "model_architecture_version": 2,
+  "observation_feature_schema_version": 2,
+  "optimizer_steps": 54880,
+  "random_seed": 101,
+  "replay_size": 10000,
+  "requested_environment_steps": 1000000,
+  "residual_artifact": {
+    "artifact_hash": "0f7a0b5b36c6dfa02b301c60ca7b111e22d899f1e56670845ff224a4780b32c8",
+    "git_commit": "afeb8540d2ba08ac865f8b765363744430ac61f1",
+    "optimizer_steps": 1300,
+    "pre_post_save_max_abs_error": 0.0
+  },
+  "resolved_config_path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_formal_seed101\\resolved_config.json",
+  "scientific_results_validated": false,
+  "status": "running",
+  "updated_at_utc": "2026-07-25T02:08:17.965328+00:00"
+}

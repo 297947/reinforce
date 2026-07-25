@@ -1,0 +1,109 @@
+{
+  "actions": [
+    {
+      "index": 0,
+      "longitudinal_command": -0.4,
+      "longitudinal_name": "decelerate",
+      "yaw_name": "hard_port",
+      "yaw_rate_command": 0.5235987755982988
+    },
+    {
+      "index": 1,
+      "longitudinal_command": -0.4,
+      "longitudinal_name": "decelerate",
+      "yaw_name": "soft_port",
+      "yaw_rate_command": 0.2617993877991494
+    },
+    {
+      "index": 2,
+      "longitudinal_command": -0.4,
+      "longitudinal_name": "decelerate",
+      "yaw_name": "straight",
+      "yaw_rate_command": 0.0
+    },
+    {
+      "index": 3,
+      "longitudinal_command": -0.4,
+      "longitudinal_name": "decelerate",
+      "yaw_name": "soft_starboard",
+      "yaw_rate_command": -0.2617993877991494
+    },
+    {
+      "index": 4,
+      "longitudinal_command": -0.4,
+      "longitudinal_name": "decelerate",
+      "yaw_name": "hard_starboard",
+      "yaw_rate_command": -0.5235987755982988
+    },
+    {
+      "index": 5,
+      "longitudinal_command": 0.0,
+      "longitudinal_name": "maintain",
+      "yaw_name": "hard_port",
+      "yaw_rate_command": 0.5235987755982988
+    },
+    {
+      "index": 6,
+      "longitudinal_command": 0.0,
+      "longitudinal_name": "maintain",
+      "yaw_name": "soft_port",
+      "yaw_rate_command": 0.2617993877991494
+    },
+    {
+      "index": 7,
+      "longitudinal_command": 0.0,
+      "longitudinal_name": "maintain",
+      "yaw_name": "straight",
+      "yaw_rate_command": 0.0
+    },
+    {
+      "index": 8,
+      "longitudinal_command": 0.0,
+      "longitudinal_name": "maintain",
+      "yaw_name": "soft_starboard",
+      "yaw_rate_command": -0.2617993877991494
+    },
+    {
+      "index": 9,
+      "longitudinal_command": 0.0,
+      "longitudinal_name": "maintain",
+      "yaw_name": "hard_starboard",
+      "yaw_rate_command": -0.5235987755982988
+    },
+    {
+      "index": 10,
+      "longitudinal_command": 0.4,
+      "longitudinal_name": "accelerate",
+      "yaw_name": "hard_port",
+      "yaw_rate_command": 0.5235987755982988
+    },
+    {
+      "index": 11,
+      "longitudinal_command": 0.4,
+      "longitudinal_name": "accelerate",
+      "yaw_name": "soft_port",
+      "yaw_rate_command": 0.2617993877991494
+    },
+    {
+      "index": 12,
+      "longitudinal_command": 0.4,
+      "longitudinal_name": "accelerate",
+      "yaw_name": "straight",
+      "yaw_rate_command": 0.0
+    },
+    {
+      "index": 13,
+      "longitudinal_command": 0.4,
+      "longitudinal_name": "accelerate",
+      "yaw_name": "soft_starboard",
+      "yaw_rate_command": -0.2617993877991494
+    },
+    {
+      "index": 14,
+      "longitudinal_command": 0.4,
+      "longitudinal_name": "accelerate",
+      "yaw_name": "hard_starboard",
+      "yaw_rate_command": -0.5235987755982988
+    }
+  ]
+}

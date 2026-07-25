@@ -1,0 +1,63 @@
+{
+  "actual_environment_steps": 25000,
+  "checkpoints": [
+    {
+      "checkpoint_id": "sha256:2e57663bdd9ef78fa4e2a115fda57dce89bd71528e3d4ceb251eb3b694ee04df",
+      "environment_steps": 0,
+      "optimizer_steps": 0,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\research_results\\acbr_siqn_v2_seed101_compatible\\checkpoints\\step_000000000.pt",
+      "reason": "final"
+    },
+    {
+      "checkpoint_id": "sha256:4fbac46d54423991497286ca9e0c897cd64a56132a512082e75bc5fb7bc0120d",
+      "environment_steps": 25000,
+      "optimizer_steps": 10496,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\research_results\\acbr_siqn_v2_seed101_compatible\\checkpoints\\step_000025000.pt",
+      "reason": "periodic"
+    }
+  ],
+  "config_sha256": "d9491dc3c29649209c2c3b79d4218a1f64e32d13302ab09ffbfaa55f9b40da38",
+  "configured_environment_steps": 1000000,
+  "evaluations": [
+    {
+      "checkpoint_id": "sha256:4fbac46d54423991497286ca9e0c897cd64a56132a512082e75bc5fb7bc0120d",
+      "environment_steps": 25000,
+      "episode_count": 30,
+      "oracle": false,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\research_results\\acbr_siqn_v2_seed101_compatible\\evaluations\\step_000025000.json",
+      "scenario_ids": [
+        "head_on",
+        "starboard_crossing",
+        "port_crossing",
+        "overtaking",
+        "delayed_maneuver",
+        "non_compliance"
+      ],
+      "seeds": [
+        101,
+        102,
+        103,
+        104,
+        105
+      ]
+    }
+  ],
+  "final_checkpoint_id": "sha256:4fbac46d54423991497286ca9e0c897cd64a56132a512082e75bc5fb7bc0120d",
+  "manifest_version": 1,
+  "model_architecture_version": 2,
+  "observation_feature_schema_version": 2,
+  "optimizer_steps": 10496,
+  "random_seed": 101,
+  "replay_size": 25000,
+  "requested_environment_steps": 1000000,
+  "residual_artifact": {
+    "artifact_hash": "0f7a0b5b36c6dfa02b301c60ca7b111e22d899f1e56670845ff224a4780b32c8",
+    "git_commit": "afeb8540d2ba08ac865f8b765363744430ac61f1",
+    "optimizer_steps": 1300,
+    "pre_post_save_max_abs_error": 0.0
+  },
+  "resolved_config_path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\research_results\\acbr_siqn_v2_seed101_compatible\\resolved_config.json",
+  "scientific_results_validated": false,
+  "status": "running",
+  "updated_at_utc": "2026-07-24T03:39:41.171459+00:00"
+}

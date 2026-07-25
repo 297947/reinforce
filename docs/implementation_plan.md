@@ -367,3 +367,12 @@ and `docs/evaluation.md`. No full training or scientific experiment was run.
 The passing legacy tests emitted 17,948 `PendingDeprecationWarning` messages from
 the original use of `numpy.matrix`. They were retained as visible audit evidence
 and were not suppressed by changing the legacy numerical code.
+
+## Current handoff: profiling gate before Phase B
+
+The current task is in the performance-profiling gate between Pilot A admission
+and a small Phase B training loop. `scripts/profile_phase_b.py` provides
+observational timing wrappers around the production decision and learner update
+boundaries. It does not change formal configuration or random behavior. Bounded
+evidence is stored under `artifacts/performance_profiling/`; the full Pilot
+configuration profiling run was not completed, so Phase B remains blocked.

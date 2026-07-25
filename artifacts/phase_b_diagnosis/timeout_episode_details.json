@@ -1,0 +1,1522 @@
+[
+  {
+    "action_stats": [
+      {
+        "action": 0,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 1,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 2,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 1,
+        "requested_fraction": 0.004166666666666667,
+        "resolved_count": 0
+      },
+      {
+        "action": 3,
+        "executed_count": 89,
+        "executed_fraction": 0.37083333333333335,
+        "requested_count": 91,
+        "requested_fraction": 0.37916666666666665,
+        "resolved_count": 89
+      },
+      {
+        "action": 4,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 5,
+        "executed_count": 20,
+        "executed_fraction": 0.08333333333333333,
+        "requested_count": 21,
+        "requested_fraction": 0.0875,
+        "resolved_count": 20
+      },
+      {
+        "action": 6,
+        "executed_count": 61,
+        "executed_fraction": 0.25416666666666665,
+        "requested_count": 61,
+        "requested_fraction": 0.25416666666666665,
+        "resolved_count": 61
+      },
+      {
+        "action": 7,
+        "executed_count": 1,
+        "executed_fraction": 0.004166666666666667,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 1
+      },
+      {
+        "action": 8,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 9,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 10,
+        "executed_count": 9,
+        "executed_fraction": 0.0375,
+        "requested_count": 9,
+        "requested_fraction": 0.0375,
+        "resolved_count": 9
+      },
+      {
+        "action": 11,
+        "executed_count": 40,
+        "executed_fraction": 0.16666666666666666,
+        "requested_count": 39,
+        "requested_fraction": 0.1625,
+        "resolved_count": 40
+      },
+      {
+        "action": 12,
+        "executed_count": 10,
+        "executed_fraction": 0.041666666666666664,
+        "requested_count": 9,
+        "requested_fraction": 0.0375,
+        "resolved_count": 10
+      },
+      {
+        "action": 13,
+        "executed_count": 3,
+        "executed_fraction": 0.0125,
+        "requested_count": 3,
+        "requested_fraction": 0.0125,
+        "resolved_count": 3
+      },
+      {
+        "action": 14,
+        "executed_count": 7,
+        "executed_fraction": 0.029166666666666667,
+        "requested_count": 6,
+        "requested_fraction": 0.025,
+        "resolved_count": 7
+      }
+    ],
+    "behavior_partition": "train",
+    "belief_brier_score": null,
+    "belief_ece": null,
+    "collision": 0.0,
+    "dangerous_cpa_steps": 7.0,
+    "domain_intrusion_steps": 13.0,
+    "emergency_fallback_fraction": 0.025,
+    "empty_safe_set_fraction": 0.0375,
+    "episode_steps": 240.0,
+    "mean_A_H_size": 14.895833333333334,
+    "mean_A_L_size": 14.416666666666666,
+    "mean_A_safe_size": 14.416666666666666,
+    "mean_colregs_violation_score": 0.025,
+    "mean_decision_time_ms": 303.05432666667303,
+    "navigation_return": -2.0273708028175292,
+    "oracle": false,
+    "p95_decision_time_ms": 1271.0045150000042,
+    "path_length": 51.23685438630529,
+    "requested_resolved_fraction": 0.2125,
+    "scenario_id": "head_on",
+    "seed": 102,
+    "selected_risk_percentile": 0.024722222222222222,
+    "step_count": 240,
+    "success": 0.0,
+    "switch_detection_delay_steps": null,
+    "switch_detection_recall": null,
+    "trajectory_ade": 0.0077298974150490155,
+    "trajectory_fde": 0.0077298974150490155
+  },
+  {
+    "action_stats": [
+      {
+        "action": 0,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 1,
+        "executed_count": 6,
+        "executed_fraction": 0.025,
+        "requested_count": 4,
+        "requested_fraction": 0.016666666666666666,
+        "resolved_count": 6
+      },
+      {
+        "action": 2,
+        "executed_count": 177,
+        "executed_fraction": 0.7375,
+        "requested_count": 179,
+        "requested_fraction": 0.7458333333333333,
+        "resolved_count": 177
+      },
+      {
+        "action": 3,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 4,
+        "executed_count": 8,
+        "executed_fraction": 0.03333333333333333,
+        "requested_count": 8,
+        "requested_fraction": 0.03333333333333333,
+        "resolved_count": 8
+      },
+      {
+        "action": 5,
+        "executed_count": 21,
+        "executed_fraction": 0.0875,
+        "requested_count": 24,
+        "requested_fraction": 0.1,
+        "resolved_count": 21
+      },
+      {
+        "action": 6,
+        "executed_count": 20,
+        "executed_fraction": 0.08333333333333333,
+        "requested_count": 16,
+        "requested_fraction": 0.06666666666666667,
+        "resolved_count": 20
+      },
+      {
+        "action": 7,
+        "executed_count": 1,
+        "executed_fraction": 0.004166666666666667,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 1
+      },
+      {
+        "action": 8,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 9,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 1,
+        "requested_fraction": 0.004166666666666667,
+        "resolved_count": 0
+      },
+      {
+        "action": 10,
+        "executed_count": 3,
+        "executed_fraction": 0.0125,
+        "requested_count": 4,
+        "requested_fraction": 0.016666666666666666,
+        "resolved_count": 3
+      },
+      {
+        "action": 11,
+        "executed_count": 4,
+        "executed_fraction": 0.016666666666666666,
+        "requested_count": 3,
+        "requested_fraction": 0.0125,
+        "resolved_count": 4
+      },
+      {
+        "action": 12,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 13,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 14,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 1,
+        "requested_fraction": 0.004166666666666667,
+        "resolved_count": 0
+      }
+    ],
+    "behavior_partition": "train",
+    "belief_brier_score": null,
+    "belief_ece": null,
+    "collision": 0.0,
+    "dangerous_cpa_steps": 7.0,
+    "domain_intrusion_steps": 14.0,
+    "emergency_fallback_fraction": 0.025,
+    "empty_safe_set_fraction": 0.058333333333333334,
+    "episode_steps": 240.0,
+    "mean_A_H_size": 14.895833333333334,
+    "mean_A_L_size": 13.916666666666666,
+    "mean_A_safe_size": 13.916666666666666,
+    "mean_colregs_violation_score": 0.025,
+    "mean_decision_time_ms": 393.0841237499332,
+    "navigation_return": -29.347075993296414,
+    "oracle": false,
+    "p95_decision_time_ms": 1355.4408100000728,
+    "path_length": 7.606515270001215,
+    "requested_resolved_fraction": 0.08333333333333333,
+    "scenario_id": "head_on",
+    "seed": 103,
+    "selected_risk_percentile": 0.029444444444444443,
+    "step_count": 240,
+    "success": 0.0,
+    "switch_detection_delay_steps": null,
+    "switch_detection_recall": null,
+    "trajectory_ade": 0.005334920844784302,
+    "trajectory_fde": 0.005334920844784302
+  },
+  {
+    "action_stats": [
+      {
+        "action": 0,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 1,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 2,
+        "executed_count": 3,
+        "executed_fraction": 0.0125,
+        "requested_count": 4,
+        "requested_fraction": 0.016666666666666666,
+        "resolved_count": 3
+      },
+      {
+        "action": 3,
+        "executed_count": 60,
+        "executed_fraction": 0.25,
+        "requested_count": 62,
+        "requested_fraction": 0.25833333333333336,
+        "resolved_count": 60
+      },
+      {
+        "action": 4,
+        "executed_count": 21,
+        "executed_fraction": 0.0875,
+        "requested_count": 17,
+        "requested_fraction": 0.07083333333333333,
+        "resolved_count": 21
+      },
+      {
+        "action": 5,
+        "executed_count": 36,
+        "executed_fraction": 0.15,
+        "requested_count": 33,
+        "requested_fraction": 0.1375,
+        "resolved_count": 36
+      },
+      {
+        "action": 6,
+        "executed_count": 37,
+        "executed_fraction": 0.15416666666666667,
+        "requested_count": 39,
+        "requested_fraction": 0.1625,
+        "resolved_count": 37
+      },
+      {
+        "action": 7,
+        "executed_count": 1,
+        "executed_fraction": 0.004166666666666667,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 1
+      },
+      {
+        "action": 8,
+        "executed_count": 3,
+        "executed_fraction": 0.0125,
+        "requested_count": 4,
+        "requested_fraction": 0.016666666666666666,
+        "resolved_count": 3
+      },
+      {
+        "action": 9,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 10,
+        "executed_count": 3,
+        "executed_fraction": 0.0125,
+        "requested_count": 2,
+        "requested_fraction": 0.008333333333333333,
+        "resolved_count": 3
+      },
+      {
+        "action": 11,
+        "executed_count": 61,
+        "executed_fraction": 0.25416666666666665,
+        "requested_count": 65,
+        "requested_fraction": 0.2708333333333333,
+        "resolved_count": 61
+      },
+      {
+        "action": 12,
+        "executed_count": 6,
+        "executed_fraction": 0.025,
+        "requested_count": 7,
+        "requested_fraction": 0.029166666666666667,
+        "resolved_count": 6
+      },
+      {
+        "action": 13,
+        "executed_count": 5,
+        "executed_fraction": 0.020833333333333332,
+        "requested_count": 4,
+        "requested_fraction": 0.016666666666666666,
+        "resolved_count": 5
+      },
+      {
+        "action": 14,
+        "executed_count": 4,
+        "executed_fraction": 0.016666666666666666,
+        "requested_count": 3,
+        "requested_fraction": 0.0125,
+        "resolved_count": 4
+      }
+    ],
+    "behavior_partition": "train",
+    "belief_brier_score": null,
+    "belief_ece": null,
+    "collision": 0.0,
+    "dangerous_cpa_steps": 7.0,
+    "domain_intrusion_steps": 13.0,
+    "emergency_fallback_fraction": 0.025,
+    "empty_safe_set_fraction": 0.0375,
+    "episode_steps": 240.0,
+    "mean_A_H_size": 14.895833333333334,
+    "mean_A_L_size": 14.404166666666667,
+    "mean_A_safe_size": 14.404166666666667,
+    "mean_colregs_violation_score": 0.025,
+    "mean_decision_time_ms": 202.30229666663035,
+    "navigation_return": -1.772747522379523,
+    "oracle": false,
+    "p95_decision_time_ms": 1088.8686699990103,
+    "path_length": 53.05308621584971,
+    "requested_resolved_fraction": 0.2833333333333333,
+    "scenario_id": "head_on",
+    "seed": 104,
+    "selected_risk_percentile": 0.024166666666666663,
+    "step_count": 240,
+    "success": 0.0,
+    "switch_detection_delay_steps": null,
+    "switch_detection_recall": null,
+    "trajectory_ade": 0.0077298974150490155,
+    "trajectory_fde": 0.0077298974150490155
+  },
+  {
+    "action_stats": [
+      {
+        "action": 0,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 1,
+        "executed_count": 3,
+        "executed_fraction": 0.0125,
+        "requested_count": 3,
+        "requested_fraction": 0.0125,
+        "resolved_count": 3
+      },
+      {
+        "action": 2,
+        "executed_count": 187,
+        "executed_fraction": 0.7791666666666667,
+        "requested_count": 189,
+        "requested_fraction": 0.7875,
+        "resolved_count": 187
+      },
+      {
+        "action": 3,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 1,
+        "requested_fraction": 0.004166666666666667,
+        "resolved_count": 0
+      },
+      {
+        "action": 4,
+        "executed_count": 5,
+        "executed_fraction": 0.020833333333333332,
+        "requested_count": 4,
+        "requested_fraction": 0.016666666666666666,
+        "resolved_count": 5
+      },
+      {
+        "action": 5,
+        "executed_count": 18,
+        "executed_fraction": 0.075,
+        "requested_count": 17,
+        "requested_fraction": 0.07083333333333333,
+        "resolved_count": 18
+      },
+      {
+        "action": 6,
+        "executed_count": 11,
+        "executed_fraction": 0.04583333333333333,
+        "requested_count": 8,
+        "requested_fraction": 0.03333333333333333,
+        "resolved_count": 11
+      },
+      {
+        "action": 7,
+        "executed_count": 1,
+        "executed_fraction": 0.004166666666666667,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 1
+      },
+      {
+        "action": 8,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 9,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 10,
+        "executed_count": 10,
+        "executed_fraction": 0.041666666666666664,
+        "requested_count": 10,
+        "requested_fraction": 0.041666666666666664,
+        "resolved_count": 10
+      },
+      {
+        "action": 11,
+        "executed_count": 5,
+        "executed_fraction": 0.020833333333333332,
+        "requested_count": 4,
+        "requested_fraction": 0.016666666666666666,
+        "resolved_count": 5
+      },
+      {
+        "action": 12,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 3,
+        "requested_fraction": 0.0125,
+        "resolved_count": 0
+      },
+      {
+        "action": 13,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 14,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 1,
+        "requested_fraction": 0.004166666666666667,
+        "resolved_count": 0
+      }
+    ],
+    "behavior_partition": "train",
+    "belief_brier_score": null,
+    "belief_ece": null,
+    "collision": 0.0,
+    "dangerous_cpa_steps": 7.0,
+    "domain_intrusion_steps": 12.0,
+    "emergency_fallback_fraction": 0.025,
+    "empty_safe_set_fraction": 0.04583333333333333,
+    "episode_steps": 240.0,
+    "mean_A_H_size": 14.891666666666667,
+    "mean_A_L_size": 14.179166666666667,
+    "mean_A_safe_size": 14.179166666666667,
+    "mean_colregs_violation_score": 0.025,
+    "mean_decision_time_ms": 153.7285733332889,
+    "navigation_return": -25.37953233709359,
+    "oracle": false,
+    "p95_decision_time_ms": 520.3603200003271,
+    "path_length": 14.568004144695283,
+    "requested_resolved_fraction": 0.08333333333333333,
+    "scenario_id": "head_on",
+    "seed": 105,
+    "selected_risk_percentile": 0.023611111111111107,
+    "step_count": 240,
+    "success": 0.0,
+    "switch_detection_delay_steps": null,
+    "switch_detection_recall": null,
+    "trajectory_ade": 0.005918356268465928,
+    "trajectory_fde": 0.005918356268465928
+  },
+  {
+    "action_stats": [
+      {
+        "action": 0,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 1,
+        "executed_count": 3,
+        "executed_fraction": 0.0125,
+        "requested_count": 4,
+        "requested_fraction": 0.016666666666666666,
+        "resolved_count": 3
+      },
+      {
+        "action": 2,
+        "executed_count": 192,
+        "executed_fraction": 0.8,
+        "requested_count": 193,
+        "requested_fraction": 0.8041666666666667,
+        "resolved_count": 192
+      },
+      {
+        "action": 3,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 4,
+        "executed_count": 3,
+        "executed_fraction": 0.0125,
+        "requested_count": 2,
+        "requested_fraction": 0.008333333333333333,
+        "resolved_count": 3
+      },
+      {
+        "action": 5,
+        "executed_count": 22,
+        "executed_fraction": 0.09166666666666666,
+        "requested_count": 22,
+        "requested_fraction": 0.09166666666666666,
+        "resolved_count": 22
+      },
+      {
+        "action": 6,
+        "executed_count": 11,
+        "executed_fraction": 0.04583333333333333,
+        "requested_count": 9,
+        "requested_fraction": 0.0375,
+        "resolved_count": 11
+      },
+      {
+        "action": 7,
+        "executed_count": 1,
+        "executed_fraction": 0.004166666666666667,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 1
+      },
+      {
+        "action": 8,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 9,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 10,
+        "executed_count": 5,
+        "executed_fraction": 0.020833333333333332,
+        "requested_count": 5,
+        "requested_fraction": 0.020833333333333332,
+        "resolved_count": 5
+      },
+      {
+        "action": 11,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 1,
+        "requested_fraction": 0.004166666666666667,
+        "resolved_count": 0
+      },
+      {
+        "action": 12,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 1,
+        "requested_fraction": 0.004166666666666667,
+        "resolved_count": 0
+      },
+      {
+        "action": 13,
+        "executed_count": 3,
+        "executed_fraction": 0.0125,
+        "requested_count": 2,
+        "requested_fraction": 0.008333333333333333,
+        "resolved_count": 3
+      },
+      {
+        "action": 14,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 1,
+        "requested_fraction": 0.004166666666666667,
+        "resolved_count": 0
+      }
+    ],
+    "behavior_partition": "train",
+    "belief_brier_score": null,
+    "belief_ece": null,
+    "collision": 0.0,
+    "dangerous_cpa_steps": 7.0,
+    "domain_intrusion_steps": 14.0,
+    "emergency_fallback_fraction": 0.025,
+    "empty_safe_set_fraction": 0.058333333333333334,
+    "episode_steps": 240.0,
+    "mean_A_H_size": 14.908333333333333,
+    "mean_A_L_size": 14.008333333333333,
+    "mean_A_safe_size": 14.008333333333333,
+    "mean_colregs_violation_score": 0.025,
+    "mean_decision_time_ms": 158.07573833322598,
+    "navigation_return": -28.043951567304582,
+    "oracle": false,
+    "p95_decision_time_ms": 495.01872000028015,
+    "path_length": 8.429152556305457,
+    "requested_resolved_fraction": 0.07083333333333333,
+    "scenario_id": "head_on",
+    "seed": 106,
+    "selected_risk_percentile": 0.029999999999999995,
+    "step_count": 240,
+    "success": 0.0,
+    "switch_detection_delay_steps": null,
+    "switch_detection_recall": null,
+    "trajectory_ade": 0.005334920844784302,
+    "trajectory_fde": 0.005334920844784302
+  },
+  {
+    "action_stats": [
+      {
+        "action": 0,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 1,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 3,
+        "requested_fraction": 0.0125,
+        "resolved_count": 0
+      },
+      {
+        "action": 2,
+        "executed_count": 185,
+        "executed_fraction": 0.7708333333333334,
+        "requested_count": 188,
+        "requested_fraction": 0.7833333333333333,
+        "resolved_count": 185
+      },
+      {
+        "action": 3,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 4,
+        "executed_count": 7,
+        "executed_fraction": 0.029166666666666667,
+        "requested_count": 5,
+        "requested_fraction": 0.020833333333333332,
+        "resolved_count": 7
+      },
+      {
+        "action": 5,
+        "executed_count": 20,
+        "executed_fraction": 0.08333333333333333,
+        "requested_count": 17,
+        "requested_fraction": 0.07083333333333333,
+        "resolved_count": 20
+      },
+      {
+        "action": 6,
+        "executed_count": 3,
+        "executed_fraction": 0.0125,
+        "requested_count": 2,
+        "requested_fraction": 0.008333333333333333,
+        "resolved_count": 3
+      },
+      {
+        "action": 7,
+        "executed_count": 1,
+        "executed_fraction": 0.004166666666666667,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 1
+      },
+      {
+        "action": 8,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 9,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 10,
+        "executed_count": 15,
+        "executed_fraction": 0.0625,
+        "requested_count": 12,
+        "requested_fraction": 0.05,
+        "resolved_count": 15
+      },
+      {
+        "action": 11,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 1,
+        "requested_fraction": 0.004166666666666667,
+        "resolved_count": 0
+      },
+      {
+        "action": 12,
+        "executed_count": 6,
+        "executed_fraction": 0.025,
+        "requested_count": 8,
+        "requested_fraction": 0.03333333333333333,
+        "resolved_count": 6
+      },
+      {
+        "action": 13,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 14,
+        "executed_count": 3,
+        "executed_fraction": 0.0125,
+        "requested_count": 4,
+        "requested_fraction": 0.016666666666666666,
+        "resolved_count": 3
+      }
+    ],
+    "behavior_partition": "train",
+    "belief_brier_score": null,
+    "belief_ece": null,
+    "collision": 0.0,
+    "dangerous_cpa_steps": 10.0,
+    "domain_intrusion_steps": 17.0,
+    "emergency_fallback_fraction": 0,
+    "empty_safe_set_fraction": 0.03333333333333333,
+    "episode_steps": 240.0,
+    "mean_A_H_size": 15,
+    "mean_A_L_size": 14.329166666666667,
+    "mean_A_safe_size": 14.329166666666667,
+    "mean_colregs_violation_score": 0.03333333333333333,
+    "mean_decision_time_ms": 164.62731916656898,
+    "navigation_return": -25.30933326155901,
+    "oracle": false,
+    "p95_decision_time_ms": 509.16126500005686,
+    "path_length": 15.542971508725115,
+    "requested_resolved_fraction": 0.10416666666666667,
+    "scenario_id": "starboard_crossing",
+    "seed": 103,
+    "selected_risk_percentile": 0.03472222222222222,
+    "step_count": 240,
+    "success": 0.0,
+    "switch_detection_delay_steps": null,
+    "switch_detection_recall": null,
+    "trajectory_ade": 6.925887765758772e-06,
+    "trajectory_fde": 6.925887765758772e-06
+  },
+  {
+    "action_stats": [
+      {
+        "action": 0,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 1,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 3,
+        "requested_fraction": 0.0125,
+        "resolved_count": 0
+      },
+      {
+        "action": 2,
+        "executed_count": 185,
+        "executed_fraction": 0.7708333333333334,
+        "requested_count": 188,
+        "requested_fraction": 0.7833333333333333,
+        "resolved_count": 185
+      },
+      {
+        "action": 3,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 4,
+        "executed_count": 7,
+        "executed_fraction": 0.029166666666666667,
+        "requested_count": 5,
+        "requested_fraction": 0.020833333333333332,
+        "resolved_count": 7
+      },
+      {
+        "action": 5,
+        "executed_count": 20,
+        "executed_fraction": 0.08333333333333333,
+        "requested_count": 17,
+        "requested_fraction": 0.07083333333333333,
+        "resolved_count": 20
+      },
+      {
+        "action": 6,
+        "executed_count": 3,
+        "executed_fraction": 0.0125,
+        "requested_count": 2,
+        "requested_fraction": 0.008333333333333333,
+        "resolved_count": 3
+      },
+      {
+        "action": 7,
+        "executed_count": 1,
+        "executed_fraction": 0.004166666666666667,
+        "requested_count": 1,
+        "requested_fraction": 0.004166666666666667,
+        "resolved_count": 1
+      },
+      {
+        "action": 8,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 9,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 10,
+        "executed_count": 15,
+        "executed_fraction": 0.0625,
+        "requested_count": 11,
+        "requested_fraction": 0.04583333333333333,
+        "resolved_count": 15
+      },
+      {
+        "action": 11,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 1,
+        "requested_fraction": 0.004166666666666667,
+        "resolved_count": 0
+      },
+      {
+        "action": 12,
+        "executed_count": 6,
+        "executed_fraction": 0.025,
+        "requested_count": 8,
+        "requested_fraction": 0.03333333333333333,
+        "resolved_count": 6
+      },
+      {
+        "action": 13,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 14,
+        "executed_count": 3,
+        "executed_fraction": 0.0125,
+        "requested_count": 4,
+        "requested_fraction": 0.016666666666666666,
+        "resolved_count": 3
+      }
+    ],
+    "behavior_partition": "train",
+    "belief_brier_score": null,
+    "belief_ece": null,
+    "collision": 0.0,
+    "dangerous_cpa_steps": 10.0,
+    "domain_intrusion_steps": 17.0,
+    "emergency_fallback_fraction": 0,
+    "empty_safe_set_fraction": 0.0375,
+    "episode_steps": 240.0,
+    "mean_A_H_size": 15,
+    "mean_A_L_size": 14.333333333333334,
+    "mean_A_safe_size": 14.333333333333334,
+    "mean_colregs_violation_score": 0.03208333333333333,
+    "mean_decision_time_ms": 158.50835416670938,
+    "navigation_return": -25.30933326155901,
+    "oracle": false,
+    "p95_decision_time_ms": 483.4317200010446,
+    "path_length": 15.542971508725115,
+    "requested_resolved_fraction": 0.10416666666666667,
+    "scenario_id": "starboard_crossing",
+    "seed": 104,
+    "selected_risk_percentile": 0.03611111111111111,
+    "step_count": 240,
+    "success": 0.0,
+    "switch_detection_delay_steps": null,
+    "switch_detection_recall": null,
+    "trajectory_ade": 6.925887765758772e-06,
+    "trajectory_fde": 6.925887765758772e-06
+  },
+  {
+    "action_stats": [
+      {
+        "action": 0,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 1,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 3,
+        "requested_fraction": 0.0125,
+        "resolved_count": 0
+      },
+      {
+        "action": 2,
+        "executed_count": 185,
+        "executed_fraction": 0.7708333333333334,
+        "requested_count": 188,
+        "requested_fraction": 0.7833333333333333,
+        "resolved_count": 185
+      },
+      {
+        "action": 3,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 4,
+        "executed_count": 7,
+        "executed_fraction": 0.029166666666666667,
+        "requested_count": 5,
+        "requested_fraction": 0.020833333333333332,
+        "resolved_count": 7
+      },
+      {
+        "action": 5,
+        "executed_count": 20,
+        "executed_fraction": 0.08333333333333333,
+        "requested_count": 17,
+        "requested_fraction": 0.07083333333333333,
+        "resolved_count": 20
+      },
+      {
+        "action": 6,
+        "executed_count": 3,
+        "executed_fraction": 0.0125,
+        "requested_count": 2,
+        "requested_fraction": 0.008333333333333333,
+        "resolved_count": 3
+      },
+      {
+        "action": 7,
+        "executed_count": 1,
+        "executed_fraction": 0.004166666666666667,
+        "requested_count": 1,
+        "requested_fraction": 0.004166666666666667,
+        "resolved_count": 1
+      },
+      {
+        "action": 8,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 9,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 10,
+        "executed_count": 15,
+        "executed_fraction": 0.0625,
+        "requested_count": 11,
+        "requested_fraction": 0.04583333333333333,
+        "resolved_count": 15
+      },
+      {
+        "action": 11,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 1,
+        "requested_fraction": 0.004166666666666667,
+        "resolved_count": 0
+      },
+      {
+        "action": 12,
+        "executed_count": 6,
+        "executed_fraction": 0.025,
+        "requested_count": 8,
+        "requested_fraction": 0.03333333333333333,
+        "resolved_count": 6
+      },
+      {
+        "action": 13,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 14,
+        "executed_count": 3,
+        "executed_fraction": 0.0125,
+        "requested_count": 4,
+        "requested_fraction": 0.016666666666666666,
+        "resolved_count": 3
+      }
+    ],
+    "behavior_partition": "train",
+    "belief_brier_score": null,
+    "belief_ece": null,
+    "collision": 0.0,
+    "dangerous_cpa_steps": 10.0,
+    "domain_intrusion_steps": 17.0,
+    "emergency_fallback_fraction": 0,
+    "empty_safe_set_fraction": 0.0375,
+    "episode_steps": 240.0,
+    "mean_A_H_size": 15,
+    "mean_A_L_size": 14.35,
+    "mean_A_safe_size": 14.35,
+    "mean_colregs_violation_score": 0.03208333333333333,
+    "mean_decision_time_ms": 162.68320583336995,
+    "navigation_return": -25.30933326155901,
+    "oracle": false,
+    "p95_decision_time_ms": 495.7569850006621,
+    "path_length": 15.542971508725115,
+    "requested_resolved_fraction": 0.10416666666666667,
+    "scenario_id": "starboard_crossing",
+    "seed": 105,
+    "selected_risk_percentile": 0.03944444444444444,
+    "step_count": 240,
+    "success": 0.0,
+    "switch_detection_delay_steps": null,
+    "switch_detection_recall": null,
+    "trajectory_ade": 6.925887765758772e-06,
+    "trajectory_fde": 6.925887765758772e-06
+  },
+  {
+    "action_stats": [
+      {
+        "action": 0,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 1,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 3,
+        "requested_fraction": 0.0125,
+        "resolved_count": 0
+      },
+      {
+        "action": 2,
+        "executed_count": 185,
+        "executed_fraction": 0.7708333333333334,
+        "requested_count": 187,
+        "requested_fraction": 0.7791666666666667,
+        "resolved_count": 185
+      },
+      {
+        "action": 3,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 4,
+        "executed_count": 7,
+        "executed_fraction": 0.029166666666666667,
+        "requested_count": 5,
+        "requested_fraction": 0.020833333333333332,
+        "resolved_count": 7
+      },
+      {
+        "action": 5,
+        "executed_count": 21,
+        "executed_fraction": 0.0875,
+        "requested_count": 18,
+        "requested_fraction": 0.075,
+        "resolved_count": 21
+      },
+      {
+        "action": 6,
+        "executed_count": 3,
+        "executed_fraction": 0.0125,
+        "requested_count": 2,
+        "requested_fraction": 0.008333333333333333,
+        "resolved_count": 3
+      },
+      {
+        "action": 7,
+        "executed_count": 1,
+        "executed_fraction": 0.004166666666666667,
+        "requested_count": 1,
+        "requested_fraction": 0.004166666666666667,
+        "resolved_count": 1
+      },
+      {
+        "action": 8,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 9,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 10,
+        "executed_count": 14,
+        "executed_fraction": 0.058333333333333334,
+        "requested_count": 11,
+        "requested_fraction": 0.04583333333333333,
+        "resolved_count": 14
+      },
+      {
+        "action": 11,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 1,
+        "requested_fraction": 0.004166666666666667,
+        "resolved_count": 0
+      },
+      {
+        "action": 12,
+        "executed_count": 6,
+        "executed_fraction": 0.025,
+        "requested_count": 9,
+        "requested_fraction": 0.0375,
+        "resolved_count": 6
+      },
+      {
+        "action": 13,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 14,
+        "executed_count": 3,
+        "executed_fraction": 0.0125,
+        "requested_count": 3,
+        "requested_fraction": 0.0125,
+        "resolved_count": 3
+      }
+    ],
+    "behavior_partition": "train",
+    "belief_brier_score": null,
+    "belief_ece": null,
+    "collision": 0.0,
+    "dangerous_cpa_steps": 10.0,
+    "domain_intrusion_steps": 17.0,
+    "emergency_fallback_fraction": 0,
+    "empty_safe_set_fraction": 0.041666666666666664,
+    "episode_steps": 240.0,
+    "mean_A_H_size": 15,
+    "mean_A_L_size": 14.3125,
+    "mean_A_safe_size": 14.3125,
+    "mean_colregs_violation_score": 0.03208333333333333,
+    "mean_decision_time_ms": 162.3300429167936,
+    "navigation_return": -25.554871492627424,
+    "oracle": false,
+    "p95_decision_time_ms": 497.08984499993676,
+    "path_length": 15.050311080726624,
+    "requested_resolved_fraction": 0.1,
+    "scenario_id": "starboard_crossing",
+    "seed": 106,
+    "selected_risk_percentile": 0.036388888888888894,
+    "step_count": 240,
+    "success": 0.0,
+    "switch_detection_delay_steps": null,
+    "switch_detection_recall": null,
+    "trajectory_ade": 6.925887765758772e-06,
+    "trajectory_fde": 6.925887765758772e-06
+  },
+  {
+    "action_stats": [
+      {
+        "action": 0,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 1,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 3,
+        "requested_fraction": 0.0125,
+        "resolved_count": 0
+      },
+      {
+        "action": 2,
+        "executed_count": 185,
+        "executed_fraction": 0.7708333333333334,
+        "requested_count": 187,
+        "requested_fraction": 0.7791666666666667,
+        "resolved_count": 185
+      },
+      {
+        "action": 3,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 4,
+        "executed_count": 7,
+        "executed_fraction": 0.029166666666666667,
+        "requested_count": 5,
+        "requested_fraction": 0.020833333333333332,
+        "resolved_count": 7
+      },
+      {
+        "action": 5,
+        "executed_count": 21,
+        "executed_fraction": 0.0875,
+        "requested_count": 18,
+        "requested_fraction": 0.075,
+        "resolved_count": 21
+      },
+      {
+        "action": 6,
+        "executed_count": 3,
+        "executed_fraction": 0.0125,
+        "requested_count": 3,
+        "requested_fraction": 0.0125,
+        "resolved_count": 3
+      },
+      {
+        "action": 7,
+        "executed_count": 1,
+        "executed_fraction": 0.004166666666666667,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 1
+      },
+      {
+        "action": 8,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 9,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 10,
+        "executed_count": 14,
+        "executed_fraction": 0.058333333333333334,
+        "requested_count": 11,
+        "requested_fraction": 0.04583333333333333,
+        "resolved_count": 14
+      },
+      {
+        "action": 11,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 1,
+        "requested_fraction": 0.004166666666666667,
+        "resolved_count": 0
+      },
+      {
+        "action": 12,
+        "executed_count": 6,
+        "executed_fraction": 0.025,
+        "requested_count": 9,
+        "requested_fraction": 0.0375,
+        "resolved_count": 6
+      },
+      {
+        "action": 13,
+        "executed_count": 0,
+        "executed_fraction": 0.0,
+        "requested_count": 0,
+        "requested_fraction": 0.0,
+        "resolved_count": 0
+      },
+      {
+        "action": 14,
+        "executed_count": 3,
+        "executed_fraction": 0.0125,
+        "requested_count": 3,
+        "requested_fraction": 0.0125,
+        "resolved_count": 3
+      }
+    ],
+    "behavior_partition": "train",
+    "belief_brier_score": null,
+    "belief_ece": null,
+    "collision": 0.0,
+    "dangerous_cpa_steps": 10.0,
+    "domain_intrusion_steps": 17.0,
+    "emergency_fallback_fraction": 0,
+    "empty_safe_set_fraction": 0.0375,
+    "episode_steps": 240.0,
+    "mean_A_H_size": 15,
+    "mean_A_L_size": 14.3125,
+    "mean_A_safe_size": 14.3125,
+    "mean_colregs_violation_score": 0.03270833333333333,
+    "mean_decision_time_ms": 162.91811291659997,
+    "navigation_return": -25.554871492627424,
+    "oracle": false,
+    "p95_decision_time_ms": 508.3084899986716,
+    "path_length": 15.050311080726624,
+    "requested_resolved_fraction": 0.1,
+    "scenario_id": "starboard_crossing",
+    "seed": 107,
+    "selected_risk_percentile": 0.0325,
+    "step_count": 240,
+    "success": 0.0,
+    "switch_detection_delay_steps": null,
+    "switch_detection_recall": null,
+    "trajectory_ade": 6.925887765758772e-06,
+    "trajectory_fde": 6.925887765758772e-06
+  }
+]

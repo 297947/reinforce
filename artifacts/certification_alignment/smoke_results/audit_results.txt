@@ -1,0 +1,35 @@
+{
+  "formula_evidence_files": 13,
+  "phase8": {
+    "F11": "PASS",
+    "F12": "PASS",
+    "F13": "PASS",
+    "F14": "PASS",
+    "F19": "PASS",
+    "F21": "PASS"
+  },
+  "round2": {
+    "F08": "PASS",
+    "F09": "PASS",
+    "C04": "PASS"
+  },
+  "round3": {
+    "F29": "PASS",
+    "F30": "PASS",
+    "C09": "PASS"
+  },
+  "round4": {
+    "F18": "PASS"
+  },
+  "causal": {
+    "C01": "PASS",
+    "C02": "PASS",
+    "C03": "PASS",
+    "C04": "PASS",
+    "C05": "PASS",
+    "C06": "PASS",
+    "C07": "PASS",
+    "C08": "PASS",
+    "C09": "PASS"
+  }
+}

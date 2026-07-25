@@ -1,0 +1,53 @@
+{
+  "extends": "../acbr_siqn/phase7_research_template.json",
+  "training": {
+    "device": "cpu",
+    "batch_size": 64,
+    "replay_capacity": 10000,
+    "curriculum": {
+      "enabled": true,
+      "stages": [
+        {
+          "name": "pilot_single_nominal",
+          "start_step": 0,
+          "target_count": 1,
+          "behavior_families": ["CV", "CA_POSITIVE", "CA_NEGATIVE", "CT_LEFT", "CT_RIGHT"],
+          "spawn_jitter": 0.1
+        },
+        {
+          "name": "pilot_mode_switch",
+          "start_step": 2000,
+          "target_count": 2,
+          "behavior_families": ["CV", "SUDDEN_SWITCH", "DELAYED_COMPLIANCE"],
+          "spawn_jitter": 0.2
+        },
+        {
+          "name": "pilot_mixed_traffic",
+          "start_step": 4000,
+          "target_count": 3,
+          "behavior_families": ["CV", "CA_POSITIVE", "CT_RIGHT", "COLREGS_COMPLIANT", "DELAYED_COMPLIANCE", "SUDDEN_SWITCH"],
+          "spawn_jitter": 0.3
+        }
+      ]
+    },
+    "experiment": {
+      "enabled": true,
+      "require_residual_artifact": true,
+      "total_environment_steps": 20000,
+      "warmup_environment_steps": 256,
+      "collection_steps_per_iteration": 64,
+      "updates_per_iteration": 16,
+      "checkpoint_interval_steps": 5000,
+      "evaluation_interval_steps": 5000,
+      "evaluation_at_start": false,
+      "save_at_end": true
+    }
+  },
+  "evaluation": {
+    "seeds": [101, 102, 103],
+    "periodic_seeds": [101, 102, 103]
+  },
+  "logging": {
+    "run_name": "small_pilot_v1"
+  }
+}

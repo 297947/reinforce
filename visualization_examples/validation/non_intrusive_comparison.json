@@ -1,0 +1,43 @@
+{
+  "callback_errors": [],
+  "comparison": {
+    "collision": {
+      "equal": true,
+      "trace_off": 0.0,
+      "trace_on": 0.0
+    },
+    "episode_steps": {
+      "equal": true,
+      "trace_off": 4.0,
+      "trace_on": 4.0
+    },
+    "mean_colregs_violation_score": {
+      "equal": true,
+      "trace_off": 0.8875,
+      "trace_on": 0.8875
+    },
+    "navigation_return": {
+      "equal": true,
+      "trace_off": 1.383401347078358,
+      "trace_on": 1.383401347078358
+    },
+    "path_length": {
+      "equal": true,
+      "trace_off": 1.874168750147946,
+      "trace_on": 1.874168750147946
+    },
+    "selected_risk_percentile": {
+      "equal": true,
+      "trace_off": 0.0,
+      "trace_on": 0.0
+    },
+    "success": {
+      "equal": true,
+      "trace_off": 0.0,
+      "trace_on": 0.0
+    }
+  },
+  "note": "trace-off run compares deterministic evaluator outputs; step-level outputs are archived by the trace-on run and are not reimplemented by the renderer.",
+  "status": "PASS",
+  "step_count_trace_on": 4
+}

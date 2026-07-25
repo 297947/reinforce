@@ -1,0 +1,9 @@
+{
+  "config_hash": "aba41adccafd4f7b88361692e2fca9b061fa9fc6b8fe194b411e4062ff462c0f",
+  "figure_generator_version": "1",
+  "git_commit": "afeb8540d2ba08ac865f8b765363744430ac61f1",
+  "manifest_hash": "ecb899810a5e3a8ade74c499bad691c9646a081f59a94338aa4a74608321a051",
+  "residual_artifact_hash": "0f7a0b5b36c6dfa02b301c60ca7b111e22d899f1e56670845ff224a4780b32c8",
+  "scenario_id": "deterministic_case_b",
+  "seed": 71
+}

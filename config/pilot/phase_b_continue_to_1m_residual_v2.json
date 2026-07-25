@@ -1,0 +1,8 @@
+{
+  "extends": "phase_b_formal_residual_v2.json",
+  "training": {
+    "experiment": {
+      "total_environment_steps": 1000000
+    }
+  }
+}

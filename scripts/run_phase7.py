@@ -16,6 +16,7 @@ from acbr_siqn.training.checkpointing import load_checkpoint
 from acbr_siqn.training.phase7_runner import Phase7TrainingRunner
 from acbr_siqn.training.residual_trainer import load_residual_model_artifact
 from acbr_siqn.utils.config import load_config
+from acbr_siqn.utils.progress import TerminalProgress
 
 
 def train(arguments: argparse.Namespace) -> dict[str, object]:
@@ -83,7 +84,18 @@ def evaluate(arguments: argparse.Namespace, oracle: bool) -> dict[str, object]:
         if arguments.seeds
         else [int(item) for item in config["evaluation"]["seeds"]]
     )
-    report = evaluator.evaluate(definitions, seeds, oracle=oracle)
+    total_episodes = len(definitions) * len(seeds)
+    progress = TerminalProgress(max(1, total_episodes), "Phase 7 evaluation")
+    progress.update(0, force=True)
+    try:
+        report = evaluator.evaluate(
+            definitions,
+            seeds,
+            oracle=oracle,
+            progress_callback=lambda current, total: progress.update(current),
+        )
+    finally:
+        progress.close(total_episodes)
     report.save_json(arguments.report)
     return {
         "operation": "oracle-evaluate" if oracle else "evaluate",

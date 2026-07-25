@@ -1,0 +1,151 @@
+{
+  "status": "PASS",
+  "config": "config\\pilot\\small_pilot_v1.json",
+  "steps": 2,
+  "updates": 0,
+  "wall_seconds": 7.613194900011877,
+  "seed": 101,
+  "device": "cpu",
+  "python": "3.10.1 (tags/v3.10.1:2cd268a, Dec  6 2021, 19:10:37) [MSC v.1929 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.22000-SP0",
+  "pytorch": "1.12.0+cpu",
+  "numpy": "1.26.4",
+  "instrumented_components": [
+    {
+      "component": "environment.step",
+      "total_seconds": 0.01619530000607483,
+      "call_count": 2,
+      "average_seconds": 0.008097650003037415,
+      "p50_seconds": 0.008097650003037415,
+      "p95_seconds": 0.008184904999507126,
+      "share_of_instrumented_time": 0.002126323630812768
+    },
+    {
+      "component": "observation.construction",
+      "total_seconds": 0.013252699980512261,
+      "call_count": 2,
+      "average_seconds": 0.006626349990256131,
+      "p50_seconds": 0.006626349990256131,
+      "p95_seconds": 0.006775074996403419,
+      "share_of_instrumented_time": 0.0017399819163624655
+    },
+    {
+      "component": "belief.update",
+      "total_seconds": 0,
+      "call_count": 0,
+      "average_seconds": 0.0,
+      "p50_seconds": 0.0,
+      "p95_seconds": 0.0,
+      "share_of_instrumented_time": 0.0
+    },
+    {
+      "component": "candidate.action_generation",
+      "total_seconds": 0,
+      "call_count": 0,
+      "average_seconds": 0.0,
+      "p50_seconds": 0.0,
+      "p95_seconds": 0.0,
+      "share_of_instrumented_time": 0.0
+    },
+    {
+      "component": "action_conditioned.transition",
+      "total_seconds": 0,
+      "call_count": 0,
+      "average_seconds": 0.0,
+      "p50_seconds": 0.0,
+      "p95_seconds": 0.0,
+      "share_of_instrumented_time": 0.0
+    },
+    {
+      "component": "short_term.monte_carlo_risk",
+      "total_seconds": 7.583712899999227,
+      "call_count": 2,
+      "average_seconds": 3.7918564499996137,
+      "p50_seconds": 3.7918564499996137,
+      "p95_seconds": 3.805259114978253,
+      "share_of_instrumented_time": 0.9956856583403434
+    },
+    {
+      "component": "long_term.safety_iqn_inference",
+      "total_seconds": 0.0019761000003200024,
+      "call_count": 2,
+      "average_seconds": 0.0009880500001600012,
+      "p50_seconds": 0.0009880500001600012,
+      "p95_seconds": 0.0013486350086168385,
+      "share_of_instrumented_time": 0.00025944737831058647
+    },
+    {
+      "component": "safety_gate",
+      "total_seconds": 0.0007164999842643738,
+      "call_count": 2,
+      "average_seconds": 0.0003582499921321869,
+      "p50_seconds": 0.0003582499921321869,
+      "p95_seconds": 0.0003689149947604164,
+      "share_of_instrumented_time": 9.407117172555298e-05
+    },
+    {
+      "component": "colregs.ranking",
+      "total_seconds": 0.00071109997224994,
+      "call_count": 2,
+      "average_seconds": 0.00035554998612497,
+      "p50_seconds": 0.00035554998612497,
+      "p95_seconds": 0.00040455497946823016,
+      "share_of_instrumented_time": 9.336218991301129e-05
+    },
+    {
+      "component": "replay.write",
+      "total_seconds": 8.799979696050286e-06,
+      "call_count": 2,
+      "average_seconds": 4.399989848025143e-06,
+      "p50_seconds": 4.399989848025143e-06,
+      "p95_seconds": 4.490003630053252e-06,
+      "share_of_instrumented_time": 1.1553725322387107e-06
+    },
+    {
+      "component": "replay.sample",
+      "total_seconds": 0,
+      "call_count": 0,
+      "average_seconds": 0.0,
+      "p50_seconds": 0.0,
+      "p95_seconds": 0.0,
+      "share_of_instrumented_time": 0.0
+    },
+    {
+      "component": "task.loss.backward",
+      "total_seconds": 0,
+      "call_count": 0,
+      "average_seconds": 0.0,
+      "p50_seconds": 0.0,
+      "p95_seconds": 0.0,
+      "share_of_instrumented_time": 0.0
+    },
+    {
+      "component": "safety_iqn.loss.backward",
+      "total_seconds": 0,
+      "call_count": 0,
+      "average_seconds": 0.0,
+      "p50_seconds": 0.0,
+      "p95_seconds": 0.0,
+      "share_of_instrumented_time": 0.0
+    },
+    {
+      "component": "checkpoint.save",
+      "total_seconds": 0,
+      "call_count": 0,
+      "average_seconds": 0.0,
+      "p50_seconds": 0.0,
+      "p95_seconds": 0.0,
+      "share_of_instrumented_time": 0.0
+    },
+    {
+      "component": "cpu_gpu.transfer",
+      "total_seconds": 0,
+      "call_count": 0,
+      "average_seconds": 0.0,
+      "p50_seconds": 0.0,
+      "p95_seconds": 0.0,
+      "share_of_instrumented_time": 0.0
+    }
+  ],
+  "semantic_guard": "wrappers only; no config, RNG, action, risk, or model mutation"
+}

@@ -1,0 +1,51 @@
+{
+  "action_coverage": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "actual_cost_source": true,
+  "behavior_family_coverage": [
+    "CT_RIGHT",
+    "CT_RIGHT+CV+DELAYED_COMPLIANCE",
+    "CT_RIGHT+CV+SUDDEN_SWITCH",
+    "CT_RIGHT+DELAYED_COMPLIANCE+SUDDEN_SWITCH",
+    "CV",
+    "CV+DELAYED_COMPLIANCE",
+    "CV+DELAYED_COMPLIANCE+SUDDEN_SWITCH",
+    "CV+SUDDEN_SWITCH",
+    "DELAYED_COMPLIANCE+SUDDEN_SWITCH"
+  ],
+  "collision_count": 2,
+  "dangerous_cpa_count": 156,
+  "domain_intrusion_count": 146,
+  "encounter_type_coverage": [
+    "",
+    "EMERGENCY",
+    "EMERGENCY,NO_RISK",
+    "NORMAL_MANEUVER",
+    "NORMAL_MANEUVER,NO_RISK",
+    "NORMAL_MANEUVER,NO_RISK,TARGET_NON_COMPLIANCE",
+    "NORMAL_MANEUVER,TARGET_NON_COMPLIANCE",
+    "NO_RISK",
+    "NO_RISK,RESPONSIBILITY_ESTABLISHED",
+    "NO_RISK,TARGET_NON_COMPLIANCE",
+    "RESPONSIBILITY_ESTABLISHED",
+    "TARGET_NON_COMPLIANCE"
+  ],
+  "positive_safety_cost_count": 243,
+  "status": "PASS",
+  "transition_count": 5000
+}

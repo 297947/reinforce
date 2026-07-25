@@ -1,0 +1,154 @@
+[
+  {
+    "event": "safe_set_empty",
+    "source_field": "risk.combined_safe_mask",
+    "step": 0,
+    "threshold": false,
+    "timestamp": 0.0,
+    "trigger_reason": "A_safe is empty"
+  },
+  {
+    "event": "short_gate_rejection",
+    "source_field": "risk.short_safe_mask",
+    "step": 0,
+    "threshold": true,
+    "timestamp": 0.0,
+    "trigger_reason": "at least one candidate rejected"
+  },
+  {
+    "event": "minimum_separation",
+    "source_field": "outcome.actual_safety_cost",
+    "step": 0,
+    "threshold": ">0",
+    "timestamp": 0.0,
+    "trigger_reason": "safety cost observed"
+  },
+  {
+    "event": "ground_truth_switch_event",
+    "source_field": "ground_truth.maneuver_mode",
+    "step": 1,
+    "threshold": "mode change",
+    "timestamp": 0.5,
+    "trigger_reason": "oracle mode changed"
+  },
+  {
+    "event": "risk_rank_change",
+    "source_field": "risk.short_term_cvar",
+    "step": 1,
+    "threshold": 0.0,
+    "timestamp": 0.5,
+    "trigger_reason": "candidate ordering changed"
+  },
+  {
+    "event": "safe_set_empty",
+    "source_field": "risk.combined_safe_mask",
+    "step": 1,
+    "threshold": false,
+    "timestamp": 0.5,
+    "trigger_reason": "A_safe is empty"
+  },
+  {
+    "event": "short_gate_rejection",
+    "source_field": "risk.short_safe_mask",
+    "step": 1,
+    "threshold": true,
+    "timestamp": 0.5,
+    "trigger_reason": "at least one candidate rejected"
+  },
+  {
+    "event": "minimum_separation",
+    "source_field": "outcome.actual_safety_cost",
+    "step": 1,
+    "threshold": ">0",
+    "timestamp": 0.5,
+    "trigger_reason": "safety cost observed"
+  },
+  {
+    "event": "risk_rank_change",
+    "source_field": "risk.short_term_cvar",
+    "step": 2,
+    "threshold": 0.0,
+    "timestamp": 1.0,
+    "trigger_reason": "candidate ordering changed"
+  },
+  {
+    "event": "safe_set_empty",
+    "source_field": "risk.combined_safe_mask",
+    "step": 2,
+    "threshold": false,
+    "timestamp": 1.0,
+    "trigger_reason": "A_safe is empty"
+  },
+  {
+    "event": "short_gate_rejection",
+    "source_field": "risk.short_safe_mask",
+    "step": 2,
+    "threshold": true,
+    "timestamp": 1.0,
+    "trigger_reason": "at least one candidate rejected"
+  },
+  {
+    "event": "selected_action_change",
+    "source_field": "action.executed_action",
+    "step": 2,
+    "threshold": "previous action",
+    "timestamp": 1.0,
+    "trigger_reason": "executed action changed"
+  },
+  {
+    "event": "minimum_separation",
+    "source_field": "outcome.actual_safety_cost",
+    "step": 2,
+    "threshold": ">0",
+    "timestamp": 1.0,
+    "trigger_reason": "safety cost observed"
+  },
+  {
+    "event": "ground_truth_switch_event",
+    "source_field": "ground_truth.maneuver_mode",
+    "step": 3,
+    "threshold": "mode change",
+    "timestamp": 1.5000000000000002,
+    "trigger_reason": "oracle mode changed"
+  },
+  {
+    "event": "risk_rank_change",
+    "source_field": "risk.short_term_cvar",
+    "step": 3,
+    "threshold": 0.0,
+    "timestamp": 1.5000000000000002,
+    "trigger_reason": "candidate ordering changed"
+  },
+  {
+    "event": "safe_set_empty",
+    "source_field": "risk.combined_safe_mask",
+    "step": 3,
+    "threshold": false,
+    "timestamp": 1.5000000000000002,
+    "trigger_reason": "A_safe is empty"
+  },
+  {
+    "event": "short_gate_rejection",
+    "source_field": "risk.short_safe_mask",
+    "step": 3,
+    "threshold": true,
+    "timestamp": 1.5000000000000002,
+    "trigger_reason": "at least one candidate rejected"
+  },
+  {
+    "event": "minimum_separation",
+    "source_field": "outcome.actual_safety_cost",
+    "step": 3,
+    "threshold": ">0",
+    "timestamp": 1.5000000000000002,
+    "trigger_reason": "safety cost observed"
+  },
+  {
+    "event": "timeout",
+    "source_field": "outcome.termination_reason",
+    "step": 3,
+    "threshold": "time_limit",
+    "timestamp": 1.5000000000000002,
+    "trigger_reason": "episode termination"
+  }
+]

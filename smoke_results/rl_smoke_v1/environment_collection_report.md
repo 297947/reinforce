@@ -24,7 +24,7 @@
   "positive_safety_cost_count": 8,
   "replay_size": 8,
   "requested_resolved_mismatch_count": 3,
-  "residual_artifact_id": "2a66d72c674e7c519c8dca5aeb2d9353dc1aec7677907e73cfceabc798c7f515",
+  "residual_artifact_id": "0f7a0b5b36c6dfa02b301c60ca7b111e22d899f1e56670845ff224a4780b32c8",
   "residual_frozen": true,
   "reward_cost_separate": true,
   "terminal_bootstrap_excluded": true

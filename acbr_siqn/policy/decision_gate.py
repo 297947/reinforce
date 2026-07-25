@@ -178,12 +178,14 @@ class Phase5DecisionCoordinator:
         tensorizer: SceneTensorizer,
         device: str | torch.device = "cpu",
         action_conditioned_model: ActionConditionedTransitionResidual | None = None,
+        diagnostics_level: int = 0,
     ):
         self.config = config
         self.device = torch.device(device)
         self.policy = policy.to(self.device)
         self.policy.eval()
         self.tensorizer = tensorizer
+        self.diagnostics_level = int(diagnostics_level)
         self.action_space = DiscreteManeuverSpace(config["action_space"])
         self.short_term_evaluator = ShortTermRiskEvaluator(
             config, action_conditioned_model=action_conditioned_model
@@ -296,6 +298,7 @@ class Phase5DecisionCoordinator:
             current_yaw_rate_command=current_yaw_rate_command,
             phase_overrides=phase_overrides,
             compliance_contexts=compliance_contexts,
+            diagnostics_level=self.diagnostics_level,
         )
         collision_probabilities = np.asarray(
             [item.predicted_collision_probability for item in short_term]

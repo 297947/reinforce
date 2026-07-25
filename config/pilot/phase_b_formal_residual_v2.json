@@ -1,0 +1,15 @@
+{
+  "extends": "phase_b_smoke_residual_v2.json",
+  "training": {
+    "experiment": {
+      "total_environment_steps": 20000,
+      "warmup_environment_steps": 256,
+      "collection_steps_per_iteration": 64,
+      "updates_per_iteration": 16,
+      "checkpoint_interval_steps": 5000,
+      "evaluation_interval_steps": 1000000,
+      "evaluation_at_start": false,
+      "save_at_end": true
+    }
+  }
+}

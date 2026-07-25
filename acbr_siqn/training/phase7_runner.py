@@ -6,7 +6,7 @@ import copy
 import random
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import numpy as np
 import torch
@@ -119,7 +119,12 @@ class Phase7TrainingRunner:
         )
         return int(candidates[int(self.rng.integers(len(candidates)))])
 
-    def collect_steps(self, count: int, epsilon: float) -> int:
+    def collect_steps(
+        self,
+        count: int,
+        epsilon: float,
+        progress_callback: Callable[[int], None] | None = None,
+    ) -> int:
         """Collect actual environment costs without bypassing the safety gate."""
 
         if count <= 0:
@@ -199,6 +204,8 @@ class Phase7TrainingRunner:
             )
             self.environment_steps += 1
             collected += 1
+            if progress_callback is not None:
+                progress_callback(self.environment_steps)
             if result.terminated or result.truncated:
                 self._reset_for_current_stage()
             else:
@@ -305,7 +312,17 @@ class Phase7TrainingRunner:
                 "safety_optimizer": self.trainer.safety_optimizer,
             },
         )
-        if metadata["resolved_config"] != self.config:
+        saved_config = metadata["resolved_config"]
+        compatible_budget_extension = False
+        if isinstance(saved_config, dict):
+            saved_steps = int(saved_config["training"]["experiment"]["total_environment_steps"])
+            current_steps = int(self.config["training"]["experiment"]["total_environment_steps"])
+            saved_copy = copy.deepcopy(saved_config)
+            current_copy = copy.deepcopy(self.config)
+            saved_copy["training"]["experiment"]["total_environment_steps"] = current_steps
+            current_copy["training"]["experiment"]["total_environment_steps"] = current_steps
+            compatible_budget_extension = current_steps >= saved_steps and saved_copy == current_copy
+        if saved_config != self.config and not compatible_budget_extension:
             raise ValueError(
                 "Phase 7 resume requires the exact resolved checkpoint config"
             )

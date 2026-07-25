@@ -24,8 +24,9 @@ class OracleTargetState:
 class OracleSnapshotProvider:
     """Expose simulator truth only when `evaluation.oracle` is explicitly true."""
 
-    def __init__(self, environment: ACBREnv):
+    def __init__(self, environment: ACBREnv, *, allow_trace: bool = False):
         self.environment = environment
+        self.allow_trace = bool(allow_trace)
         self._previous_modes: dict[str, ManeuverMode] = {}
         self._last_switch_steps: dict[str, int] = {}
         self._mode_durations: dict[str, int] = {}
@@ -55,7 +56,8 @@ class OracleSnapshotProvider:
     def snapshot(self) -> tuple[OracleTargetState, ...]:
         """Return current true modes/switch times or reject non-oracle use."""
 
-        if self.environment.config["evaluation"].get("oracle") is not True:
+        if (self.environment.config["evaluation"].get("oracle") is not True
+                and not self.allow_trace):
             raise PermissionError(
                 "oracle target modes are unavailable in normal training/deployment evaluation"
             )

@@ -1,0 +1,40 @@
+{
+  "actual_environment_steps": 2000,
+  "checkpoints": [
+    {
+      "checkpoint_id": "sha256:9d87695a3e04f93d3b46719275fd65461b3ec4eebe1dcfb30ffe8e9d8f72c8be",
+      "environment_steps": 1000,
+      "optimizer_steps": 384,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_smoke_seed101_run1\\checkpoints\\step_000001000.pt",
+      "reason": "periodic"
+    },
+    {
+      "checkpoint_id": "sha256:d3fc12f1233d9100cfe20ba0987ba7256c8388bcd7334c77178d90c3e9da3454",
+      "environment_steps": 2000,
+      "optimizer_steps": 896,
+      "path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_smoke_seed101_run1\\checkpoints\\step_000002000.pt",
+      "reason": "periodic"
+    }
+  ],
+  "config_sha256": "f9ecf8c2801602b73350a6f0ac6b6f0f831c7c179674c964b1d04a575833bd93",
+  "configured_environment_steps": 2000,
+  "evaluations": [],
+  "final_checkpoint_id": "sha256:d3fc12f1233d9100cfe20ba0987ba7256c8388bcd7334c77178d90c3e9da3454",
+  "manifest_version": 1,
+  "model_architecture_version": 2,
+  "observation_feature_schema_version": 2,
+  "optimizer_steps": 896,
+  "random_seed": 101,
+  "replay_size": 2000,
+  "requested_environment_steps": 2000,
+  "residual_artifact": {
+    "artifact_hash": "0f7a0b5b36c6dfa02b301c60ca7b111e22d899f1e56670845ff224a4780b32c8",
+    "git_commit": "afeb8540d2ba08ac865f8b765363744430ac61f1",
+    "optimizer_steps": 1300,
+    "pre_post_save_max_abs_error": 0.0
+  },
+  "resolved_config_path": "C:\\Users\\86183\\Desktop\\Multi_Robot_Distributional_RL_Navigation\\pilot_results\\phase_b_smoke_seed101_run1\\resolved_config.json",
+  "scientific_results_validated": false,
+  "status": "complete",
+  "updated_at_utc": "2026-07-24T04:08:45.141066+00:00"
+}

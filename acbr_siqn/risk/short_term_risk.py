@@ -32,6 +32,15 @@ from acbr_siqn.risk.target_sampler import (
 
 
 @dataclass(frozen=True)
+class RiskGeometryDiagnostics:
+    """Optional copies of geometry already used by the formal risk path."""
+
+    ownship_positions: np.ndarray
+    target_mean_positions: Mapping[str, np.ndarray]
+    target_sample_positions: Mapping[str, np.ndarray] | None = None
+
+
+@dataclass(frozen=True)
 class ShortTermRiskEstimate:
     """One action's empirical short-horizon cost distribution and summaries."""
 
@@ -40,6 +49,7 @@ class ShortTermRiskEstimate:
     upper_tail_cvar: float
     predicted_collision_probability: float
     candidate_compliance: tuple[CandidateComplianceEstimate, ...] = ()
+    diagnostics: RiskGeometryDiagnostics | None = None
 
     def __post_init__(self) -> None:
         samples = np.asarray(self.cost_samples, dtype=np.float64)
@@ -233,6 +243,7 @@ class ShortTermRiskEvaluator:
             str, tuple[OwnshipResponsibility, EncounterPhase]
         ]
         | None = None,
+        diagnostics_level: int = 0,
     ) -> ShortTermRiskEstimate:
         target_costs: list[np.ndarray] = []
         collision = np.zeros(
@@ -274,6 +285,24 @@ class ShortTermRiskEvaluator:
                         ownship, target, responsibility, phase
                     )
                 )
+        diagnostics = None
+        if diagnostics_level:
+            if diagnostics_level not in {1, 2, 3}:
+                raise ValueError("diagnostics_level must be 0, 1, 2, or 3")
+            means = {
+                target_id: np.array(target.positions.mean(axis=0), copy=True)
+                for target_id, target in target_samples.items()
+            }
+            samples = (
+                {target_id: np.array(target.positions, copy=True)
+                 for target_id, target in target_samples.items()}
+                if diagnostics_level >= 3 else None
+            )
+            diagnostics = RiskGeometryDiagnostics(
+                ownship_positions=np.array(ownship.positions, copy=True),
+                target_mean_positions=means,
+                target_sample_positions=samples,
+            )
         return ShortTermRiskEstimate(
             action_index=ownship.action_index,
             cost_samples=cost_samples,
@@ -282,6 +311,7 @@ class ShortTermRiskEvaluator:
                 np.mean(np.any(collision, axis=1))
             ),
             candidate_compliance=tuple(compliance_estimates),
+            diagnostics=diagnostics,
         )
 
     def evaluate_all(
@@ -296,6 +326,7 @@ class ShortTermRiskEvaluator:
             str, tuple[OwnshipResponsibility, EncounterPhase]
         ]
         | None = None,
+        diagnostics_level: int = 0,
     ) -> tuple[ShortTermRiskEstimate, ...]:
         """Construct `G_H(s,a)` for exactly all fifteen candidate actions."""
 
@@ -330,6 +361,7 @@ class ShortTermRiskEvaluator:
                         target_samples,
                         obstacles,
                         compliance_contexts=compliance_contexts,
+                        diagnostics_level=diagnostics_level,
                     )
                 )
             estimates = tuple(conditioned_estimates)
@@ -343,6 +375,7 @@ class ShortTermRiskEvaluator:
                     target_samples,
                     obstacles,
                     compliance_contexts=compliance_contexts,
+                    diagnostics_level=diagnostics_level,
                 )
                 for trajectory in ownship_trajectories
             )

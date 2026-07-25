@@ -1,0 +1,18 @@
+{
+  "mode_order": [
+    "CV",
+    "CA_POSITIVE",
+    "CA_NEGATIVE",
+    "CT_LEFT",
+    "CT_RIGHT",
+    "UNKNOWN"
+  ],
+  "mode_to_index": {
+    "CA_NEGATIVE": 2,
+    "CA_POSITIVE": 1,
+    "CT_LEFT": 3,
+    "CT_RIGHT": 4,
+    "CV": 0,
+    "UNKNOWN": 5
+  }
+}

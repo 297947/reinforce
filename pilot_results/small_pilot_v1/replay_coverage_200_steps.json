@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "experiment_role": "bounded engineering pilot diagnostic",
+  "paper_use": "not sufficient for a paper comparison table or statistical claim",
+  "transition_count": 200,
+  "positive_safety_cost_count": 13,
+  "collision_count": 0,
+  "domain_intrusion_count": 9,
+  "dangerous_cpa_count": 10,
+  "action_coverage": [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 13, 14],
+  "behavior_family_coverage": ["CV"],
+  "encounter_type_coverage": ["", "EMERGENCY", "NORMAL_MANEUVER", "NO_RISK", "RESPONSIBILITY_ESTABLISHED", "TARGET_NON_COMPLIANCE"],
+  "actual_cost_source": true,
+  "command": ".\\.venv\\Scripts\\python.exe scripts\\run_small_pilot.py --phase A --replay-steps 200",
+  "observed_runtime_seconds": 866,
+  "observed_rate_steps_per_second": 0.23,
+  "estimated_5000_step_runtime_hours": 6.04,
+  "git_commit": "afeb8540d2ba08ac865f8b765363744430ac61f1",
+  "config_sha256_before_curriculum_update": "5d7ff59497ea6186ddd924be635553d59f970f432bdcb4ed5c56b719ae576144",
+  "scenario_manifest_sha256": "3d0dab5ff8d68b778df7ddc6e367a62673810ad1c27f79a0666cdb1ff22c34ab",
+  "note": "This run used the pre-fix curriculum and therefore only observed CV behavior. It must not be merged with the corrected 5000-step pilot.",
+  "residual_artifact_sha256_manifest": "pilot_results/small_pilot_v1/residual_artifact_hash.txt"
+}

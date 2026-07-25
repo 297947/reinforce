@@ -1,0 +1,31 @@
+{
+  "action_distribution": {
+    "0": 1,
+    "1": 0,
+    "10": 0,
+    "11": 0,
+    "12": 0,
+    "13": 0,
+    "14": 0,
+    "2": 0,
+    "3": 0,
+    "4": 3,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 4
+  },
+  "all_actions_in_range": true,
+  "collision_transition_count": 0,
+  "dangerous_cpa_count": 8,
+  "domain_intrusion_count": 0,
+  "finite": true,
+  "positive_safety_cost_count": 8,
+  "replay_size": 8,
+  "requested_resolved_mismatch_count": 3,
+  "residual_artifact_id": "0f7a0b5b36c6dfa02b301c60ca7b111e22d899f1e56670845ff224a4780b32c8",
+  "residual_frozen": true,
+  "reward_cost_separate": true,
+  "terminal_bootstrap_excluded": true
+}

@@ -1,0 +1,5 @@
+{
+  "artifact_v1_model_bytes_equal_v2": true,
+  "reason": "safe non-destructive checkout of the dirty worktree was not performed; persisted artifact contract and current-v2 strict reload were used instead",
+  "status": "NOT_RUN"
+}

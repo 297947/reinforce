@@ -1,0 +1,314 @@
+{
+  "overall": {
+    "model": {
+      "accuracy": 0.8939393939393939,
+      "brier_score": 0.18922736138335722,
+      "ece": 0.06569201025095853,
+      "kl_pi_action_to_pi_base": 0.013760974117917659,
+      "nll": 0.400108916178395,
+      "record_count": 264,
+      "residual_output_norm": 41.788631439208984,
+      "residual_parameter_norm": 13.593399482899619
+    },
+    "zero_residual_base": {
+      "accuracy": 0.8939393939393939,
+      "brier_score": 0.20041925043617012,
+      "ece": 0.056272133467897056,
+      "kl_pi_action_to_pi_base": 0.0,
+      "nll": 0.510212354293075,
+      "record_count": 264,
+      "residual_output_norm": 0.0,
+      "residual_parameter_norm": 0.0
+    }
+  },
+  "per_behavior_family": {
+    "colregs_compliant_response": {
+      "model": {
+        "accuracy": 0.8333333333333334,
+        "brier_score": 0.2952076651390559,
+        "ece": 0.11710215359926228,
+        "kl_pi_action_to_pi_base": 0.014080654261087329,
+        "nll": 0.6112091181055237,
+        "record_count": 24,
+        "residual_output_norm": 12.604304313659668,
+        "residual_parameter_norm": 13.593399482899619
+      },
+      "zero_residual_base": {
+        "accuracy": 0.8333333333333334,
+        "brier_score": 0.3141513057619779,
+        "ece": 0.10939911454804219,
+        "kl_pi_action_to_pi_base": 0.0,
+        "nll": 0.7851141975719712,
+        "record_count": 24,
+        "residual_output_norm": 0.0,
+        "residual_parameter_norm": 0.0
+      }
+    },
+    "delayed_compliance": {
+      "model": {
+        "accuracy": 0.9166666666666666,
+        "brier_score": 0.15851909177149415,
+        "ece": 0.05714759230613714,
+        "kl_pi_action_to_pi_base": 0.013918928160361213,
+        "nll": 0.3702531953274182,
+        "record_count": 24,
+        "residual_output_norm": 12.601408958435059,
+        "residual_parameter_norm": 13.593399482899619
+      },
+      "zero_residual_base": {
+        "accuracy": 0.9166666666666666,
+        "brier_score": 0.1637994584613934,
+        "ece": 0.03003576680724407,
+        "kl_pi_action_to_pi_base": 0.0,
+        "nll": 0.46062897911574496,
+        "record_count": 24,
+        "residual_output_norm": 0.0,
+        "residual_parameter_norm": 0.0
+      }
+    },
+    "emergency_close_quarters": {
+      "model": {
+        "accuracy": 0.8333333333333334,
+        "brier_score": 0.29547505981948097,
+        "ece": 0.11946133275826773,
+        "kl_pi_action_to_pi_base": 0.014047702798647628,
+        "nll": 0.6103942531334514,
+        "record_count": 24,
+        "residual_output_norm": 12.6089448928833,
+        "residual_parameter_norm": 13.593399482899619
+      },
+      "zero_residual_base": {
+        "accuracy": 0.8333333333333334,
+        "brier_score": 0.31415130576197786,
+        "ece": 0.10939911454804219,
+        "kl_pi_action_to_pi_base": 0.0,
+        "nll": 0.7851141975719712,
+        "record_count": 24,
+        "residual_output_norm": 0.0,
+        "residual_parameter_norm": 0.0
+      }
+    },
+    "fixed_ca": {
+      "model": {
+        "accuracy": 0.9583333333333334,
+        "brier_score": 0.07002629077885612,
+        "ece": 0.04965799550215401,
+        "kl_pi_action_to_pi_base": 0.013074265771119415,
+        "nll": 0.14478993252511538,
+        "record_count": 24,
+        "residual_output_norm": 12.566356658935547,
+        "residual_parameter_norm": 13.593399482899619
+      },
+      "zero_residual_base": {
+        "accuracy": 0.9583333333333334,
+        "brier_score": 0.07734598745705121,
+        "ece": 0.0032343187331160816,
+        "kl_pi_action_to_pi_base": 0.0,
+        "nll": 0.20239822087588435,
+        "record_count": 24,
+        "residual_output_norm": 0.0,
+        "residual_parameter_norm": 0.0
+      }
+    },
+    "fixed_ct": {
+      "model": {
+        "accuracy": 0.9583333333333334,
+        "brier_score": 0.0713556532157791,
+        "ece": 0.054364221791426366,
+        "kl_pi_action_to_pi_base": 0.01338835526128327,
+        "nll": 0.15725997494571134,
+        "record_count": 24,
+        "residual_output_norm": 12.60690689086914,
+        "residual_parameter_norm": 13.593399482899619
+      },
+      "zero_residual_base": {
+        "accuracy": 0.9583333333333334,
+        "brier_score": 0.07734598745705121,
+        "ece": 0.0032343187331160816,
+        "kl_pi_action_to_pi_base": 0.0,
+        "nll": 0.20239822087588435,
+        "record_count": 24,
+        "residual_output_norm": 0.0,
+        "residual_parameter_norm": 0.0
+      }
+    },
+    "fixed_cv": {
+      "model": {
+        "accuracy": 1.0,
+        "brier_score": 0.0021869477372072955,
+        "ece": 0.03018663575251898,
+        "kl_pi_action_to_pi_base": 0.013196498639646982,
+        "nll": 0.03110094735011358,
+        "record_count": 24,
+        "residual_output_norm": 12.604413032531738,
+        "residual_parameter_norm": 13.593399482899619
+      },
+      "zero_residual_base": {
+        "accuracy": 1.0,
+        "brier_score": 0.0019101429168244984,
+        "ece": 0.03598644136034912,
+        "kl_pi_action_to_pi_base": 0.0,
+        "nll": 0.036799213923019554,
+        "record_count": 24,
+        "residual_output_norm": 0.0,
+        "residual_parameter_norm": 0.0
+      }
+    },
+    "maintain_after_early_give_way": {
+      "model": {
+        "accuracy": 0.8333333333333334,
+        "brier_score": 0.2951567309118317,
+        "ece": 0.11694313585758213,
+        "kl_pi_action_to_pi_base": 0.014077530879323976,
+        "nll": 0.6113493583373706,
+        "record_count": 24,
+        "residual_output_norm": 12.60090160369873,
+        "residual_parameter_norm": 13.593399482899619
+      },
+      "zero_residual_base": {
+        "accuracy": 0.8333333333333334,
+        "brier_score": 0.3141513057619779,
+        "ece": 0.10939911454804219,
+        "kl_pi_action_to_pi_base": 0.0,
+        "nll": 0.7851141975719712,
+        "record_count": 24,
+        "residual_output_norm": 0.0,
+        "residual_parameter_norm": 0.0
+      }
+    },
+    "maneuver_after_inaction": {
+      "model": {
+        "accuracy": 0.75,
+        "brier_score": 0.4361251922654353,
+        "ece": 0.19604643434286118,
+        "kl_pi_action_to_pi_base": 0.014298400266230797,
+        "nll": 0.8614128588657338,
+        "record_count": 24,
+        "residual_output_norm": 12.601985931396484,
+        "residual_parameter_norm": 13.593399482899619
+      },
+      "zero_residual_base": {
+        "accuracy": 0.75,
+        "brier_score": 0.46568000841496326,
+        "ece": 0.18673994020109008,
+        "kl_pi_action_to_pi_base": 0.0,
+        "nll": 1.1142580246998781,
+        "record_count": 24,
+        "residual_output_norm": 0.0,
+        "residual_parameter_norm": 0.0
+      }
+    },
+    "non_cooperative_hold": {
+      "model": {
+        "accuracy": 1.0,
+        "brier_score": 0.0022332360525812505,
+        "ece": 0.030613501866658493,
+        "kl_pi_action_to_pi_base": 0.013190431689361352,
+        "nll": 0.03154720257348793,
+        "record_count": 24,
+        "residual_output_norm": 12.593896865844727,
+        "residual_parameter_norm": 13.593399482899619
+      },
+      "zero_residual_base": {
+        "accuracy": 1.0,
+        "brier_score": 0.0019101429168244984,
+        "ece": 0.03598644136034912,
+        "kl_pi_action_to_pi_base": 0.0,
+        "nll": 0.036799213923019554,
+        "record_count": 24,
+        "residual_output_norm": 0.0,
+        "residual_parameter_norm": 0.0
+      }
+    },
+    "return_to_course": {
+      "model": {
+        "accuracy": 0.7916666666666666,
+        "brier_score": 0.371297877939689,
+        "ece": 0.16293466339508683,
+        "kl_pi_action_to_pi_base": 0.014270978524190958,
+        "nll": 0.7339971297662603,
+        "record_count": 24,
+        "residual_output_norm": 12.602302551269531,
+        "residual_parameter_norm": 13.593399482899619
+      },
+      "zero_residual_base": {
+        "accuracy": 0.7916666666666666,
+        "brier_score": 0.3914194776727385,
+        "ece": 0.14545706922219703,
+        "kl_pi_action_to_pi_base": 0.0,
+        "nll": 0.9563330870376524,
+        "record_count": 24,
+        "residual_output_norm": 0.0,
+        "residual_parameter_norm": 0.0
+      }
+    },
+    "scripted_sudden_switch": {
+      "model": {
+        "accuracy": 0.9583333333333334,
+        "brier_score": 0.08391723227721903,
+        "ece": 0.014911594490210234,
+        "kl_pi_action_to_pi_base": 0.013826967045262203,
+        "nll": 0.23788410053978057,
+        "record_count": 24,
+        "residual_output_norm": 12.605714797973633,
+        "residual_parameter_norm": 13.593399482899619
+      },
+      "zero_residual_base": {
+        "accuracy": 0.9583333333333334,
+        "brier_score": 0.08274663221509086,
+        "ece": 0.00593240647332427,
+        "kl_pi_action_to_pi_base": 0.0,
+        "nll": 0.24737834405682865,
+        "record_count": 24,
+        "residual_output_norm": 0.0,
+        "residual_parameter_norm": 0.0
+      }
+    }
+  },
+  "subsets": {
+    "action_independent": {
+      "model": {
+        "accuracy": 0.975,
+        "brier_score": 0.045943872280259215,
+        "ece": 0.02560209929943083,
+        "kl_pi_action_to_pi_base": 0.013335303907331843,
+        "nll": 0.12051643222749446,
+        "record_count": 120,
+        "residual_output_norm": 28.164321899414062,
+        "residual_parameter_norm": 13.593399482899619
+      },
+      "zero_residual_base": {
+        "accuracy": 0.975,
+        "brier_score": 0.04825177859256846,
+        "ece": 0.01428733034555807,
+        "kl_pi_action_to_pi_base": 0.0,
+        "nll": 0.1451546427309273,
+        "record_count": 120,
+        "residual_output_norm": 0.0,
+        "residual_parameter_norm": 0.0
+      }
+    },
+    "action_responsive": {
+      "model": {
+        "accuracy": 0.8263888888888888,
+        "brier_score": 0.3086302689692722,
+        "ece": 0.12494749244716435,
+        "kl_pi_action_to_pi_base": 0.01411569929340584,
+        "nll": 0.6331026528041453,
+        "record_count": 144,
+        "residual_output_norm": 30.871679306030273,
+        "residual_parameter_norm": 13.593399482899619
+      },
+      "zero_residual_base": {
+        "accuracy": 0.8263888888888888,
+        "brier_score": 0.32722547697250476,
+        "ece": 0.11507168664577627,
+        "kl_pi_action_to_pi_base": 0.0,
+        "nll": 0.8144271139281981,
+        "record_count": 144,
+        "residual_output_norm": 0.0,
+        "residual_parameter_norm": 0.0
+      }
+    }
+  }
+}

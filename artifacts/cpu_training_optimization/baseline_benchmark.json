@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "benchmark_type": "smoke_baseline",
+  "config": "config/acbr_siqn/phase7_training_evaluation.json",
+  "seed": 71,
+  "device": "cpu",
+  "environment_steps": 4,
+  "optimizer_updates": 1,
+  "wall_seconds": 12.697780299989972,
+  "environment_steps_per_second": 0.315016,
+  "optimizer_updates_per_second": 0.0787539,
+  "formal_training_untouched": true,
+  "semantic_guard": "observational profiling wrappers only",
+  "p95_whole_step_seconds": null,
+  "note": "Smoke-scale baseline; not a scientific throughput claim. Longer identical benchmarks require the live formal process to be stopped or isolated."
+}

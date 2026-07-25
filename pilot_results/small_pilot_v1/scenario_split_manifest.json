@@ -1,0 +1,80 @@
+{
+  "in_distribution_test": [
+    {
+      "behavior_family": [
+        "NON_COOPERATIVE"
+      ],
+      "partition": "test",
+      "random_seed": 301,
+      "scenario_id": "non_compliance"
+    }
+  ],
+  "in_distribution_validation": [
+    {
+      "behavior_family": [
+        "NON_COOPERATIVE"
+      ],
+      "partition": "validation",
+      "random_seed": 201,
+      "scenario_id": "non_compliance"
+    }
+  ],
+  "schema_version": 1,
+  "split_unit": [
+    "behavior_family",
+    "scenario_id",
+    "random_seed"
+  ],
+  "train": [
+    {
+      "behavior_family": [
+        "COLREGS_COMPLIANT"
+      ],
+      "partition": "train",
+      "random_seed": 101,
+      "scenario_id": "head_on"
+    },
+    {
+      "behavior_family": [
+        "CV"
+      ],
+      "partition": "train",
+      "random_seed": 101,
+      "scenario_id": "starboard_crossing"
+    },
+    {
+      "behavior_family": [
+        "CV"
+      ],
+      "partition": "train",
+      "random_seed": 101,
+      "scenario_id": "port_crossing"
+    },
+    {
+      "behavior_family": [
+        "CV"
+      ],
+      "partition": "train",
+      "random_seed": 101,
+      "scenario_id": "overtaking"
+    },
+    {
+      "behavior_family": [
+        "DELAYED_COMPLIANCE"
+      ],
+      "partition": "train",
+      "random_seed": 101,
+      "scenario_id": "delayed_maneuver"
+    }
+  ],
+  "unseen_behavior_family_test": [
+    {
+      "behavior_family": [
+        "UNSEEN_TEST_BEHAVIOR"
+      ],
+      "partition": "test_unseen",
+      "random_seed": 401,
+      "scenario_id": "unseen_maneuver"
+    }
+  ]
+}

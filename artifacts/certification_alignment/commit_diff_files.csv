@@ -1,0 +1,40 @@
+status,path,category,formal_strategy_path,input_tensor_change,output_tensor_change,randomness_change,risk_level
+M,acbr_siqn/training/phase7_runner.py,F. formal training/infrastructure path,True,not proven from diff,not proven from diff,not proven from diff,high
+M,acbr_siqn/training/replay_buffer.py,F. formal training/infrastructure path,True,not proven from diff,not proven from diff,not proven from diff,high
+M,acbr_siqn/training/trainer.py,F. formal training/infrastructure path,True,not proven from diff,not proven from diff,not proven from diff,high
+A,artifacts/action_conditioned_residual/collection_report.json,O. artifact/evidence addition,False,not proven from diff,not proven from diff,not proven from diff,high
+A,artifacts/action_conditioned_residual/residual_dataset_v1.pkl,O. artifact/evidence addition,False,not proven from diff,not proven from diff,not proven from diff,high
+A,artifacts/action_conditioned_residual/training_report.json,O. artifact/evidence addition,False,not proven from diff,not proven from diff,not proven from diff,high
+A,artifacts/action_conditioned_residual/v1/action_mapping.json,O. artifact/evidence addition,False,not proven from diff,not proven from diff,not proven from diff,high
+A,artifacts/action_conditioned_residual/v1/artifact_sha256.txt,A. pure documentation,False,not proven from diff,not proven from diff,not proven from diff,low
+A,artifacts/action_conditioned_residual/v1/config.yaml,O. artifact/evidence addition,False,not proven from diff,not proven from diff,not proven from diff,high
+A,artifacts/action_conditioned_residual/v1/data_manifest.json,O. artifact/evidence addition,False,not proven from diff,not proven from diff,not proven from diff,high
+A,artifacts/action_conditioned_residual/v1/dependency_snapshot.txt,A. pure documentation,False,not proven from diff,not proven from diff,not proven from diff,low
+A,artifacts/action_conditioned_residual/v1/feature_normalization.json,O. artifact/evidence addition,False,not proven from diff,not proven from diff,not proven from diff,high
+A,artifacts/action_conditioned_residual/v1/feature_schema.json,O. artifact/evidence addition,False,not proven from diff,not proven from diff,not proven from diff,high
+A,artifacts/action_conditioned_residual/v1/git_commit.txt,A. pure documentation,False,not proven from diff,not proven from diff,not proven from diff,low
+A,artifacts/action_conditioned_residual/v1/mode_mapping.json,O. artifact/evidence addition,False,not proven from diff,not proven from diff,not proven from diff,high
+A,artifacts/action_conditioned_residual/v1/residual_model.pt,O. artifact/evidence addition,False,not proven from diff,not proven from diff,not proven from diff,high
+A,artifacts/action_conditioned_residual/v1/test_metrics.json,O. artifact/evidence addition,False,not proven from diff,not proven from diff,not proven from diff,high
+A,artifacts/action_conditioned_residual/v1/train_metrics.json,O. artifact/evidence addition,False,not proven from diff,not proven from diff,not proven from diff,high
+A,artifacts/action_conditioned_residual/v1/validation_metrics.json,O. artifact/evidence addition,False,not proven from diff,not proven from diff,not proven from diff,high
+A,artifacts/action_conditioned_residual/v1_certification.json,O. artifact/evidence addition,False,not proven from diff,not proven from diff,not proven from diff,high
+M,audit/evidence/C01_C09_causal_tests.csv,B. tests or audit evidence,False,not proven from diff,not proven from diff,not proven from diff,low
+M,audit/evidence/F09_action_transition.csv,B. tests or audit evidence,False,not proven from diff,not proven from diff,not proven from diff,low
+M,audit/formula_test_results.txt,A. pure documentation,False,not proven from diff,not proven from diff,not proven from diff,low
+M,audit/integration_test_results.txt,A. pure documentation,False,not proven from diff,not proven from diff,not proven from diff,low
+A,config/rl_smoke.yaml,F. configuration/infrastructure,True,not proven from diff,not proven from diff,not proven from diff,high
+A,scripts/run_rl_smoke.py,O. requires review,False,not proven from diff,not proven from diff,not proven from diff,high
+A,smoke_results/rl_smoke_v1/action_decision_evidence.csv,O. requires review,False,not proven from diff,not proven from diff,not proven from diff,high
+A,smoke_results/rl_smoke_v1/audit_results.txt,A. pure documentation,False,not proven from diff,not proven from diff,not proven from diff,low
+A,smoke_results/rl_smoke_v1/checkpoint_reload_report.md,A. pure documentation,False,not proven from diff,not proven from diff,not proven from diff,low
+A,smoke_results/rl_smoke_v1/environment_collection_report.md,A. pure documentation,False,not proven from diff,not proven from diff,not proven from diff,low
+A,smoke_results/rl_smoke_v1/final_smoke_assessment.md,A. pure documentation,False,not proven from diff,not proven from diff,not proven from diff,low
+A,smoke_results/rl_smoke_v1/integrated_training_report.md,A. pure documentation,False,not proven from diff,not proven from diff,not proven from diff,low
+A,smoke_results/rl_smoke_v1/numerical_stability.csv,O. requires review,False,not proven from diff,not proven from diff,not proven from diff,high
+A,smoke_results/rl_smoke_v1/replay_schema_report.md,A. pure documentation,False,not proven from diff,not proven from diff,not proven from diff,low
+A,smoke_results/rl_smoke_v1/resolved_config.yaml,O. requires review,False,not proven from diff,not proven from diff,not proven from diff,high
+A,smoke_results/rl_smoke_v1/safety_update_report.md,A. pure documentation,False,not proven from diff,not proven from diff,not proven from diff,low
+A,smoke_results/rl_smoke_v1/smoke_checkpoint.pt,O. requires review,False,not proven from diff,not proven from diff,not proven from diff,high
+A,smoke_results/rl_smoke_v1/task_update_report.md,A. pure documentation,False,not proven from diff,not proven from diff,not proven from diff,low
+A,smoke_results/rl_smoke_v1/test_results.txt,A. pure documentation,False,not proven from diff,not proven from diff,not proven from diff,low

@@ -1,5 +1,5 @@
-........................................................................ [ 60%]
-...............................................                          [100%]
+........................................................................ [ 57%]
+......................................................                   [100%]
 ============================== warnings summary ===============================
 tests/test_legacy_baseline.py: 587 warnings
   C:\Users\86183\Desktop\Multi_Robot_Distributional_RL_Navigation\marinenav_env\envs\utils\robot.py:114: PendingDeprecationWarning: the matrix subclass is not the recommended way to represent matrices or deal with linear algebra (see https://docs.scipy.org/doc/numpy/user/numpy-for-matlab-users.html). Please adjust your code to use regular ndarray.
@@ -26,4 +26,4 @@ tests/test_legacy_baseline.py: 900 warnings
     rotation = np.matrix([[0., -1.],[1., 0]])
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-119 passed, 17948 warnings in 33.80s
+126 passed, 17948 warnings in 198.91s (0:03:18)

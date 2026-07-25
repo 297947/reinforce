@@ -1,0 +1,33 @@
+{
+  "extends": "phase7_research_template.json",
+  "belief": {
+    "action_conditioned_residual": {
+      "architecture_version": 2,
+      "enabled": true,
+      "feature_clip": 3.0,
+      "feature_scales": {
+        "dcpa": 3.0,
+        "speed_command": 0.4,
+        "tcpa": 20.0,
+        "yaw_rate_command": 0.5235987755982988
+      },
+      "hidden_dimension": 48,
+      "kl_to_base_weight": 0.05,
+      "residual_l2_weight": 0.005,
+      "residual_logit_bound": 0.5
+    }
+  },
+  "prediction": {
+    "horizon_steps": 4,
+    "trajectory_samples": 256
+  },
+  "training": {
+    "residual_artifact": {
+      "artifact_version": 1,
+      "data_version": 3,
+      "model_architecture_version": 2,
+      "normalization_version": 1,
+      "feature_schema_version": 2
+    }
+  }
+}
