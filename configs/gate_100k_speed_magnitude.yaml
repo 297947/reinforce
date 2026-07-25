@@ -1,0 +1,3 @@
+_base: gate_100k.yaml
+method: tmi_iqn
+risk_variant: speed_magnitude

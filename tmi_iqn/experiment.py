@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import csv
 import random
 import time
 from collections import deque
@@ -27,6 +28,11 @@ from tmi_iqn.observation import SceneVectorizer
 from tmi_iqn.plots import generate_training_plots
 from tmi_iqn.replay import ReplayBuffer
 from tmi_iqn.risk import RiskSnapshot, TMIRiskTracker
+from tmi_iqn.training_scenarios import (
+    TrainingScenarioGenerator,
+    apply_training_scenario,
+    validate_training_scenario,
+)
 
 
 def configure_cpu(config: dict[str, Any]) -> dict[str, Any]:
@@ -99,11 +105,28 @@ class TMIExperiment:
             self.run_directory = self._find_run_directory(self.resume_checkpoint)
         else:
             self.run_directory = create_run_directory(self.config)
+        self.environment_config = make_environment_config(self.config)
+        self.env = TMIEnv(self.environment_config, seed=int(self.config["seed"]))
+        self.scenario_generator = TrainingScenarioGenerator(
+            self.config, int(self.config["seed"]) + 101
+        )
+        self.fixed_evaluation_scenarios = self._build_fixed_evaluation_scenarios()
+        self.last_evaluation_by_family: dict[str, dict[str, float]] = {}
+        validation_config = self.config["scenario_validation"]
+        manifest_available = bool(self.scenario_generator.manifest_by_stage)
+        if (
+            bool(validation_config["require_manifest_for_formal"])
+            and int(self.config["max_environment_steps"])
+            > int(validation_config["validate_on_the_fly_below_steps"])
+            and not manifest_available
+        ):
+            raise FileNotFoundError(
+                "validated training scenario manifest is required before gate/formal training: "
+                f"{validation_config['manifest_path']}"
+            )
         self.logger = ExperimentLogger(
             self.run_directory, self.config, resume=self.resume_checkpoint is not None
         )
-        self.environment_config = make_environment_config(self.config)
-        self.env = TMIEnv(self.environment_config, seed=int(self.config["seed"]))
         self.vectorizer = SceneVectorizer(self.config)
         self.risk_tracker = TMIRiskTracker(self.config)
         self.agent = build_agent(
@@ -137,6 +160,11 @@ class TMIExperiment:
             self.global_step = int(payload["global_step"])
             self.epsilon = float(payload["epsilon"])
             self.best_metrics = dict(payload["best_metrics"])
+            scenario_state = payload.get("scenario_generator")
+            if scenario_state is not None:
+                self.scenario_generator.load_state_dict(scenario_state)
+            else:
+                self._reconstruct_scenario_generator_state()
         write_run_metadata(
             self.run_directory,
             self.config,
@@ -146,6 +174,35 @@ class TMIExperiment:
                 None if self.resume_checkpoint is None else str(self.resume_checkpoint)
             ),
         )
+
+    def _build_fixed_evaluation_scenarios(self) -> tuple[Any, ...]:
+        """Select a deterministic, family-balanced evaluation suite from the manifest."""
+
+        requested = int(self.config["eval_episodes"])
+        by_family: dict[str, list[Any]] = {}
+        for scenarios in self.scenario_generator.manifest_by_stage.values():
+            for scenario in scenarios:
+                by_family.setdefault(scenario.metadata.scenario_family, []).append(scenario)
+        if not by_family:
+            return ()
+        for scenarios in by_family.values():
+            scenarios.sort(key=lambda item: item.metadata.scenario_id)
+        families = sorted(by_family)
+        selected: list[Any] = []
+        offsets = {family: 0 for family in families}
+        while len(selected) < requested:
+            added = False
+            for family in families:
+                index = offsets[family]
+                if index < len(by_family[family]):
+                    selected.append(by_family[family][index])
+                    offsets[family] += 1
+                    added = True
+                    if len(selected) >= requested:
+                        break
+            if not added:
+                break
+        return tuple(selected)
 
     @staticmethod
     def _find_run_directory(checkpoint: Path) -> Path:
@@ -166,8 +223,30 @@ class TMIExperiment:
             self.global_step,
             self.epsilon,
             self.best_metrics,
+            self.scenario_generator,
         )
         return destination
+
+    def _reconstruct_scenario_generator_state(self) -> None:
+        """Rebuild pre-v2 sampler state from factual episode logs, with verification."""
+
+        path = self.run_directory / "metrics" / "train_episodes.csv"
+        if not path.is_file():
+            raise ValueError(
+                "checkpoint lacks scenario RNG state and train_episodes.csv is unavailable"
+            )
+        with path.open("r", encoding="utf-8", newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        if len(rows) < self.episode:
+            raise ValueError(
+                "checkpoint lacks scenario RNG state and episode log is incomplete"
+            )
+        for row in rows[: self.episode]:
+            scenario = self.scenario_generator.sample(int(row["global_step_start"]))
+            if scenario.metadata.scenario_id != row["scenario_id"]:
+                raise ValueError(
+                    "cannot reconstruct scenario RNG state: logged scenario sequence differs"
+                )
 
     def _log_update(self, metrics: UpdateMetrics) -> None:
         self.recent_loss.append(metrics.loss)
@@ -198,9 +277,20 @@ class TMIExperiment:
         paths: list[float] = []
         intrusions: list[float] = []
         colregs: list[float] = []
+        family_rows: dict[str, dict[str, list[float]]] = {}
         for index in range(count):
+            scenario = (
+                self.fixed_evaluation_scenarios[index % len(self.fixed_evaluation_scenarios)]
+                if self.fixed_evaluation_scenarios
+                else None
+            )
+            environment_config = (
+                self.environment_config
+                if scenario is None
+                else apply_training_scenario(self.environment_config, scenario)
+            )
             env = TMIEnv(
-                self.environment_config,
+                environment_config,
                 seed=int(self.config["seed"]) + 10000 + index,
             )
             risk_tracker = TMIRiskTracker(self.config)
@@ -240,7 +330,35 @@ class TMIExperiment:
                     paths.append(path_length)
                     intrusions.append(intrusion_steps / max(steps, 1))
                     colregs.append(violation_steps / max(steps, 1))
+                    family = (
+                        "legacy_fixed"
+                        if scenario is None
+                        else scenario.metadata.scenario_family
+                    )
+                    buckets = family_rows.setdefault(
+                        family,
+                        {
+                            "reward": [], "success_rate": [], "collision_rate": [],
+                            "min_distance": [], "path_length": [],
+                            "safety_domain_intrusion_rate": [],
+                            "colregs_violation_rate": [],
+                        },
+                    )
+                    buckets["reward"].append(reward_total)
+                    buckets["success_rate"].append(successes[-1])
+                    buckets["collision_rate"].append(collisions[-1])
+                    buckets["min_distance"].append(minimum)
+                    buckets["path_length"].append(path_length)
+                    buckets["safety_domain_intrusion_rate"].append(intrusions[-1])
+                    buckets["colregs_violation_rate"].append(colregs[-1])
                     break
+        self.last_evaluation_by_family = {
+            family: {
+                "episodes": float(len(values["reward"])),
+                **{name: _finite_mean(series) for name, series in values.items()},
+            }
+            for family, values in family_rows.items()
+        }
         return {
             "reward": _finite_mean(rewards),
             "success_rate": _finite_mean(successes),
@@ -260,6 +378,21 @@ class TMIExperiment:
             **metrics,
         }
         self.logger.write("evaluations", row)
+        for family, family_metrics in sorted(self.last_evaluation_by_family.items()):
+            self.logger.write(
+                "evaluation_by_family",
+                {
+                    "episode": self.episode,
+                    "global_step": self.global_step,
+                    "scenario_family": family,
+                    **family_metrics,
+                },
+            )
+            for name, value in family_metrics.items():
+                if name != "episodes" and np.isfinite(value):
+                    self.logger.scalar(
+                        f"eval_family/{family}/{name}", value, self.global_step
+                    )
         for name, value in metrics.items():
             if np.isfinite(value):
                 self.logger.scalar(f"eval/{name}", value, self.global_step)
@@ -287,21 +420,50 @@ class TMIExperiment:
         )
 
     def train(self) -> dict[str, Any]:
-        """Train through configured episodes with safe interruption checkpoints."""
+        """Train to an exact environment-transition budget with safe checkpoints."""
 
-        total_episodes = int(self.config["num_episodes"])
-        start_episode = self.episode
+        total_steps = int(self.config["max_environment_steps"])
+        max_episodes = int(self.config["max_episodes"])
+        next_eval_step = (
+            self.global_step // int(self.config["eval_interval_steps"]) + 1
+        ) * int(self.config["eval_interval_steps"])
+        next_checkpoint_step = (
+            self.global_step // int(self.config["checkpoint_interval_steps"]) + 1
+        ) * int(self.config["checkpoint_interval_steps"])
         progress = tqdm(
-            total=total_episodes,
-            initial=min(start_episode, total_episodes),
-            desc="TMI-IQN episodes",
-            unit="ep",
+            total=total_steps,
+            initial=min(self.global_step, total_steps),
+            desc="TMI-IQN environment steps",
+            unit="step",
             dynamic_ncols=True,
         )
         status = "completed"
         try:
-            while self.episode < total_episodes:
+            while self.global_step < total_steps and self.episode < max_episodes:
                 episode_start = time.perf_counter()
+                global_step_start = self.global_step
+                updates_start = self.agent.update_step
+                scenario = self.scenario_generator.sample(self.global_step)
+                if not self.scenario_generator.manifest_by_stage:
+                    for attempt in range(50):
+                        scenario, validation = validate_training_scenario(
+                            self.environment_config,
+                            scenario,
+                            self.config,
+                            seed=int(self.config["seed"]) + self.episode * 100 + attempt,
+                        )
+                        if validation.potential_conflict and validation.solvable:
+                            break
+                        scenario = self.scenario_generator.sample(self.global_step)
+                    else:
+                        raise RuntimeError(
+                            "unable to sample a conflict-valid and solvable training scenario; "
+                            "run the 5000-scenario audit before longer training"
+                        )
+                self.env = TMIEnv(
+                    apply_training_scenario(self.environment_config, scenario),
+                    seed=int(self.config["seed"]) + self.episode,
+                )
                 self.risk_tracker.reset()
                 observation, _ = self.env.reset(
                     seed=int(self.config["seed"]) + self.episode
@@ -318,10 +480,57 @@ class TMIExperiment:
                 alphas: list[float] = []
                 end_result = None
                 episode_steps = 0
-                for _ in range(int(self.config["max_steps_per_episode"])):
+                intrusion_steps = 0
+                for _ in range(scenario.max_steps):
                     self.epsilon = epsilon_at(self.config, self.global_step)
                     action, _ = self.agent.select_action(state, risk.alpha, self.epsilon)
+                    trigger = scenario.metadata.maneuver_trigger_step
+                    event_now = trigger is not None and self.env.episode_step == trigger
+                    before_event = None
+                    if event_now:
+                        before_event = {
+                            target.target_id: {
+                                "heading": float(target.heading),
+                                "speed": float(target.speed),
+                                "velocity": [
+                                    float(value)
+                                    for value in target.ground_velocity(self.env.current)
+                                ],
+                            }
+                            for target in self.env.targets
+                        }
                     result = self.env.step(action)
+                    if event_now:
+                        self.logger.write_scenario_event(
+                            {
+                                "episode": self.episode + 1,
+                                "global_step": self.global_step,
+                                "scenario_id": scenario.metadata.scenario_id,
+                                "scenario_family": scenario.metadata.scenario_family,
+                                "trigger_step": trigger,
+                                "maneuver_type": scenario.metadata.maneuver_type,
+                                "maneuver_direction": scenario.metadata.maneuver_direction,
+                                "maneuver_is_dangerous": scenario.metadata.maneuver_is_dangerous,
+                                "before": before_event,
+                                "after": {
+                                    target.target_id: {
+                                        "heading": float(target.heading),
+                                        "speed": float(target.speed),
+                                        "velocity": [
+                                            float(value)
+                                            for value in target.ground_velocity(self.env.current)
+                                        ],
+                                        "applied_acceleration": float(
+                                            target._last_behavior_command.acceleration
+                                        ),
+                                        "applied_yaw_rate": float(
+                                            target._last_behavior_command.yaw_rate
+                                        ),
+                                    }
+                                    for target in self.env.targets
+                                },
+                            }
+                        )
                     next_observation = result.observation
                     next_risk = self.risk_tracker.evaluate(next_observation)
                     next_state = self.vectorizer.encode(next_observation)
@@ -360,6 +569,9 @@ class TMIExperiment:
                         result.info.action.applied_longitudinal_command
                         - result.info.action.previous_longitudinal_command
                     )
+                    intrusion_steps += int(
+                        result.info.safety.ship_domain_intrusion > 0.0
+                    )
                     risks.append(risk)
                     alphas.append(risk.alpha)
                     state, risk = next_state, next_risk
@@ -377,6 +589,8 @@ class TMIExperiment:
                     end_result = result
                     if result.terminated or result.truncated:
                         break
+                    if self.global_step >= total_steps:
+                        break
                 self.episode += 1
                 elapsed = max(time.perf_counter() - episode_start, 1e-9)
                 success = float(end_result is not None and end_result.info.termination_reason == "goal")
@@ -392,6 +606,11 @@ class TMIExperiment:
                 episode_row = {
                     "episode": self.episode,
                     "global_step": self.global_step,
+                    "global_step_start": global_step_start,
+                    "global_step_end": self.global_step,
+                    "environment_steps_this_episode": episode_steps,
+                    "optimization_updates": self.agent.update_step - updates_start,
+                    "wall_clock_time": elapsed,
                     "reward": reward_total,
                     "episode_length": episode_steps,
                     "success": success,
@@ -411,6 +630,8 @@ class TMIExperiment:
                     "mean_h": float(np.mean([item.mean_h for item in risks])) if risks else 0.0,
                     "epsilon": self.epsilon,
                     "steps_per_second": episode_steps / elapsed,
+                    **scenario.metadata.to_dict(),
+                    "safety_domain_intrusion": intrusion_steps,
                 }
                 self.logger.write("train_episodes", episode_row)
                 activation = float(np.mean(np.asarray(risk_values) > float(self.config["risk_activation_threshold"])))
@@ -454,19 +675,25 @@ class TMIExperiment:
                 for tag, value in scalar_map.items():
                     if np.isfinite(value):
                         self.logger.scalar(tag, float(value), self.global_step)
-                if self.episode % int(self.config["eval_interval"]) == 0:
+                if self.global_step >= next_eval_step:
                     self._record_evaluation(
                         self._evaluate(int(self.config["eval_episodes"])),
                         int(self.config["eval_episodes"]),
                     )
-                if self.episode % int(self.config["checkpoint_interval"]) == 0:
-                    periodic = self._save(f"periodic/episode_{self.episode:04d}.pt")
-                    last = self._save("last.pt")
+                    while next_eval_step <= self.global_step:
+                        next_eval_step += int(self.config["eval_interval_steps"])
+                if self.global_step >= next_checkpoint_step:
+                    self._save(f"periodic/step_{self.global_step:09d}.pt")
+                    self._save("last.pt")
+                    while next_checkpoint_step <= self.global_step:
+                        next_checkpoint_step += int(
+                            self.config["checkpoint_interval_steps"]
+                        )
                 if self.episode % int(self.config["plot_interval"]) == 0:
                     self.logger.flush()
                     if bool(self.config.get("generate_plots", True)):
                         generate_training_plots(self.run_directory)
-                progress.update(1)
+                progress.update(episode_steps)
                 progress.set_postfix(
                     step=self.global_step,
                     sps=f"{episode_row['steps_per_second']:.1f}",
@@ -483,7 +710,10 @@ class TMIExperiment:
                     alpha=f"{episode_row['mean_alpha']:.3f}",
                     risk=f"{episode_row['mean_R']:.3f}",
                     m=f"{episode_row['mean_m']:.3f}",
+                    family=scenario.metadata.scenario_family,
                 )
+            if self.global_step < total_steps:
+                status = "max_episodes_reached"
             self._save("last.pt")
             self.logger.flush()
             produced = (

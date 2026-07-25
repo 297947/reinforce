@@ -25,6 +25,8 @@ def main() -> None:
         config.update(
             {
                 "num_episodes": 2,
+                "max_environment_steps": 16,
+                "max_episodes": 2,
                 "max_steps_per_episode": 8,
                 "batch_size": 4,
                 "replay_capacity": min(int(config["replay_capacity"]), 64),
@@ -32,8 +34,10 @@ def main() -> None:
                 "train_frequency": 1,
                 "gradient_steps": 1,
                 "eval_interval": 1,
+                "eval_interval_steps": 8,
                 "eval_episodes": 1,
                 "checkpoint_interval": 1,
+                "checkpoint_interval_steps": 8,
                 "plot_interval": 1,
                 "tensorboard": False,
             }

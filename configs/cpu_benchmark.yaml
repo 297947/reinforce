@@ -1,0 +1,9 @@
+_base: tmi_iqn_v2.yaml
+max_environment_steps: 2000
+max_episodes: 100
+cpu_threads: 4
+num_envs: 1
+parallel_env_backend: none
+tensorboard: false
+benchmark_batch_sizes: [32, 64, 128]
+benchmark_train_frequencies: [2, 4, 8]

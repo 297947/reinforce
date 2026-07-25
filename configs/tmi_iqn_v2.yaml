@@ -1,0 +1,11 @@
+_base: tmi_iqn.yaml
+cpu_threads: 1
+max_environment_steps: 500000
+max_episodes: 20000
+eval_interval_steps: 10000
+eval_episodes: 40
+checkpoint_interval_steps: 10000
+generate_plots: false
+render_train: false
+render_eval: false
+save_video_during_training: false

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+from collections import Counter
 from pathlib import Path
 from typing import Iterable
 
@@ -23,10 +24,15 @@ def _read(path: Path) -> dict[str, np.ndarray]:
         rows = list(csv.DictReader(stream))
     if not rows:
         return {}
-    return {
-        key: np.asarray([float(row[key]) for row in rows], dtype=np.float64)
-        for key in rows[0]
-    }
+    numeric: dict[str, np.ndarray] = {}
+    for key in rows[0]:
+        try:
+            numeric[key] = np.asarray(
+                [float(row[key]) for row in rows], dtype=np.float64
+            )
+        except (TypeError, ValueError):
+            continue
+    return numeric
 
 
 def _smooth(values: np.ndarray, window: int = 20) -> np.ndarray:
@@ -105,6 +111,30 @@ def generate_training_plots(run_directory: str | Path) -> list[Path]:
             axis.legend()
             path = output / filename
             _save(fig, path)
+            produced.append(path)
+
+        with (run / "metrics" / "train_episodes.csv").open(
+            "r", encoding="utf-8", newline=""
+        ) as stream:
+            categorical_rows = list(csv.DictReader(stream))
+        categorical = (
+            ("scenario_family", "training_scenario_distribution.png", "Training scenario families"),
+            ("maneuver_type", "maneuver_distribution.png", "Maneuver primitives"),
+            ("encounter_type", "encounter_distribution.png", "Encounter categories"),
+            ("scenario_difficulty", "scenario_difficulty_distribution.png", "Curriculum stages"),
+        )
+        for field, filename, title in categorical:
+            counts = Counter(row[field] for row in categorical_rows if row.get(field))
+            if not counts:
+                continue
+            labels = sorted(counts)
+            fig, axis = plt.subplots(figsize=(7.2, 4.2))
+            axis.bar(labels, [counts[label] for label in labels], color=COLORS["primary"])
+            axis.set(title=title, ylabel="Episodes")
+            axis.tick_params(axis="x", rotation=25)
+            axis.grid(axis="y", alpha=0.2)
+            path = output / filename
+            _save(fig, path, vector=True)
             produced.append(path)
 
     fig, axis = plt.subplots(figsize=(7.2, 4.2))

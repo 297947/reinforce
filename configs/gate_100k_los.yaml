@@ -1,0 +1,3 @@
+_base: gate_100k.yaml
+method: los_iqn
+risk_variant: los

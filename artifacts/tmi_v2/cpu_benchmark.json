@@ -1,0 +1,185 @@
+{
+  "system": {
+    "cpu_model": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "physical_cores": 6,
+    "logical_cores": 12,
+    "memory_bytes": 14877257728
+  },
+  "measurements": [
+    {
+      "device": "cpu",
+      "system": {
+        "cpu_model": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+        "physical_cores": 6,
+        "logical_cores": 12,
+        "memory_bytes": 14877257728
+      },
+      "backend": {
+        "threads": 1,
+        "interop_threads": 1,
+        "mkl": true,
+        "openmp": true,
+        "cuda": false
+      },
+      "repetitions": 12,
+      "environment_steps_per_second": 278.320890080197,
+      "optimizer_updates_per_second": 18.371073642096142,
+      "action_inference_milliseconds": 1.6955166659802974,
+      "risk_calculation_milliseconds": 0.56245000087074,
+      "logging_milliseconds_per_row": 0.44619166631794843,
+      "rendering_milliseconds_per_frame": 2337.8573000081815,
+      "torch_num_threads_requested": 1,
+      "num_envs": 1,
+      "parallel_env_backend": "none"
+    },
+    {
+      "device": "cpu",
+      "system": {
+        "cpu_model": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+        "physical_cores": 6,
+        "logical_cores": 12,
+        "memory_bytes": 14877257728
+      },
+      "backend": {
+        "threads": 2,
+        "interop_threads": 1,
+        "mkl": true,
+        "openmp": true,
+        "cuda": false
+      },
+      "repetitions": 12,
+      "environment_steps_per_second": 403.2000644467874,
+      "optimizer_updates_per_second": 15.607056761936942,
+      "action_inference_milliseconds": 7.898224999128918,
+      "risk_calculation_milliseconds": 0.642399999681705,
+      "logging_milliseconds_per_row": 0.34743333283889416,
+      "rendering_milliseconds_per_frame": 1016.6105000098469,
+      "torch_num_threads_requested": 2,
+      "num_envs": 1,
+      "parallel_env_backend": "none"
+    },
+    {
+      "device": "cpu",
+      "system": {
+        "cpu_model": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+        "physical_cores": 6,
+        "logical_cores": 12,
+        "memory_bytes": 14877257728
+      },
+      "backend": {
+        "threads": 3,
+        "interop_threads": 1,
+        "mkl": true,
+        "openmp": true,
+        "cuda": false
+      },
+      "repetitions": 12,
+      "environment_steps_per_second": 318.998769197875,
+      "optimizer_updates_per_second": 10.449271659641717,
+      "action_inference_milliseconds": 3.228141666719845,
+      "risk_calculation_milliseconds": 0.6049833330810847,
+      "logging_milliseconds_per_row": 0.3944583331758622,
+      "rendering_milliseconds_per_frame": 1050.7710999954725,
+      "torch_num_threads_requested": 3,
+      "num_envs": 1,
+      "parallel_env_backend": "none"
+    },
+    {
+      "device": "cpu",
+      "system": {
+        "cpu_model": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+        "physical_cores": 6,
+        "logical_cores": 12,
+        "memory_bytes": 14877257728
+      },
+      "backend": {
+        "threads": 4,
+        "interop_threads": 1,
+        "mkl": true,
+        "openmp": true,
+        "cuda": false
+      },
+      "repetitions": 12,
+      "environment_steps_per_second": 498.9791717692048,
+      "optimizer_updates_per_second": 4.897938232484528,
+      "action_inference_milliseconds": 2.773241667455295,
+      "risk_calculation_milliseconds": 0.41595833317842335,
+      "logging_milliseconds_per_row": 0.2973916671180632,
+      "rendering_milliseconds_per_frame": 1128.4443000040483,
+      "torch_num_threads_requested": 4,
+      "num_envs": 1,
+      "parallel_env_backend": "none"
+    }
+  ],
+  "workload_measurements": [
+    {
+      "batch_size": 32,
+      "train_frequency": 2,
+      "optimizer_updates_per_second": 28.93303641794928,
+      "environment_steps_per_second": 362.59472798148227,
+      "estimated_training_steps_per_second": 57.86607283589856
+    },
+    {
+      "batch_size": 32,
+      "train_frequency": 4,
+      "optimizer_updates_per_second": 27.900086072623928,
+      "environment_steps_per_second": 395.3819390910923,
+      "estimated_training_steps_per_second": 111.60034429049571
+    },
+    {
+      "batch_size": 32,
+      "train_frequency": 8,
+      "optimizer_updates_per_second": 25.91212851770176,
+      "environment_steps_per_second": 255.1693046876782,
+      "estimated_training_steps_per_second": 207.29702814161408
+    },
+    {
+      "batch_size": 64,
+      "train_frequency": 2,
+      "optimizer_updates_per_second": 17.56097903641441,
+      "environment_steps_per_second": 285.9607566376998,
+      "estimated_training_steps_per_second": 35.12195807282882
+    },
+    {
+      "batch_size": 64,
+      "train_frequency": 4,
+      "optimizer_updates_per_second": 19.439683522077086,
+      "environment_steps_per_second": 400.1307092112881,
+      "estimated_training_steps_per_second": 77.75873408830834
+    },
+    {
+      "batch_size": 64,
+      "train_frequency": 8,
+      "optimizer_updates_per_second": 25.88379126895658,
+      "environment_steps_per_second": 636.0648786673557,
+      "estimated_training_steps_per_second": 207.07033015165263
+    },
+    {
+      "batch_size": 128,
+      "train_frequency": 2,
+      "optimizer_updates_per_second": 14.838167526203916,
+      "environment_steps_per_second": 665.8602358509061,
+      "estimated_training_steps_per_second": 29.676335052407833
+    },
+    {
+      "batch_size": 128,
+      "train_frequency": 4,
+      "optimizer_updates_per_second": 15.124306676398751,
+      "environment_steps_per_second": 629.9146464288077,
+      "estimated_training_steps_per_second": 60.497226705595004
+    },
+    {
+      "batch_size": 128,
+      "train_frequency": 8,
+      "optimizer_updates_per_second": 8.576350171126078,
+      "environment_steps_per_second": 667.1707514309547,
+      "estimated_training_steps_per_second": 68.61080136900863
+    }
+  ],
+  "selected": {
+    "cpu_threads": 1,
+    "num_envs": 1,
+    "parallel_env_backend": "none",
+    "reason": "single-environment selection until measured environment bottleneck justifies process overhead"
+  }
+}

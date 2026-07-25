@@ -18,3 +18,4 @@ reports/
 .pytest_cache/
 smoke_results/tmi_iqn*/
 smoke_results/tmi_iqn*.json
+/artifacts/tmi_v2/scenario_audit_trial*/

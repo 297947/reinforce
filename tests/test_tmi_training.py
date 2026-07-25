@@ -17,9 +17,13 @@ def compact_config(episodes: int) -> dict:
     settings.update(
         {
             "num_episodes": episodes,
+            "max_environment_steps": episodes * 4,
+            "max_episodes": episodes,
             "max_steps_per_episode": 4,
             "eval_interval": 999,
+            "eval_interval_steps": 999999,
             "checkpoint_interval": 1,
+            "checkpoint_interval_steps": 4,
             "plot_interval": 999,
             "generate_plots": False,
             "tensorboard": False,
@@ -43,6 +47,7 @@ def test_cpu_training_checkpoint_resume_and_csv_append(tmp_path: Path):
     first_epsilon = payload["epsilon"]
     assert "optimizer" in payload["agent"]
     assert "python_random_state" in payload
+    assert payload["scenario_generator"] is not None
     assert payload["replay"]["arrays"]["alphas"].size > 0
     assert payload["replay"]["arrays"]["next_alphas"].size > 0
 
@@ -60,3 +65,12 @@ def test_cpu_training_checkpoint_resume_and_csv_append(tmp_path: Path):
     ) as stream:
         rows = list(csv.DictReader(stream))
     assert [int(row["episode"]) for row in rows] == [1, 2]
+
+
+def test_training_stops_at_exact_environment_step_budget(tmp_path: Path):
+    config = compact_config(10)
+    config["max_environment_steps"] = 5
+    config["max_episodes"] = 10
+    result = TMIExperiment(config, run_directory=tmp_path / "exact").train()
+    assert result["global_step"] == 5
+    assert result["status"] == "completed"

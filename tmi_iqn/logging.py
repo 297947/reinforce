@@ -20,11 +20,19 @@ import yaml
 
 CSV_SCHEMAS: dict[str, tuple[str, ...]] = {
     "train_episodes": (
-        "episode", "global_step", "reward", "episode_length", "success",
+        "episode", "global_step", "global_step_start", "global_step_end",
+        "environment_steps_this_episode", "optimization_updates", "wall_clock_time",
+        "reward", "episode_length", "success",
         "collision", "timeout", "min_distance", "path_length",
         "navigation_time", "cumulative_turn", "cumulative_speed_change",
         "mean_alpha", "min_alpha", "max_alpha", "mean_R", "mean_m",
         "mean_c", "mean_h", "epsilon", "steps_per_second",
+        "scenario_id", "scenario_family", "encounter_type", "target_count",
+        "maneuver_type", "maneuver_direction", "maneuver_is_dangerous",
+        "maneuver_trigger_step", "maneuver_trigger_time", "maneuver_magnitude",
+        "initial_distance", "initial_relative_bearing", "initial_relative_speed",
+        "potential_conflict_validated", "scenario_solvable", "scenario_difficulty",
+        "safety_domain_intrusion",
     ),
     "train_updates": (
         "update_step", "global_step", "loss", "loss_moving_average",
@@ -33,6 +41,11 @@ CSV_SCHEMAS: dict[str, tuple[str, ...]] = {
     "evaluations": (
         "episode", "global_step", "episodes", "reward", "success_rate",
         "collision_rate", "min_distance", "path_length", "response_time",
+        "safety_domain_intrusion_rate", "colregs_violation_rate",
+    ),
+    "evaluation_by_family": (
+        "episode", "global_step", "scenario_family", "episodes", "reward",
+        "success_rate", "collision_rate", "min_distance", "path_length",
         "safety_domain_intrusion_rate", "colregs_violation_rate",
     ),
     "risk_statistics": (
@@ -101,6 +114,9 @@ class ExperimentLogger:
             for name, fields in CSV_SCHEMAS.items()
         }
         self.tensorboard = None
+        self.scenario_events = (
+            run_directory / "metrics" / "scenario_events.jsonl"
+        ).open("a", encoding="utf-8")
         if bool(config.get("tensorboard", True)):
             try:
                 from torch.utils.tensorboard import SummaryWriter
@@ -125,17 +141,26 @@ class ExperimentLogger:
         if self.tensorboard is not None:
             self.tensorboard.add_scalar(tag, value, step)
 
+    def write_scenario_event(self, event: dict[str, Any]) -> None:
+        """Append one factual target maneuver event for mechanism auditing."""
+
+        self.scenario_events.write(json.dumps(event, ensure_ascii=False) + "\n")
+
     def flush(self) -> None:
         for writer in self.csv.values():
             writer.flush()
         if self.tensorboard is not None:
             self.tensorboard.flush()
+        self.scenario_events.flush()
 
     def close(self) -> None:
         for writer in self.csv.values():
             writer.close()
         if self.tensorboard is not None:
             self.tensorboard.close()
+        if not self.scenario_events.closed:
+            self.scenario_events.flush()
+            self.scenario_events.close()
 
 
 def git_value(arguments: list[str]) -> str:

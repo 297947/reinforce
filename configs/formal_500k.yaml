@@ -1,0 +1,6 @@
+_base: tmi_iqn_v2.yaml
+max_environment_steps: 500000
+max_episodes: 20000
+eval_interval_steps: 10000
+eval_episodes: 50
+checkpoint_interval_steps: 10000

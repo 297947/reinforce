@@ -28,6 +28,7 @@ def save_checkpoint(
     global_step: int,
     epsilon: float,
     best_metrics: dict[str, float],
+    scenario_generator: Any | None = None,
 ) -> None:
     """Atomically save model, optimizer, replay, RNG and progress state."""
 
@@ -48,6 +49,9 @@ def save_checkpoint(
         "python_random_state": random.getstate(),
         "numpy_random_state": np.random.get_state(),
         "torch_random_state": torch.get_rng_state(),
+        "scenario_generator": (
+            None if scenario_generator is None else scenario_generator.state_dict()
+        ),
     }
     temporary = destination.with_suffix(destination.suffix + ".tmp")
     torch.save(payload, temporary)

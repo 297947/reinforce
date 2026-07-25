@@ -4,6 +4,10 @@ from __future__ import annotations
 
 import tempfile
 import time
+import ctypes
+import os
+import platform
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +22,54 @@ from tmi_iqn.observation import SceneVectorizer
 from tmi_iqn.replay import ReplayBuffer
 from tmi_iqn.risk import TMIRiskTracker
 from tmi_iqn.visualization import plot_trajectory
+
+
+def cpu_system_info() -> dict[str, Any]:
+    """Return factual Windows/portable CPU and memory information."""
+
+    logical = int(os.cpu_count() or 1)
+    physical = None
+    if os.name == "nt":
+        try:
+            text = subprocess.run(
+                [
+                    "powershell",
+                    "-NoProfile",
+                    "-Command",
+                    "(Get-CimInstance Win32_Processor | Measure-Object NumberOfCores -Sum).Sum",
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=10,
+            ).stdout.strip()
+            physical = int(text)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            physical = None
+    memory_bytes = None
+    if os.name == "nt":
+        class MemoryStatus(ctypes.Structure):
+            _fields_ = [
+                ("length", ctypes.c_ulong),
+                ("memory_load", ctypes.c_ulong),
+                ("total_physical", ctypes.c_ulonglong),
+                ("available_physical", ctypes.c_ulonglong),
+                ("total_page_file", ctypes.c_ulonglong),
+                ("available_page_file", ctypes.c_ulonglong),
+                ("total_virtual", ctypes.c_ulonglong),
+                ("available_virtual", ctypes.c_ulonglong),
+                ("available_extended_virtual", ctypes.c_ulonglong),
+            ]
+        status = MemoryStatus()
+        status.length = ctypes.sizeof(status)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+            memory_bytes = int(status.total_physical)
+    return {
+        "cpu_model": platform.processor() or "unavailable",
+        "physical_cores": physical,
+        "logical_cores": logical,
+        "memory_bytes": memory_bytes,
+    }
 
 
 def _elapsed(callable_, repetitions: int) -> float:
@@ -105,6 +157,7 @@ def benchmark_cpu(config: dict[str, Any], repetitions: int = 20) -> dict[str, An
 
     return {
         "device": "cpu",
+        "system": cpu_system_info(),
         "backend": backend,
         "repetitions": repetitions,
         "environment_steps_per_second": step_count / step_seconds,
