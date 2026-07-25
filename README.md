@@ -1,5 +1,30 @@
 # Multi Robot Distributional RL Navigation
 
+## TMI-IQN paper implementation
+
+The `feature/tmi-iqn-paper` branch adds a separate implementation of
+**Threat-Directed Motion-Innovation IQN**. It maintains a per-target velocity
+EMA, measures only encounter-worsening closing/LOS innovation, fuses bounded
+instantaneous and innovation risk, and uses the resulting state-dependent lower
+return tail for action evaluation. IQN regression still learns the complete
+return distribution. This is not a rename of the upstream distance-adaptive
+IQN and does not use DCPA/TCPA in its policy input or learning reward.
+
+CPU quick check and formal entry points:
+
+```powershell
+.\.venv\Scripts\python.exe train.py --config configs\smoke_test.yaml --fast-dev-run
+.\.venv\Scripts\python.exe train.py --config configs\tmi_iqn.yaml
+.\.venv\Scripts\python.exe evaluate.py --checkpoint runs\tmi_iqn\RUN_ID\checkpoints\best_safety.pt --scenario-set sudden_dangerous --episodes 300 --save-plots --save-video
+.\.venv\Scripts\python.exe benchmark_cpu.py --config configs\cpu_fast.yaml
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+See [the implementation map](docs/TMI_IQN_IMPLEMENTATION.md),
+[experiment guide](docs/EXPERIMENTS.md), [visualization guide](docs/VISUALIZATION.md),
+and [CPU notes](docs/CPU_OPTIMIZATION.md). Smoke checks validate code paths but
+do not establish convergence or scientific performance.
+
 ## ACBR-SIQN extension status
 
 This repository now also contains the incremental research implementation of

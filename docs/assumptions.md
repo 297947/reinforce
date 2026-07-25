@@ -1,5 +1,18 @@
 # Engineering assumptions
 
+## TMI-IQN branch scope (2026-07-25)
+
+The explicit user request for TMI-IQN supersedes the earlier ACBR-SIQN method
+scope on `feature/tmi-iqn-paper`. Existing ACBR code is preserved; only its
+single-ownship dynamics, stable target identities and independent target
+policies are reused. TMI policy state excludes beliefs, trajectory prediction,
+DCPA and TCPA. Collision and ship-domain cost are subtracted from navigation
+reward for return-IQN learning; the configurable CPA cost is forced to zero.
+
+Target loss/reappearance resets EMA immediately because the current simulator
+has exact entity visibility and identity. Physical sensing deployments may add
+an explicitly tested occlusion grace period without changing the formulas.
+
 These assumptions are conservative, configuration-visible, and limited to
 Phase 0-7.
 

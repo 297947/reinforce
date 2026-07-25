@@ -83,6 +83,11 @@ class TMIExperiment:
         resume_checkpoint: str | Path | None = None,
     ):
         self.config = copy.deepcopy(config)
+        if self.config["method"] == "cpa_iqn":
+            raise NotImplementedError(
+                "CPA-IQN is an optional disabled baseline; it is intentionally "
+                "separate from the completed TMI-IQN path"
+            )
         self.cpu = configure_cpu(self.config)
         seed_everything(int(self.config["seed"]))
         self.resume_checkpoint = (

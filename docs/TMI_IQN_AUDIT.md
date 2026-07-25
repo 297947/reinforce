@@ -67,3 +67,12 @@ The main compatibility risks are checkpoint incompatibility with both legacy
 IQN and ACBR-SIQN, Gym 0.26 warnings in the legacy baseline, and the need to
 calibrate `q0`, `omega0`, activation distances and safety penalties through
 real experiments. No converged experiment result is claimed by this audit.
+
+Full-repository `pytest` collection also exposes a pre-existing user-branch
+defect: `acbr_siqn/training/__init__.py` and
+`tests/test_experiment_runner.py` import
+`acbr_siqn/training/experiment_runner.py`, but that file has never existed in
+the reachable Git history. Nine legacy/ACBR test modules consequently stop at
+collection. This branch does not invent that unrelated experiment runner. The
+original baseline smoke and all dedicated TMI tests are executed separately and
+reported with their actual outcomes.
