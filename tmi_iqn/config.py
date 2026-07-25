@@ -6,6 +6,7 @@ import copy
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import yaml
 
 
@@ -65,6 +66,17 @@ def load_config(path: str | Path, _stack: tuple[Path, ...] = ()) -> dict[str, An
             raise ValueError("_base must be a relative YAML path")
         base = load_config(source.parent / base_name, (*_stack, source))
         loaded = _deep_merge(base, loaded)
+    include_names = loaded.pop("_includes", ())
+    if isinstance(include_names, str):
+        include_names = (include_names,)
+    if not isinstance(include_names, (list, tuple)):
+        raise ValueError("_includes must be a path or list of relative YAML paths")
+    for include_name in include_names:
+        include_path = (source.parent / str(include_name)).resolve()
+        included = yaml.safe_load(include_path.read_text(encoding="utf-8"))
+        if not isinstance(included, dict):
+            raise ValueError(f"included configuration must be a mapping: {include_path}")
+        loaded = _deep_merge(loaded, included)
     validate_config(loaded)
     loaded["_config_path"] = str(source)
     return loaded
@@ -78,7 +90,8 @@ def validate_config(config: dict[str, Any]) -> None:
         "seed",
         "device",
         "cpu_threads",
-        "num_episodes",
+        "max_environment_steps",
+        "max_episodes",
         "max_steps_per_episode",
         "batch_size",
         "replay_capacity",
@@ -114,7 +127,8 @@ def validate_config(config: dict[str, Any]) -> None:
         raise ValueError("the paper configuration defaults to and currently supports CPU")
     positive = (
         "cpu_threads",
-        "num_episodes",
+        "max_environment_steps",
+        "max_episodes",
         "max_steps_per_episode",
         "batch_size",
         "replay_capacity",
@@ -138,8 +152,15 @@ def validate_config(config: dict[str, Any]) -> None:
             raise ValueError(f"{key} must be positive")
     if int(config["replay_capacity"]) < int(config["batch_size"]):
         raise ValueError("replay_capacity must be at least batch_size")
-    if not 0.0 <= float(config["rho"]) < 1.0:
-        raise ValueError("rho must lie in [0, 1)")
+    if int(config["max_episodes"]) <= 0 or int(config["max_environment_steps"]) <= 0:
+        raise ValueError("max_episodes and max_environment_steps must be positive")
+    families = config.get("scenario_distribution", {}).get("families", {})
+    if not families or any(float(value) <= 0.0 for value in families.values()):
+        raise ValueError("scenario family weights must all be positive")
+    if not np.isclose(sum(float(value) for value in families.values()), 1.0):
+        raise ValueError("scenario family weights must sum to one")
+    if not 0.0 < float(config["rho"]) < 1.0:
+        raise ValueError("rho must lie strictly in (0, 1)")
     if float(config["lambda_omega"]) < 0.0:
         raise ValueError("lambda_omega must be non-negative")
     if not 0.0 <= float(config["lambda_m"]) <= 1.0:

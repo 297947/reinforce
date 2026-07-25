@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from enum import Enum
 from typing import Any
 
 import numpy as np
@@ -44,6 +45,16 @@ def closest_point_of_approach(
     return dcpa, tcpa
 
 
+class Phase1Encounter(str, Enum):
+    """Observable COLREGs encounter categories exposed to policy adapters."""
+
+    CLEAR = "CLEAR"
+    HEAD_ON_RISK = "HEAD_ON_RISK"
+    OVERTAKING_RISK = "OVERTAKING_RISK"
+    STARBOARD_CROSSING_RISK = "STARBOARD_CROSSING_RISK"
+    PORT_CROSSING_RISK = "PORT_CROSSING_RISK"
+
+
 def classify_phase1_encounter(
     relative_body_position: np.ndarray,
     heading_difference: float,
@@ -55,15 +66,15 @@ def classify_phase1_encounter(
     """Return a geometric diagnostic, not the future Phase 5 state machine."""
 
     if not (0.0 < tcpa <= horizon_seconds and dcpa <= dangerous_dcpa):
-        return "CLEAR"
+        return Phase1Encounter.CLEAR.value
     bearing = float(np.arctan2(relative_body_position[1], relative_body_position[0]))
     if abs(bearing) <= np.deg2rad(15.0) and abs(abs(heading_difference) - np.pi) <= np.deg2rad(35.0):
-        return "HEAD_ON_RISK"
+        return Phase1Encounter.HEAD_ON_RISK.value
     if abs(heading_difference) <= np.deg2rad(25.0) and relative_body_position[0] > 0.0:
-        return "OVERTAKING_RISK"
+        return Phase1Encounter.OVERTAKING_RISK.value
     if relative_body_position[1] < 0.0:
-        return "STARBOARD_CROSSING_RISK"
-    return "PORT_CROSSING_RISK"
+        return Phase1Encounter.STARBOARD_CROSSING_RISK.value
+    return Phase1Encounter.PORT_CROSSING_RISK.value
 
 
 class ObservationBuilder:

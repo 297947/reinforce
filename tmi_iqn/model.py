@@ -84,7 +84,8 @@ def quantile_huber_loss(
 class ReturnIQN(nn.Module):
     """Implicit quantile network for the complete navigation-return distribution."""
 
-    architecture_version = 1
+    # Version 2 adds per-target COLREGs encounter one-hot features.
+    architecture_version = 2
 
     def __init__(
         self,
@@ -178,7 +179,7 @@ class ReturnIQN(nn.Module):
 class DQNPolicy(nn.Module):
     """Same-size risk-neutral scalar baseline for unified experiments."""
 
-    architecture_version = 1
+    architecture_version = 2
 
     def __init__(self, state_dimension: int, action_count: int, hidden_dimension: int):
         super().__init__()

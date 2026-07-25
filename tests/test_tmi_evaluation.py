@@ -40,19 +40,31 @@ def test_required_scenario_categories_are_configured():
     assert len(select_scenarios("sudden_dangerous")) >= 5
 
 
-def test_scene_vectorizer_excludes_cpa_and_encounter_diagnostics():
+def test_scene_vectorizer_includes_encounter_category_but_excludes_cpa_values():
     config = settings()
     env = TMIEnv(make_environment_config(config), seed=7)
     observation, _ = env.reset(seed=7)
     vectorizer = SceneVectorizer(config)
-    altered = replace(
+    cpa_altered = replace(
         observation,
         encounters=tuple(
-            EncounterObservation(item.target_id, "ARBITRARY", 9999.0, -9999.0)
+            EncounterObservation(item.target_id, item.encounter, 9999.0, -9999.0)
             for item in observation.encounters
         ),
     )
-    assert np.array_equal(vectorizer.encode(observation), vectorizer.encode(altered))
+    assert np.array_equal(vectorizer.encode(observation), vectorizer.encode(cpa_altered))
+    first = observation.encounters[0]
+    changed_category = "CLEAR" if first.encounter != "CLEAR" else "HEAD_ON_RISK"
+    encounter_altered = replace(
+        observation,
+        encounters=(
+            EncounterObservation(first.target_id, changed_category, first.dcpa, first.tcpa),
+            *observation.encounters[1:],
+        ),
+    )
+    assert not np.array_equal(
+        vectorizer.encode(observation), vectorizer.encode(encounter_altered)
+    )
 
 
 def test_same_current_state_different_history_changes_tmi_not_state(tmp_path: Path):

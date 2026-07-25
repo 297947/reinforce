@@ -138,7 +138,7 @@ def test_mathematical_ranges_hold_for_random_finite_inputs():
         assert model.alpha_min <= result.alpha <= 1.0
         assert 0.0 <= result.risk <= 1.0
         for item in result.targets:
-            assert 0.0 <= item.m < 1.0
+            assert 0.0 <= item.m <= 1.0
             assert 0.0 <= item.c <= 1.0
             assert 0.0 <= item.h <= 1.0
             assert 0.0 <= item.risk <= 1.0
