@@ -511,7 +511,12 @@ def run_scenario_audits(
     grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in all_rows:
         grouped[row["scenario"]].append(row)
-    metric_names = [name for name in EpisodeMetrics.__dataclass_fields__ if name not in {"method", "scenario", "category", "seed"}]
+    metric_names = [
+        name
+        for name in EpisodeMetrics.__dataclass_fields__
+        if name
+        not in {"method", "scenario", "category", "seed", "collision_target_id"}
+    ]
     aggregates = []
     for scenario, rows in sorted(grouped.items()):
         aggregates.append({"scenario": scenario, "category": rows[0]["category"], "episodes": len(rows), **{name: float(np.nanmean([row[name] for row in rows])) if np.isfinite(np.asarray([row[name] for row in rows], dtype=float)).any() else float("nan") for name in metric_names}})

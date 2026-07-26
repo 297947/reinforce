@@ -96,6 +96,26 @@ class TMIQNAgent:
         self.last_action_values = values_array
         return action, values_array
 
+    def diagnostic_action_values(
+        self, state: np.ndarray, alpha: float
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Return full-mean and lower-tail values without touching any RNG state."""
+
+        was_training = self.online.training
+        self.online.eval()
+        with torch.inference_mode():
+            states = torch.from_numpy(np.asarray(state, dtype=np.float32)).reshape(1, -1)
+            lower_alpha = torch.tensor([alpha], dtype=torch.float32)
+            full_alpha = torch.ones(1, dtype=torch.float32)
+            lower, _ = self.online.action_values(
+                states, lower_alpha, self.num_action_quantiles
+            )
+            full, _ = self.online.action_values(
+                states, full_alpha, self.num_action_quantiles
+            )
+        self.online.train(was_training)
+        return full[0].numpy().copy(), lower[0].numpy().copy()
+
     @staticmethod
     def _tensor(array: np.ndarray, dtype: torch.dtype) -> torch.Tensor:
         return torch.from_numpy(np.ascontiguousarray(array)).to(dtype=dtype)
@@ -232,6 +252,18 @@ class DQNAgent:
         self.online.train(was_training)
         self.last_action_values = values
         return action, values
+
+    def diagnostic_action_values(
+        self, state: np.ndarray, alpha: float
+    ) -> tuple[np.ndarray, np.ndarray]:
+        del alpha
+        was_training = self.online.training
+        self.online.eval()
+        with torch.inference_mode():
+            tensor = torch.from_numpy(np.asarray(state, dtype=np.float32)).reshape(1, -1)
+            values = self.online(tensor)[0].numpy().copy()
+        self.online.train(was_training)
+        return values.copy(), values
 
     def update(self, replay: ReplayBuffer) -> UpdateMetrics:
         batch = replay.sample(int(self.config["batch_size"]))

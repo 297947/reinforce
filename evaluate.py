@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from tmi_iqn.evaluation import evaluate_suite
+from tmi_iqn.config import load_config
 from tmi_iqn.scenarios import select_scenarios
 
 
@@ -19,6 +20,11 @@ def main() -> None:
     parser.add_argument("--save-plots", action="store_true")
     parser.add_argument("--save-video", action="store_true")
     parser.add_argument("--language", choices=("en", "zh"), default="en")
+    parser.add_argument(
+        "--gate-config",
+        type=Path,
+        help="Optional scenario/randomization config used without changing checkpoint weights",
+    )
     arguments = parser.parse_args()
     result = evaluate_suite(
         arguments.checkpoint,
@@ -28,6 +34,9 @@ def main() -> None:
         save_plots=arguments.save_plots,
         save_video=arguments.save_video,
         language=arguments.language,
+        gate_config=(
+            None if arguments.gate_config is None else load_config(arguments.gate_config)
+        ),
     )
     print(json.dumps({"method": result["method"], "scenarios": len(result["aggregates"])}, indent=2))
 
