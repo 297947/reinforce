@@ -28,6 +28,20 @@ from tmi_iqn.training_scenarios import (
 
 
 FAMILIES = ("frequent_risk_ranking", "secondary_after_primary")
+_EVALUATION_WORKER: ScenarioEvaluator | None = None
+
+
+def _initialize_evaluation_worker(
+    checkpoint: str, gate_config: dict[str, Any]
+) -> None:
+    global _EVALUATION_WORKER
+    _EVALUATION_WORKER = ScenarioEvaluator(checkpoint, gate_config=gate_config)
+
+
+def _evaluate_worker(task):
+    scenario, scenario_seed = task
+    assert _EVALUATION_WORKER is not None
+    return _EVALUATION_WORKER.run_episode(scenario, scenario_seed)
 
 
 def _validation_payload(validation: ScenarioValidation) -> dict[str, Any]:
@@ -242,81 +256,104 @@ def run_frozen_multitarget_diagnostics(
         )
         for family in FAMILIES
     }
+    evaluation_workers = min(
+        len(entries),
+        max(1, int(config["multitarget_gate"].get("diagnostic_workers", 1))),
+    )
+    evaluation_executor = (
+        ProcessPoolExecutor(
+            max_workers=evaluation_workers,
+            initializer=_initialize_evaluation_worker,
+            initargs=(str(checkpoint_path), config),
+        )
+        if evaluation_workers > 1
+        else None
+    )
+    evaluation_tasks = [(entry[3], entry[2]) for entry in entries]
+    evaluation_results = (
+        evaluation_executor.map(_evaluate_worker, evaluation_tasks, chunksize=1)
+        if evaluation_executor is not None
+        else (
+            evaluator.run_episode(scenario, scenario_seed)
+            for scenario, scenario_seed in evaluation_tasks
+        )
+    )
     try:
-        for family, episode, scenario_seed, scenario, sampled in entries:
-                validation_payload = cached_validation[(family, scenario_seed)]
-                metrics, trace = evaluator.run_episode(scenario, scenario_seed)
-                visible_ids = [
-                    {
-                        item["target_id"]
-                        for item in step["targets"]
-                        if item["target_mask"]
-                    }
-                    for step in trace["steps"]
-                ]
-                required_ids = {item["id"] for item in scenario.targets}
-                secondary_visible_before_primary = True
-                if family == "secondary_after_primary" and scenario.maneuver_step is not None:
-                    secondary_visible_before_primary = all(
-                        "secondary" in ids
-                        for ids in visible_ids[: scenario.maneuver_step + 1]
-                    )
-                expected_handoff = (
-                    None
-                    if scenario.maneuver_step is None
-                    or scenario.risk_handoff_interval_steps is None
-                    else scenario.maneuver_step
-                    + scenario.risk_handoff_interval_steps
-                )
-                first_secondary = next(
-                    (
-                        int(step["step"])
-                        for step in trace["steps"]
-                        if step["max_risk_target_id"] == "secondary"
-                        and (expected_handoff is None or step["step"] >= expected_handoff)
-                    ),
-                    None,
-                )
-                row = {
-                    "family": family,
-                    "episode": episode,
-                    "scenario_seed": scenario_seed,
-                    "scenario_signature": {
-                        "ownship": scenario.ownship,
-                        "targets": list(scenario.targets),
-                        "maneuver_steps": list(scenario.maneuver_steps),
-                        "mirror": scenario.mirror,
-                        "pattern": scenario.pattern,
-                    },
-                    "validation": validation_payload,
-                    "observation": {
-                        "all_targets_ever_visible": required_ids.issubset(
-                            set().union(*visible_ids) if visible_ids else set()
-                        ),
-                        "secondary_visible_before_primary_release": secondary_visible_before_primary,
-                    },
-                    "main_risk_switch_delay": (
-                        None
-                        if first_secondary is None or expected_handoff is None
-                        else first_secondary - expected_handoff
-                    ),
-                    "metrics": asdict(metrics),
+        for entry, (metrics, trace) in zip(entries, evaluation_results):
+            family, episode, scenario_seed, scenario, sampled = entry
+            validation_payload = cached_validation[(family, scenario_seed)]
+            visible_ids = [
+                {
+                    item["target_id"]
+                    for item in step["targets"]
+                    if item["target_mask"]
                 }
-                rows.append(row)
-                for step in trace["steps"]:
-                    step_streams[family].write(
-                        json.dumps(
-                            {
-                                "episode_seed": scenario_seed,
-                                "scenario_seed": scenario_seed,
-                                "family": family,
-                                **step,
-                            },
-                            ensure_ascii=False,
-                        )
-                        + "\n"
+                for step in trace["steps"]
+            ]
+            required_ids = {item["id"] for item in scenario.targets}
+            secondary_visible_before_primary = True
+            if family == "secondary_after_primary" and scenario.maneuver_step is not None:
+                secondary_visible_before_primary = all(
+                    "secondary" in ids
+                    for ids in visible_ids[: scenario.maneuver_step + 1]
+                )
+            expected_handoff = (
+                None
+                if scenario.maneuver_step is None
+                or scenario.risk_handoff_interval_steps is None
+                else scenario.maneuver_step + scenario.risk_handoff_interval_steps
+            )
+            first_secondary = next(
+                (
+                    int(step["step"])
+                    for step in trace["steps"]
+                    if step["max_risk_target_id"] == "secondary"
+                    and (expected_handoff is None or step["step"] >= expected_handoff)
+                ),
+                None,
+            )
+            row = {
+                "family": family,
+                "episode": episode,
+                "scenario_seed": scenario_seed,
+                "scenario_signature": {
+                    "ownship": scenario.ownship,
+                    "targets": list(scenario.targets),
+                    "maneuver_steps": list(scenario.maneuver_steps),
+                    "mirror": scenario.mirror,
+                    "pattern": scenario.pattern,
+                },
+                "validation": validation_payload,
+                "observation": {
+                    "all_targets_ever_visible": required_ids.issubset(
+                        set().union(*visible_ids) if visible_ids else set()
+                    ),
+                    "secondary_visible_before_primary_release": secondary_visible_before_primary,
+                },
+                "main_risk_switch_delay": (
+                    None
+                    if first_secondary is None or expected_handoff is None
+                    else first_secondary - expected_handoff
+                ),
+                "metrics": asdict(metrics),
+            }
+            rows.append(row)
+            for step in trace["steps"]:
+                step_streams[family].write(
+                    json.dumps(
+                        {
+                            "episode_seed": scenario_seed,
+                            "scenario_seed": scenario_seed,
+                            "family": family,
+                            **step,
+                        },
+                        ensure_ascii=False,
                     )
+                    + "\n"
+                )
     finally:
+        if evaluation_executor is not None:
+            evaluation_executor.shutdown(wait=True, cancel_futures=True)
         for stream in step_streams.values():
             stream.close()
 
@@ -381,6 +418,7 @@ def run_frozen_multitarget_diagnostics(
             None if validation_cache is None else str(Path(validation_cache).resolve())
         ),
         "episodes_per_family": episodes_per_family,
+        "diagnostic_workers": evaluation_workers,
         "families": family_reports,
         "per_episode": rows,
     }

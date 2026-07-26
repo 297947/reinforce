@@ -63,6 +63,7 @@ multitarget_gate:
   maximum_unsolvable_rate: 0.05
   maximum_invalid_geometry_rate: 0.05
   diagnostic_episodes_per_family: 300
+  diagnostic_workers: 6
   diagnostic_seed_start: 300000
   training_seed_start: 100000
 
