@@ -105,6 +105,16 @@ def _stratum(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "minimum_distance": _finite_mean(
             row["metrics"]["minimum_distance"] for row in rows
         ),
+        "path_length": _finite_mean(row["metrics"]["path_length"] for row in rows),
+        "navigation_time": _finite_mean(
+            row["metrics"]["navigation_time"] for row in rows
+        ),
+        "cumulative_turn": _finite_mean(
+            row["metrics"]["cumulative_turn"] for row in rows
+        ),
+        "cumulative_speed_change": _finite_mean(
+            row["metrics"]["cumulative_speed_change"] for row in rows
+        ),
         "first_action_response_time": _finite_mean(
             row["metrics"]["response_time"] for row in rows
         ),
@@ -138,6 +148,7 @@ def run_frozen_multitarget_diagnostics(
     config: dict[str, Any],
     output_directory: str | Path,
     episodes_per_family: int = 300,
+    validation_cache: str | Path | None = None,
 ) -> dict[str, Any]:
     """Evaluate unique seeded geometries without updating any learned state."""
 
@@ -150,6 +161,13 @@ def run_frozen_multitarget_diagnostics(
     steps_directory.mkdir(parents=True, exist_ok=True)
     evaluator = ScenarioEvaluator(checkpoint, gate_config=config)
     environment_config = make_environment_config(evaluator.config)
+    cached_validation: dict[tuple[str, int], dict[str, Any]] = {}
+    if validation_cache is not None:
+        cached_payload = json.loads(Path(validation_cache).read_text(encoding="utf-8"))
+        cached_validation = {
+            (str(row["family"]), int(row["scenario_seed"])): dict(row["validation"])
+            for row in cached_payload["per_episode"]
+        }
     seed_start = int(config["multitarget_gate"]["diagnostic_seed_start"])
     rows: list[dict[str, Any]] = []
     step_streams = {
@@ -166,12 +184,29 @@ def run_frozen_multitarget_diagnostics(
                     family, scenario_seed, config["multitarget_scenarios"]
                 )
                 sampled = _sampled(evaluator.config, scenario)
-                validated, validation = validate_training_scenario(
-                    environment_config,
-                    sampled,
-                    config,
-                    seed=scenario_seed + 700000,
-                )
+                validation_payload = cached_validation.get((family, scenario_seed))
+                if validation_payload is None:
+                    _, validation = validate_training_scenario(
+                        environment_config,
+                        sampled,
+                        config,
+                        seed=scenario_seed + 700000,
+                    )
+                    validation_payload = {
+                        "potential_conflict": validation.potential_conflict,
+                        "solvable": validation.solvable,
+                        "invalid_geometry": validation.invalid_geometry,
+                        "clearly_unsolvable": validation.clearly_unsolvable,
+                        "available_response_steps": validation.available_response_steps,
+                        "available_response_time": validation.available_response_time,
+                        "neutral": asdict(validation.neutral),
+                        "direct_to_goal": (
+                            None
+                            if validation.direct_to_goal is None
+                            else asdict(validation.direct_to_goal)
+                        ),
+                        "best_avoidance": asdict(validation.best_avoidance),
+                    }
                 metrics, trace = evaluator.run_episode(scenario, scenario_seed)
                 visible_ids = [
                     {
@@ -215,21 +250,7 @@ def run_frozen_multitarget_diagnostics(
                         "mirror": scenario.mirror,
                         "pattern": scenario.pattern,
                     },
-                    "validation": {
-                        "potential_conflict": validation.potential_conflict,
-                        "solvable": validation.solvable,
-                        "invalid_geometry": validation.invalid_geometry,
-                        "clearly_unsolvable": validation.clearly_unsolvable,
-                        "available_response_steps": validation.available_response_steps,
-                        "available_response_time": validation.available_response_time,
-                        "neutral": asdict(validation.neutral),
-                        "direct_to_goal": (
-                            None
-                            if validation.direct_to_goal is None
-                            else asdict(validation.direct_to_goal)
-                        ),
-                        "best_avoidance": asdict(validation.best_avoidance),
-                    },
+                    "validation": validation_payload,
                     "observation": {
                         "all_targets_ever_visible": required_ids.issubset(
                             set().union(*visible_ids) if visible_ids else set()
@@ -296,10 +317,28 @@ def run_frozen_multitarget_diagnostics(
                 for row in subset
                 if row["main_risk_switch_delay"] is not None
             ),
+            "successful_threat_handoff_rate": (
+                _finite_mean(
+                    row["metrics"]["collision"] == 0.0
+                    and row["metrics"]["risk_target_switch_count"] >= 1
+                    for row in valid_solvable
+                )
+                if family == "secondary_after_primary"
+                else float("nan")
+            ),
+            "unnecessary_action_switch_rate": _finite_mean(
+                row["metrics"]["action_oscillation_rate"]
+                for row in valid_solvable
+                if row["scenario_signature"]["pattern"]
+                in {"close_same_action", "ranking_no_action", "dominant"}
+            ),
         }
     result = {
         "checkpoint": str(Path(checkpoint).resolve()),
         "diagnostic_only": True,
+        "validation_cache": (
+            None if validation_cache is None else str(Path(validation_cache).resolve())
+        ),
         "episodes_per_family": episodes_per_family,
         "families": family_reports,
         "per_episode": rows,

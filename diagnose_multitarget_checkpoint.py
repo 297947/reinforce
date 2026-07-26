@@ -26,12 +26,18 @@ def main() -> None:
         default=Path("runs/multitarget_training_gate/old_checkpoint_diagnostics"),
     )
     parser.add_argument("--episodes-per-family", type=int, default=300)
+    parser.add_argument(
+        "--validation-cache",
+        type=Path,
+        help="Reuse method-independent per-seed danger/solvability evidence",
+    )
     arguments = parser.parse_args()
     result = run_frozen_multitarget_diagnostics(
         arguments.checkpoint,
         load_config(arguments.config),
         arguments.output,
         arguments.episodes_per_family,
+        arguments.validation_cache,
     )
     print(
         json.dumps(
