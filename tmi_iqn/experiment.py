@@ -28,6 +28,7 @@ from tmi_iqn.observation import SceneVectorizer
 from tmi_iqn.plots import generate_training_plots
 from tmi_iqn.replay import ReplayBuffer
 from tmi_iqn.risk import RiskSnapshot, TMIRiskTracker
+from tmi_iqn.response_time import compute_response_time
 from tmi_iqn.training_scenarios import (
     TrainingScenarioGenerator,
     apply_training_scenario,
@@ -270,6 +271,19 @@ class TMIExperiment:
         self.logger.scalar("optim/replay_size", len(self.replay), self.global_step)
 
     def _evaluate(self, count: int) -> dict[str, float]:
+        """Evaluate with complete global RNG isolation from later collection."""
+
+        python_state = random.getstate()
+        numpy_state = np.random.get_state()
+        torch_state = torch.get_rng_state()
+        try:
+            return self._evaluate_isolated(count)
+        finally:
+            random.setstate(python_state)
+            np.random.set_state(numpy_state)
+            torch.set_rng_state(torch_state)
+
+    def _evaluate_isolated(self, count: int) -> dict[str, float]:
         rewards: list[float] = []
         successes: list[float] = []
         collisions: list[float] = []
@@ -277,6 +291,7 @@ class TMIExperiment:
         paths: list[float] = []
         intrusions: list[float] = []
         colregs: list[float] = []
+        responses: list[float] = []
         family_rows: dict[str, dict[str, list[float]]] = {}
         for index in range(count):
             scenario = (
@@ -304,8 +319,31 @@ class TMIExperiment:
             intrusion_steps = 0
             violation_steps = 0
             steps = 0
+            response_trace: list[dict[str, Any]] = []
             while True:
                 action, _ = self.agent.select_action(state, risk.alpha, epsilon=0.0)
+                response_trace.append(
+                    {
+                        "action": int(action),
+                        "q": max((item.q for item in risk.targets), default=float("nan")),
+                        "omega": min(
+                            (abs(item.omega) for item in risk.targets),
+                            default=float("nan"),
+                        ),
+                        "maximum_closing_rate": max(
+                            (item.q for item in risk.targets), default=float("nan")
+                        ),
+                        "minimum_abs_los_rate": min(
+                            (abs(item.omega) for item in risk.targets),
+                            default=float("nan"),
+                        ),
+                        "predicted_minimum_distance": min(
+                            (item.dcpa for item in observation.encounters),
+                            default=float("nan"),
+                        ),
+                        "minimum_distance": _minimum_distance(observation),
+                    }
+                )
                 result = env.step(action)
                 next_observation = result.observation
                 risk = risk_tracker.evaluate(next_observation)
@@ -330,6 +368,32 @@ class TMIExperiment:
                     paths.append(path_length)
                     intrusions.append(intrusion_steps / max(steps, 1))
                     colregs.append(violation_steps / max(steps, 1))
+                    event = (
+                        None
+                        if scenario is None
+                        else scenario.metadata.maneuver_trigger_step
+                    )
+                    response = compute_response_time(
+                        response_trace,
+                        event,
+                        env.dt * env.substeps,
+                        self.config.get(
+                            "multitarget_gate",
+                            {
+                                "minimum_persistent_action_steps": 2,
+                                "effective_response_window_steps": 5,
+                                "minimum_closing_rate_improvement": 0.05,
+                                "minimum_los_rate_improvement": 0.01,
+                                "minimum_predicted_distance_improvement": 0.15,
+                                "minimum_distance_trend_improvement": 0.05,
+                            },
+                        ),
+                    )
+                    responses.append(
+                        float("nan")
+                        if response.first_action_response_time is None
+                        else response.first_action_response_time
+                    )
                     family = (
                         "legacy_fixed"
                         if scenario is None
@@ -365,7 +429,7 @@ class TMIExperiment:
             "collision_rate": _finite_mean(collisions),
             "min_distance": _finite_mean(distances),
             "path_length": _finite_mean(paths),
-            "response_time": float("nan"),
+            "response_time": _finite_mean(responses),
             "safety_domain_intrusion_rate": _finite_mean(intrusions),
             "colregs_violation_rate": _finite_mean(colregs),
         }
@@ -481,9 +545,43 @@ class TMIExperiment:
                 end_result = None
                 episode_steps = 0
                 intrusion_steps = 0
+                diagnostic_config = self.config.get("multitarget_diagnostics", {})
+                diagnostic_enabled = bool(diagnostic_config.get("enabled", False)) and (
+                    scenario.metadata.scenario_family
+                    in set(diagnostic_config.get("families", ()))
+                )
+                diagnostic_interval = max(
+                    1, int(diagnostic_config.get("step_log_interval", 1))
+                )
+                previous_max_risk_id: str | None = None
+                risk_target_switch_count = 0
+                training_response_trace: list[dict[str, Any]] = []
                 for _ in range(scenario.max_steps):
                     self.epsilon = epsilon_at(self.config, self.global_step)
+                    diagnostic_values = None
+                    if diagnostic_enabled and episode_steps % diagnostic_interval == 0:
+                        diagnostic_values = self.agent.diagnostic_action_values(
+                            state, risk.alpha
+                        )
                     action, _ = self.agent.select_action(state, risk.alpha, self.epsilon)
+                    training_response_trace.append(
+                        {
+                            "action": int(action),
+                            "maximum_closing_rate": max(
+                                (item.q for item in risk.targets),
+                                default=float("nan"),
+                            ),
+                            "minimum_abs_los_rate": min(
+                                (abs(item.omega) for item in risk.targets),
+                                default=float("nan"),
+                            ),
+                            "predicted_minimum_distance": min(
+                                (item.dcpa for item in observation.encounters),
+                                default=float("nan"),
+                            ),
+                            "minimum_distance": _minimum_distance(observation),
+                        }
+                    )
                     trigger = scenario.metadata.maneuver_trigger_step
                     event_now = trigger is not None and self.env.episode_step == trigger
                     before_event = None
@@ -529,6 +627,137 @@ class TMIExperiment:
                                     }
                                     for target in self.env.targets
                                 },
+                            }
+                        )
+                    if diagnostic_values is not None:
+                        full_values, lower_values = diagnostic_values
+                        risk_by_id = {item.target_id: item for item in risk.targets}
+                        encounters = {
+                            item.target_id: item.encounter
+                            for item in observation.encounters
+                        }
+                        ranking = sorted(
+                            risk.targets,
+                            key=lambda item: (-item.risk, item.target_id),
+                        )
+                        maximum = ranking[0] if ranking else None
+                        maximum_id = None if maximum is None else maximum.target_id
+                        if (
+                            previous_max_risk_id is not None
+                            and maximum_id is not None
+                            and maximum_id != previous_max_risk_id
+                        ):
+                            risk_target_switch_count += 1
+                        if maximum_id is not None:
+                            previous_max_risk_id = maximum_id
+                        target_rows = []
+                        for slot in range(int(self.config["max_targets"])):
+                            if slot >= len(observation.targets):
+                                target_rows.append(
+                                    {
+                                        "target_id": None,
+                                        "target_slot": slot,
+                                        "target_mask": False,
+                                    }
+                                )
+                                continue
+                            target = observation.targets[slot]
+                            target_risk = risk_by_id[target.target_id]
+                            target_rows.append(
+                                {
+                                    "target_id": target.target_id,
+                                    "target_slot": slot,
+                                    "target_mask": True,
+                                    "target_distance": target.distance,
+                                    "relative_position": list(target.relative_position),
+                                    "relative_velocity": list(target.relative_velocity),
+                                    "colregs_encounter": encounters.get(
+                                        target.target_id, "CLEAR"
+                                    ),
+                                    "q": target_risk.q,
+                                    "q_hat": target_risk.q_hat,
+                                    "omega": target_risk.omega,
+                                    "omega_hat": target_risk.omega_hat,
+                                    "m_q": target_risk.m_q,
+                                    "m_omega": target_risk.m_omega,
+                                    "m": target_risk.m,
+                                    "g_d": target_risk.g_d,
+                                    "g_q": target_risk.g_q,
+                                    "g_omega": target_risk.g_omega,
+                                    "c": target_risk.c,
+                                    "h": target_risk.h,
+                                    "R_i": target_risk.risk,
+                                }
+                            )
+                        collision_target_id = None
+                        if result.info.termination_reason == "collision":
+                            collision_target_id = min(
+                                self.env.targets,
+                                key=lambda target: float(
+                                    np.linalg.norm(
+                                        target.position - self.env.ownship.position
+                                    )
+                                ),
+                            ).target_id
+                        selected_spec = self.env.action_space.decode(action)
+                        self.logger.write_multitarget_step(
+                            {
+                                "episode_seed": int(self.config["seed"])
+                                + self.episode,
+                                "scenario_seed": scenario.metadata.scenario_seed,
+                                "scenario_id": scenario.metadata.scenario_id,
+                                "scenario_family": scenario.metadata.scenario_family,
+                                "step": episode_steps,
+                                "global_step": self.global_step,
+                                "targets": target_rows,
+                                "max_risk_target_id": maximum_id,
+                                "max_risk_target_slot": next(
+                                    (
+                                        item["target_slot"]
+                                        for item in target_rows
+                                        if item.get("target_id") == maximum_id
+                                    ),
+                                    None,
+                                ),
+                                "R": risk.risk,
+                                "alpha": risk.alpha,
+                                "risk_ranking": [item.target_id for item in ranking],
+                                "risk_margin_top1_top2": (
+                                    ranking[0].risk - ranking[1].risk
+                                    if len(ranking) >= 2
+                                    else None
+                                ),
+                                "risk_target_switch_count": risk_target_switch_count,
+                                "full_distribution_mean_q": [
+                                    float(value) for value in full_values
+                                ],
+                                "lower_tail_q": [
+                                    float(value) for value in lower_values
+                                ],
+                                "action_ranking": [
+                                    int(index) for index in np.argsort(-lower_values)
+                                ],
+                                "selected_action": int(action),
+                                "requested_heading_command": float(
+                                    selected_spec.yaw_rate_command
+                                ),
+                                "requested_speed_command": float(
+                                    selected_spec.longitudinal_command
+                                ),
+                                "applied_heading_command": float(
+                                    result.info.action.applied_yaw_rate_command
+                                ),
+                                "applied_speed_command": float(
+                                    result.info.action.applied_longitudinal_command
+                                ),
+                                "epsilon": self.epsilon,
+                                "collision_target_id": collision_target_id,
+                                "minimum_distance": _minimum_distance(
+                                    result.observation
+                                ),
+                                "safety_domain_intrusion": bool(
+                                    result.info.safety.ship_domain_intrusion > 0.0
+                                ),
                             }
                         )
                     next_observation = result.observation
@@ -603,6 +832,22 @@ class TMIExperiment:
                 self.recent_collision.append(collision)
                 self.recent_distance.append(minimum_distance)
                 self.recent_path.append(path_length)
+                training_response = compute_response_time(
+                    training_response_trace,
+                    scenario.metadata.maneuver_trigger_step,
+                    self.env.dt * self.env.substeps,
+                    self.config.get(
+                        "multitarget_gate",
+                        {
+                            "minimum_persistent_action_steps": 2,
+                            "effective_response_window_steps": 5,
+                            "minimum_closing_rate_improvement": 0.05,
+                            "minimum_los_rate_improvement": 0.01,
+                            "minimum_predicted_distance_improvement": 0.15,
+                            "minimum_distance_trend_improvement": 0.05,
+                        },
+                    ),
+                )
                 episode_row = {
                     "episode": self.episode,
                     "global_step": self.global_step,
@@ -631,6 +876,12 @@ class TMIExperiment:
                     "epsilon": self.epsilon,
                     "steps_per_second": episode_steps / elapsed,
                     **scenario.metadata.to_dict(),
+                    "pre_maneuver_reference_action": training_response.pre_maneuver_reference_action,
+                    "first_action_change_step": training_response.first_action_change_step,
+                    "first_action_response_time": training_response.first_action_response_time,
+                    "effective_response_step": training_response.effective_response_step,
+                    "effective_response_time": training_response.effective_response_time,
+                    "response_success": training_response.response_success,
                     "safety_domain_intrusion": intrusion_steps,
                 }
                 self.logger.write("train_episodes", episode_row)

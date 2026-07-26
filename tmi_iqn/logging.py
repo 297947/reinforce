@@ -32,6 +32,13 @@ CSV_SCHEMAS: dict[str, tuple[str, ...]] = {
         "maneuver_trigger_step", "maneuver_trigger_time", "maneuver_magnitude",
         "initial_distance", "initial_relative_bearing", "initial_relative_speed",
         "potential_conflict_validated", "scenario_solvable", "scenario_difficulty",
+        "scenario_seed", "mirror", "pattern", "maneuver_trigger_steps",
+        "expected_risk_switch_count", "risk_handoff_interval_steps",
+        "estimated_last_safe_response_step", "available_response_steps",
+        "available_response_time", "invalid_geometry", "clearly_unsolvable",
+        "pre_maneuver_reference_action", "first_action_change_step",
+        "first_action_response_time", "effective_response_step",
+        "effective_response_time", "response_success",
         "safety_domain_intrusion",
     ),
     "train_updates": (
@@ -117,6 +124,9 @@ class ExperimentLogger:
         self.scenario_events = (
             run_directory / "metrics" / "scenario_events.jsonl"
         ).open("a", encoding="utf-8")
+        self.multitarget_steps = (
+            run_directory / "metrics" / "multitarget_steps.jsonl"
+        ).open("a", encoding="utf-8")
         if bool(config.get("tensorboard", True)):
             try:
                 from torch.utils.tensorboard import SummaryWriter
@@ -146,12 +156,18 @@ class ExperimentLogger:
 
         self.scenario_events.write(json.dumps(event, ensure_ascii=False) + "\n")
 
+    def write_multitarget_step(self, event: dict[str, Any]) -> None:
+        """Append one complete multi-target mechanism/action diagnostic row."""
+
+        self.multitarget_steps.write(json.dumps(event, ensure_ascii=False) + "\n")
+
     def flush(self) -> None:
         for writer in self.csv.values():
             writer.flush()
         if self.tensorboard is not None:
             self.tensorboard.flush()
         self.scenario_events.flush()
+        self.multitarget_steps.flush()
 
     def close(self) -> None:
         for writer in self.csv.values():
@@ -161,6 +177,9 @@ class ExperimentLogger:
         if not self.scenario_events.closed:
             self.scenario_events.flush()
             self.scenario_events.close()
+        if not self.multitarget_steps.closed:
+            self.multitarget_steps.flush()
+            self.multitarget_steps.close()
 
 
 def git_value(arguments: list[str]) -> str:
