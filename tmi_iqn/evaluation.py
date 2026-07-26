@@ -122,6 +122,11 @@ class ScenarioEvaluator:
                     },
                     "action": int(action),
                     "action_q_values": [float(value) for value in q_values],
+                    "target_id": None if principal is None else principal.target_id,
+                    "maneuver_event": bool(
+                        scenario.maneuver_step is not None
+                        and step_index == scenario.maneuver_step
+                    ),
                     "q": 0.0 if principal is None else principal.q,
                     "q_hat": 0.0 if principal is None else principal.q_hat,
                     "omega": 0.0 if principal is None else principal.omega,
@@ -137,9 +142,17 @@ class ScenarioEvaluator:
                         (target.distance for target in observation.targets),
                         default=float("nan"),
                     ),
+                    "collision": False,
+                    "success": False,
                 }
             )
             result = env.step(action)
+            trace_steps[-1]["collision"] = bool(
+                result.info.termination_reason == "collision"
+            )
+            trace_steps[-1]["success"] = bool(
+                result.info.termination_reason == "goal"
+            )
             observation = result.observation
             risk = tracker.evaluate(observation)
             state = self.vectorizer.encode(observation)

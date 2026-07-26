@@ -75,7 +75,9 @@ class TMIQNAgent:
 
         if not 0.0 <= epsilon <= 1.0:
             raise ValueError("epsilon must lie in [0,1]")
-        if self.rng.random() < epsilon:
+        # A deterministic evaluation must not perturb the exploration RNG used
+        # by subsequent training collection.
+        if epsilon > 0.0 and self.rng.random() < epsilon:
             action = int(self.rng.integers(self.online.action_count))
             values = np.full(self.online.action_count, np.nan, dtype=np.float32)
             self.last_action_values = values
@@ -216,7 +218,7 @@ class DQNAgent:
     def select_action(
         self, state: np.ndarray, alpha: float, epsilon: float = 0.0
     ) -> tuple[int, np.ndarray]:
-        if self.rng.random() < epsilon:
+        if epsilon > 0.0 and self.rng.random() < epsilon:
             action = int(self.rng.integers(self.online.action_count))
             values = np.full(self.online.action_count, np.nan, dtype=np.float32)
             return action, values
