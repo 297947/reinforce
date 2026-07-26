@@ -80,6 +80,55 @@ def _finite_mean(values: list[float]) -> float:
     return float(finite.mean()) if finite.size else float("nan")
 
 
+def _diagnostic_target_rows(
+    observation, risk: RiskSnapshot, encounters: dict[str, str], max_targets: int
+) -> list[dict[str, Any]]:
+    """Preserve observation slots even if a diagnostic risk snapshot is missing one."""
+
+    risk_by_id = {item.target_id: item for item in risk.targets}
+    rows: list[dict[str, Any]] = []
+    risk_fields = (
+        "q",
+        "q_hat",
+        "omega",
+        "omega_hat",
+        "m_q",
+        "m_omega",
+        "m",
+        "g_d",
+        "g_q",
+        "g_omega",
+        "c",
+        "h",
+        "risk",
+    )
+    for slot in range(max_targets):
+        if slot >= len(observation.targets):
+            rows.append(
+                {"target_id": None, "target_slot": slot, "target_mask": False}
+            )
+            continue
+        target = observation.targets[slot]
+        target_risk = risk_by_id.get(target.target_id)
+        row = {
+            "target_id": target.target_id,
+            "target_slot": slot,
+            "target_mask": True,
+            "risk_available": target_risk is not None,
+            "target_distance": target.distance,
+            "relative_position": list(target.relative_position),
+            "relative_velocity": list(target.relative_velocity),
+            "colregs_encounter": encounters.get(target.target_id, "CLEAR"),
+        }
+        for field in risk_fields:
+            output_field = "R_i" if field == "risk" else field
+            row[output_field] = (
+                None if target_risk is None else getattr(target_risk, field)
+            )
+        rows.append(row)
+    return rows
+
+
 class TMIExperiment:
     """One reproducible TMI-IQN training run."""
 
@@ -631,7 +680,6 @@ class TMIExperiment:
                         )
                     if diagnostic_values is not None:
                         full_values, lower_values = diagnostic_values
-                        risk_by_id = {item.target_id: item for item in risk.targets}
                         encounters = {
                             item.target_id: item.encounter
                             for item in observation.encounters
@@ -650,45 +698,12 @@ class TMIExperiment:
                             risk_target_switch_count += 1
                         if maximum_id is not None:
                             previous_max_risk_id = maximum_id
-                        target_rows = []
-                        for slot in range(int(self.config["max_targets"])):
-                            if slot >= len(observation.targets):
-                                target_rows.append(
-                                    {
-                                        "target_id": None,
-                                        "target_slot": slot,
-                                        "target_mask": False,
-                                    }
-                                )
-                                continue
-                            target = observation.targets[slot]
-                            target_risk = risk_by_id[target.target_id]
-                            target_rows.append(
-                                {
-                                    "target_id": target.target_id,
-                                    "target_slot": slot,
-                                    "target_mask": True,
-                                    "target_distance": target.distance,
-                                    "relative_position": list(target.relative_position),
-                                    "relative_velocity": list(target.relative_velocity),
-                                    "colregs_encounter": encounters.get(
-                                        target.target_id, "CLEAR"
-                                    ),
-                                    "q": target_risk.q,
-                                    "q_hat": target_risk.q_hat,
-                                    "omega": target_risk.omega,
-                                    "omega_hat": target_risk.omega_hat,
-                                    "m_q": target_risk.m_q,
-                                    "m_omega": target_risk.m_omega,
-                                    "m": target_risk.m,
-                                    "g_d": target_risk.g_d,
-                                    "g_q": target_risk.g_q,
-                                    "g_omega": target_risk.g_omega,
-                                    "c": target_risk.c,
-                                    "h": target_risk.h,
-                                    "R_i": target_risk.risk,
-                                }
-                            )
+                        target_rows = _diagnostic_target_rows(
+                            observation,
+                            risk,
+                            encounters,
+                            int(self.config["max_targets"]),
+                        )
                         collision_target_id = None
                         if result.info.termination_reason == "collision":
                             collision_target_id = min(
@@ -803,7 +818,7 @@ class TMIExperiment:
                     )
                     risks.append(risk)
                     alphas.append(risk.alpha)
-                    state, risk = next_state, next_risk
+                    observation, state, risk = next_observation, next_state, next_risk
                     self.global_step += 1
                     episode_steps += 1
                     if (

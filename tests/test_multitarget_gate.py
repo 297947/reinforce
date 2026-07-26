@@ -11,7 +11,7 @@ import torch
 from acbr_siqn.environment.contracts import SceneObservation, TargetObservation
 from tmi_iqn.config import load_config, make_environment_config
 from tmi_iqn.environment import TMIEnv
-from tmi_iqn.experiment import TMIExperiment
+from tmi_iqn.experiment import TMIExperiment, _diagnostic_target_rows
 from tmi_iqn.observation import SceneVectorizer
 from tmi_iqn.response_time import compute_response_time
 from tmi_iqn.risk import TMIRiskTracker
@@ -164,6 +164,26 @@ def test_risk_primary_switches_by_target_id_and_ema_survives_slot_reordering():
     assert max(first.targets, key=lambda item: item.risk).target_id == "a"
     assert max(second.targets, key=lambda item: item.risk).target_id == "b"
     assert set(tracker.state_dict()["ema"]) == {"a", "b"}
+
+
+def test_diagnostic_rows_preserve_observed_target_when_risk_is_missing():
+    complete = observation(
+        [
+            ("primary", (8.0, 0.0), (-2.0, 0.0)),
+            ("secondary", (11.0, 1.0), (-0.4, 0.0)),
+        ]
+    )
+    partial_risk = TMIRiskTracker(gate_config()).evaluate(
+        observation([("secondary", (11.0, 1.0), (-0.4, 0.0))])
+    )
+    rows = _diagnostic_target_rows(complete, partial_risk, {}, max_targets=3)
+    assert rows[0]["target_id"] == "primary"
+    assert rows[0]["target_mask"]
+    assert not rows[0]["risk_available"]
+    assert rows[0]["R_i"] is None
+    assert rows[1]["target_id"] == "secondary"
+    assert rows[1]["risk_available"]
+    assert not rows[2]["target_mask"]
 
 
 def test_scenario_validation_finds_pressure_solution_and_response_window():
