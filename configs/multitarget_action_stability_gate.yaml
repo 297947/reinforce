@@ -1,0 +1,30 @@
+schema_version: 1
+
+# Frozen before any additional training seeds are launched. Risk R is a bounded
+# threat score, not a calibrated collision probability; the analysis therefore
+# reports discrimination and reliability bins, not probability ECE.
+analysis:
+  collision_horizon_steps: 10
+  risk_action_coupling_window_steps: 2
+  risk_near_tie_absolute_margin: 0.02
+  q_near_tie_relative_margin: 0.01
+  command_zero_tolerance: 1.0e-9
+  reliability_bins: 10
+
+integrity_gate:
+  minimum_valid_and_solvable_episodes_per_family: 200
+  minimum_logged_steps_per_family: 1000
+  require_finite_metrics: true
+  require_both_collision_labels: true
+
+# These are decision criteria for the completed three-training-seed analysis,
+# not conditions for launching the two additional bounded seeds.
+performance_gate:
+  training_seeds: [2026, 2027, 2028]
+  methods: [tmi_iqn, los_iqn, speed_magnitude]
+  maximum_tmi_minus_los_collision_rate: 0.0
+  maximum_tmi_minus_los_reverse_switch_rate: 0.02
+  minimum_future_collision_risk_auc: 0.55
+  minimum_speed_magnitude_collision_effect: 0.05
+  require_tmi_not_worse_than_los_in_each_family: true
+

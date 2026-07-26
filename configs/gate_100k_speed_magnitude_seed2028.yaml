@@ -1,0 +1,4 @@
+_base: multitarget_gate_100k_seed2028.yaml
+method: tmi_iqn
+risk_variant: speed_magnitude
+
