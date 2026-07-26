@@ -1,0 +1,59 @@
+scenario_distribution:
+  families:
+    _replace: true
+    stable_single: 0.15
+    dangerous_single_mutation: 0.20
+    safe_change: 0.15
+    multi_target_mutation: 0.15
+    secondary_after_primary: 0.15
+    frequent_risk_ranking: 0.10
+    disturbance: 0.10
+  minimum_dangerous_fraction: 0.30
+  minimum_safe_fraction: 0.10
+  minimum_multi_target_mutation_fraction: 0.35
+  minimum_conflict_fraction: 0.90
+  minimum_solvable_fraction: 0.85
+  maximum_unsolvable_fraction: 0.05
+  maximum_invalid_geometry_fraction: 0.05
+  sampling_tolerance: 0.025
+
+scenario_validation:
+  reference_action: 12
+  direct_to_goal_action: 12
+  conflict_distance: 5.0
+  solvable_distance: 1.7
+  safe_improvement_margin: 0.2
+  candidate_actions: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+  sequence_depth: 2
+  sequence_hold_steps: 4
+  validation_horizon_steps: 60
+  minimum_pretrend_steps: 6
+  minimum_response_steps: 4
+  require_manifest_for_formal: true
+  manifest_path: runs/multitarget_training_gate/scenario_audit/validated_scenarios.jsonl
+  validate_on_the_fly_below_steps: 20000
+
+scenario_audit:
+  sample_count: 5000
+  seed: 100000
+  workers: 4
+  retries_per_slot: 80
+
+curriculum:
+  stages:
+    - name: gate
+      start_step: 0
+      end_step: 100001
+      families:
+        - stable_single
+        - dangerous_single_mutation
+        - safe_change
+        - multi_target_mutation
+        - secondary_after_primary
+        - frequent_risk_ranking
+        - disturbance
+      maneuver_trigger_steps: [7, 14]
+      maneuver_duration_steps: 4
+      position_jitter: 1.2
+      current_scale: 0.12
+      max_episode_steps: 140

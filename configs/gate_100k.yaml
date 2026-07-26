@@ -1,4 +1,7 @@
 _base: tmi_iqn_v2.yaml
+_includes:
+  - multitarget_gate_scenarios.yaml
+  - multitarget_training_distribution.yaml
 max_environment_steps: 100000
 max_episodes: 5000
 eval_interval_steps: 10000

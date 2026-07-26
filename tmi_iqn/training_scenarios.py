@@ -11,6 +11,7 @@ from typing import Any
 import numpy as np
 
 from tmi_iqn.environment import TMIEnv
+from tmi_iqn.scenarios import randomize_multitarget_scenario
 
 
 @dataclass(frozen=True)
@@ -33,6 +34,17 @@ class ScenarioMetadata:
     potential_conflict_validated: bool = False
     scenario_solvable: bool = False
     scenario_difficulty: str = "A"
+    scenario_seed: int | None = None
+    mirror: str = "none"
+    pattern: str = "primitive"
+    maneuver_trigger_steps: tuple[int, ...] = ()
+    expected_risk_switch_count: int = 0
+    risk_handoff_interval_steps: int | None = None
+    estimated_last_safe_response_step: int | None = None
+    available_response_steps: int | None = None
+    available_response_time: float | None = None
+    invalid_geometry: bool = False
+    clearly_unsolvable: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -58,6 +70,7 @@ class ReferenceRollout:
     safety_domain_intrusion: bool
     minimum_distance: float
     steps: int
+    collision_step: int | None = None
 
 
 @dataclass(frozen=True)
@@ -72,6 +85,12 @@ class ScenarioValidation:
     neutral: ReferenceRollout
     counterfactual: ReferenceRollout | None
     best_avoidance: ReferenceRollout
+    direct_to_goal: ReferenceRollout | None = None
+    invalid_geometry: bool = False
+    clearly_unsolvable: bool = False
+    estimated_last_safe_response_step: int | None = None
+    available_response_steps: int | None = None
+    available_response_time: float | None = None
 
 
 def _target(
@@ -215,6 +234,57 @@ class TrainingScenarioGenerator:
     def _build(
         self, family: str, stage: dict[str, Any]
     ) -> SampledTrainingScenario:
+        requested_family = family
+        if family == "dangerous_single_mutation":
+            family = str(self.rng.choice(("dangerous_turn", "dangerous_closing")))
+        if requested_family in {"secondary_after_primary", "frequent_risk_ranking"}:
+            seed_bounds = self.config["multitarget_scenarios"]["common"][
+                "training_seed_range"
+            ]
+            scenario_seed = int(
+                self.rng.integers(int(seed_bounds[0]), int(seed_bounds[1]) + 1)
+            )
+            realized = randomize_multitarget_scenario(
+                requested_family,
+                scenario_seed,
+                self.config["multitarget_scenarios"],
+            )
+            trigger = realized.maneuver_step
+            metadata = self._metadata(
+                requested_family,
+                stage,
+                realized.targets,
+                "MIXED_MULTI_TARGET_RISK",
+                "THREAT_HANDOFF" if requested_family == "secondary_after_primary" else "RISK_RANKING_CHANGE",
+                realized.pattern.upper(),
+                True,
+                trigger,
+                float(realized.expected_risk_switch_count),
+            )
+            metadata = replace(
+                metadata,
+                scenario_seed=scenario_seed,
+                mirror=realized.mirror,
+                pattern=realized.pattern,
+                maneuver_trigger_steps=realized.maneuver_steps,
+                expected_risk_switch_count=realized.expected_risk_switch_count,
+                risk_handoff_interval_steps=realized.risk_handoff_interval_steps,
+            )
+            realized_ownship = copy.deepcopy(self.config["ownship"])
+            realized_ownship.update(copy.deepcopy(realized.ownship or {}))
+            return SampledTrainingScenario(
+                metadata=metadata,
+                ownship=realized_ownship,
+                targets=realized.targets,
+                current=tuple(
+                    float(value)
+                    for value in (realized.environment_overrides or {}).get(
+                        "current", (0.0, 0.0)
+                    )
+                ),
+                static_obstacles=(),
+                max_steps=realized.max_steps,
+            )
         pi = float(np.pi)
         trigger = self._trigger(stage)
         duration = int(stage["maneuver_duration_steps"])
@@ -362,7 +432,7 @@ class TrainingScenarioGenerator:
             raise ValueError(f"unknown training scenario family {family!r}")
 
         metadata = self._metadata(
-            family,
+            requested_family,
             stage,
             targets,
             encounter,
@@ -408,8 +478,10 @@ def scenario_to_dict(scenario: SampledTrainingScenario) -> dict[str, Any]:
 def scenario_from_dict(data: dict[str, Any]) -> SampledTrainingScenario:
     """Restore one manifest scenario with immutable tuple fields."""
 
+    metadata = dict(data["metadata"])
+    metadata["maneuver_trigger_steps"] = tuple(metadata.get("maneuver_trigger_steps", ()))
     return SampledTrainingScenario(
-        metadata=ScenarioMetadata(**dict(data["metadata"])),
+        metadata=ScenarioMetadata(**metadata),
         ownship=copy.deepcopy(data["ownship"]),
         targets=tuple(copy.deepcopy(data["targets"])),
         current=tuple(float(value) for value in data["current"]),
@@ -441,6 +513,7 @@ def _rollout(
     intrusion = False
     result = None
     steps = 0
+    collision_step = None
     for _ in range(scenario.max_steps):
         result = env.step(action_index)
         steps += 1
@@ -450,6 +523,8 @@ def _rollout(
         )
         intrusion = intrusion or result.info.safety.ship_domain_intrusion > 0.0
         if result.terminated or result.truncated:
+            if result.info.termination_reason == "collision":
+                collision_step = steps - 1
             break
     reason = "normal" if result is None else result.info.termination_reason
     return ReferenceRollout(
@@ -459,7 +534,161 @@ def _rollout(
         safety_domain_intrusion=intrusion,
         minimum_distance=float(minimum),
         steps=steps,
+        collision_step=collision_step,
     )
+
+
+def _rollout_policy(
+    environment_config: dict[str, Any],
+    scenario: SampledTrainingScenario,
+    policy,
+    seed: int,
+) -> ReferenceRollout:
+    env = TMIEnv(apply_training_scenario(environment_config, scenario), seed=seed)
+    observation, _ = env.reset(seed=seed)
+    minimum = min((target.distance for target in observation.targets), default=float("inf"))
+    intrusion = False
+    result = None
+    collision_step = None
+    steps = 0
+    for step in range(scenario.max_steps):
+        action = int(policy(env, observation, step))
+        result = env.step(action)
+        observation = result.observation
+        steps += 1
+        minimum = min(
+            minimum,
+            min((target.distance for target in observation.targets), default=float("inf")),
+        )
+        intrusion = intrusion or result.info.safety.ship_domain_intrusion > 0.0
+        if result.terminated or result.truncated:
+            if result.info.termination_reason == "collision":
+                collision_step = step
+            break
+    reason = "normal" if result is None else result.info.termination_reason
+    return ReferenceRollout(
+        collision=reason == "collision",
+        reached_goal=reason == "goal",
+        timeout=reason == "time_limit",
+        safety_domain_intrusion=intrusion,
+        minimum_distance=float(minimum),
+        steps=steps,
+        collision_step=collision_step,
+    )
+
+
+def _direct_to_goal_policy(env: TMIEnv, observation, step: int) -> int:
+    del step
+    lateral = float(observation.goal_relative[1])
+    forward = max(float(observation.goal_relative[0]), 1e-6)
+    bearing = float(np.arctan2(lateral, forward))
+    if bearing > 0.20:
+        return 10
+    if bearing > 0.05:
+        return 11
+    if bearing < -0.20:
+        return 14
+    if bearing < -0.05:
+        return 13
+    return 12
+
+
+def _rollout_sequence(
+    environment_config: dict[str, Any],
+    scenario: SampledTrainingScenario,
+    actions: tuple[int, ...],
+    hold_steps: int,
+    seed: int,
+) -> ReferenceRollout:
+    return _rollout_policy(
+        environment_config,
+        scenario,
+        lambda env, observation, step: actions[
+            min(step // max(hold_steps, 1), len(actions) - 1)
+        ],
+        seed,
+    )
+
+
+def _rollout_delayed_action(
+    environment_config: dict[str, Any],
+    scenario: SampledTrainingScenario,
+    neutral_action: int,
+    avoidance_action: int,
+    change_step: int,
+    seed: int,
+) -> ReferenceRollout:
+    return _rollout_policy(
+        environment_config,
+        scenario,
+        lambda env, observation, step: (
+            neutral_action if step < change_step else avoidance_action
+        ),
+        seed,
+    )
+
+
+def _invalid_geometry(
+    environment_config: dict[str, Any], scenario: SampledTrainingScenario
+) -> bool:
+    width = float(environment_config["environment"]["width"])
+    height = float(environment_config["environment"]["height"])
+    own = np.asarray(scenario.ownship["start"], dtype=np.float64)
+    safe = float(environment_config["ship_domain"]["phase1_radius"])
+    if not (0.0 < own[0] < width and 0.0 < own[1] < height):
+        return True
+    for target in scenario.targets:
+        position = np.asarray(target["position"], dtype=np.float64)
+        if not (0.0 < position[0] < width and 0.0 < position[1] < height):
+            return True
+        if float(np.linalg.norm(position - own)) <= safe:
+            return True
+    trigger = scenario.metadata.maneuver_trigger_step
+    if trigger is not None and trigger >= scenario.max_steps:
+        return True
+    return False
+
+
+def _estimate_last_safe_response(
+    environment_config: dict[str, Any],
+    scenario: SampledTrainingScenario,
+    neutral_action: int,
+    candidates: tuple[int, ...],
+    trigger: int,
+    collision_step: int | None,
+    solvable_distance: float,
+    seed: int,
+) -> int | None:
+    upper = min(
+        scenario.max_steps - 1,
+        collision_step if collision_step is not None else trigger + 20,
+    )
+
+    def safe_at(step: int) -> bool:
+        for action in candidates:
+            result = _rollout_delayed_action(
+                environment_config,
+                scenario,
+                neutral_action,
+                action,
+                step,
+                seed,
+            )
+            if not result.collision and result.minimum_distance >= solvable_distance:
+                return True
+        return False
+
+    if upper < trigger or not safe_at(trigger):
+        return None
+    low = trigger
+    high = upper
+    while low < high:
+        midpoint = (low + high + 1) // 2
+        if safe_at(midpoint):
+            low = midpoint
+        else:
+            high = midpoint - 1
+    return low
 
 
 def validate_training_scenario(
@@ -480,6 +709,9 @@ def validate_training_scenario(
     )
     reference_action = int(config["scenario_validation"]["reference_action"])
     neutral = _rollout(environment_config, validation_scenario, reference_action, seed)
+    direct_to_goal = _rollout_policy(
+        environment_config, validation_scenario, _direct_to_goal_policy, seed
+    )
     counterfactual = None
     conflict_source = neutral
     if scenario.metadata.scenario_family == "safe_change":
@@ -495,12 +727,40 @@ def validate_training_scenario(
         conflict_source.collision
         or conflict_source.safety_domain_intrusion
         or conflict_source.minimum_distance <= conflict_distance
+        or direct_to_goal.collision
+        or direct_to_goal.safety_domain_intrusion
+        or direct_to_goal.minimum_distance <= conflict_distance
     )
     candidates = tuple(int(item) for item in config["scenario_validation"]["candidate_actions"])
     rollouts = [
         _rollout(environment_config, validation_scenario, action, seed)
         for action in candidates
     ]
+    fixed_ranked = sorted(
+        zip(candidates, rollouts),
+        key=lambda item: (
+            not item[1].collision,
+            item[1].minimum_distance,
+            item[1].reached_goal,
+        ),
+        reverse=True,
+    )
+    sequence_depth = int(config["scenario_validation"].get("sequence_depth", 1))
+    if sequence_depth >= 2:
+        shortlist = tuple(item[0] for item in fixed_ranked[:4])
+        hold_steps = int(config["scenario_validation"].get("sequence_hold_steps", 4))
+        rollouts.extend(
+            _rollout_sequence(
+                environment_config,
+                validation_scenario,
+                (first, second),
+                hold_steps,
+                seed,
+            )
+            for first in shortlist
+            for second in shortlist
+            if first != second
+        )
     best = max(
         rollouts,
         key=lambda item: (not item.collision, item.minimum_distance, item.reached_goal),
@@ -519,12 +779,42 @@ def validate_training_scenario(
         solvable = solvable and safe_change_improved
     trigger = scenario.metadata.maneuver_trigger_step
     maneuver_triggered = trigger is None or trigger < neutral.steps
+    invalid_geometry = _invalid_geometry(environment_config, validation_scenario)
+    clearly_unsolvable = bool(potential_conflict and not solvable and not invalid_geometry)
+    last_safe = None
+    available_steps = None
+    available_time = None
+    if trigger is not None and potential_conflict and not invalid_geometry:
+        last_safe = _estimate_last_safe_response(
+            environment_config,
+            validation_scenario,
+            reference_action,
+            tuple(item[0] for item in fixed_ranked),
+            trigger,
+            neutral.collision_step,
+            solvable_distance,
+            seed,
+        )
+        if last_safe is not None:
+            available_steps = max(last_safe - trigger + 1, 0)
+            available_time = available_steps * float(environment_config["environment"]["integration_dt"]) * int(
+                environment_config["environment"]["integration_substeps"]
+            )
+            minimum_response = int(
+                config["scenario_validation"].get("minimum_response_steps", 1)
+            )
+            solvable = solvable and available_steps >= minimum_response
     validated = replace(
         scenario,
         metadata=replace(
             scenario.metadata,
             potential_conflict_validated=potential_conflict,
             scenario_solvable=solvable,
+            estimated_last_safe_response_step=last_safe,
+            available_response_steps=available_steps,
+            available_response_time=available_time,
+            invalid_geometry=invalid_geometry,
+            clearly_unsolvable=clearly_unsolvable,
         ),
     )
     return validated, ScenarioValidation(
@@ -536,4 +826,10 @@ def validate_training_scenario(
         neutral=neutral,
         counterfactual=counterfactual,
         best_avoidance=best,
+        direct_to_goal=direct_to_goal,
+        invalid_geometry=invalid_geometry,
+        clearly_unsolvable=clearly_unsolvable,
+        estimated_last_safe_response_step=last_safe,
+        available_response_steps=available_steps,
+        available_response_time=available_time,
     )

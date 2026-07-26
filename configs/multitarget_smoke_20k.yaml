@@ -1,0 +1,9 @@
+_base: smoke_20k.yaml
+method: tmi_iqn
+risk_variant: tmi
+seed: 2026
+device: cpu
+render_train: false
+render_eval: false
+save_video: false
+save_video_during_training: false
