@@ -7,7 +7,11 @@ import copy
 import json
 from pathlib import Path
 
-from tmi_iqn.benchmark import benchmark_cpu, cpu_system_info
+from tmi_iqn.benchmark import (
+    benchmark_cpu,
+    benchmark_evaluation_workers,
+    cpu_system_info,
+)
 from tmi_iqn.config import load_config
 
 
@@ -70,14 +74,26 @@ def main() -> None:
                     ),
                 }
             )
+    evaluation_measurements = [
+        benchmark_evaluation_workers(
+            {**config, "cpu_threads": selected_threads}, workers, episodes=12
+        )
+        for workers in (1, 2, 4)
+    ]
+    best_evaluation = max(
+        evaluation_measurements,
+        key=lambda item: item["evaluation_episodes_per_second"],
+    )
     report = {
         "system": info,
         "measurements": measurements,
         "workload_measurements": workload_measurements,
+        "evaluation_measurements": evaluation_measurements,
         "selected": {
             "cpu_threads": best["torch_num_threads_requested"],
             "num_envs": 1,
             "parallel_env_backend": "none",
+            "evaluation_workers": best_evaluation["evaluation_workers"],
             "reason": (
                 "optimizer throughput is the measured bottleneck at the unchanged "
                 "batch size and update frequency; one environment already supplies "

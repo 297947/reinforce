@@ -8,6 +8,7 @@ import ctypes
 import os
 import platform
 import subprocess
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -72,6 +73,139 @@ def cpu_system_info() -> dict[str, Any]:
     }
 
 
+def _resource_snapshot() -> dict[str, float | int | None]:
+    """Capture system CPU counters and physical-memory use without dependencies."""
+
+    if os.name != "nt":
+        return {"idle": None, "kernel": None, "user": None, "memory_used_bytes": None}
+
+    class FileTime(ctypes.Structure):
+        _fields_ = [("low", ctypes.c_ulong), ("high", ctypes.c_ulong)]
+
+    def value(item: FileTime) -> int:
+        return (int(item.high) << 32) | int(item.low)
+
+    idle = FileTime()
+    kernel = FileTime()
+    user = FileTime()
+    ok = ctypes.windll.kernel32.GetSystemTimes(
+        ctypes.byref(idle), ctypes.byref(kernel), ctypes.byref(user)
+    )
+    info = cpu_system_info()
+    used = None
+    if info["memory_bytes"] is not None:
+        class MemoryStatus(ctypes.Structure):
+            _fields_ = [
+                ("length", ctypes.c_ulong),
+                ("memory_load", ctypes.c_ulong),
+                ("total_physical", ctypes.c_ulonglong),
+                ("available_physical", ctypes.c_ulonglong),
+                ("total_page_file", ctypes.c_ulonglong),
+                ("available_page_file", ctypes.c_ulonglong),
+                ("total_virtual", ctypes.c_ulonglong),
+                ("available_virtual", ctypes.c_ulonglong),
+                ("available_extended_virtual", ctypes.c_ulonglong),
+            ]
+        status = MemoryStatus()
+        status.length = ctypes.sizeof(status)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+            used = int(status.total_physical - status.available_physical)
+    return {
+        "idle": value(idle) if ok else None,
+        "kernel": value(kernel) if ok else None,
+        "user": value(user) if ok else None,
+        "memory_used_bytes": used,
+    }
+
+
+def _resource_delta(before: dict[str, Any], after: dict[str, Any]) -> dict[str, Any]:
+    utilization = None
+    if all(before.get(key) is not None and after.get(key) is not None for key in ("idle", "kernel", "user")):
+        idle = int(after["idle"]) - int(before["idle"])
+        total = (
+            int(after["kernel"])
+            - int(before["kernel"])
+            + int(after["user"])
+            - int(before["user"])
+        )
+        if total > 0:
+            utilization = 100.0 * max(total - idle, 0) / total
+    memory_values = [
+        value
+        for value in (before.get("memory_used_bytes"), after.get("memory_used_bytes"))
+        if value is not None
+    ]
+    return {
+        "system_cpu_utilization_percent": utilization,
+        "system_memory_used_bytes_peak_sample": max(memory_values) if memory_values else None,
+    }
+
+
+def _evaluation_chunk(arguments) -> int:
+    config, seeds, threads = arguments
+    local = dict(config)
+    local["cpu_threads"] = max(1, int(threads))
+    configure_cpu(local)
+    vectorizer = SceneVectorizer(local)
+    prototype = TMIEnv(make_environment_config(local), seed=int(seeds[0]))
+    agent = build_agent(local, vectorizer.state_dimension, prototype.action_size)
+    completed = 0
+    for seed in seeds:
+        env = TMIEnv(make_environment_config(local), seed=int(seed))
+        tracker = TMIRiskTracker(local)
+        observation, _ = env.reset(seed=int(seed))
+        risk = tracker.evaluate(observation)
+        state = vectorizer.encode(observation)
+        while True:
+            action, _ = agent.select_action(state, risk.alpha, epsilon=0.0)
+            result = env.step(action)
+            observation = result.observation
+            risk = tracker.evaluate(observation)
+            state = vectorizer.encode(observation)
+            if result.terminated or result.truncated:
+                break
+        completed += 1
+    return completed
+
+
+def benchmark_evaluation_workers(
+    config: dict[str, Any], workers: int, episodes: int = 12
+) -> dict[str, Any]:
+    """Measure independent evaluation episodes with Windows-safe worker ownership."""
+
+    if workers <= 0 or episodes <= 0:
+        raise ValueError("workers and episodes must be positive")
+    worker_count = min(int(workers), int(episodes))
+    seeds = [int(config["seed"]) + 50000 + index for index in range(episodes)]
+    chunks = [seeds[index::worker_count] for index in range(worker_count)]
+    per_worker_threads = max(1, int(config["cpu_threads"]) // worker_count)
+    before = _resource_snapshot()
+    start = time.perf_counter()
+    if worker_count == 1:
+        completed = _evaluation_chunk((config, chunks[0], per_worker_threads))
+    else:
+        with ProcessPoolExecutor(max_workers=worker_count) as executor:
+            completed = sum(
+                executor.map(
+                    _evaluation_chunk,
+                    [
+                        (config, chunk, per_worker_threads)
+                        for chunk in chunks
+                    ],
+                )
+            )
+    elapsed = max(time.perf_counter() - start, 1e-12)
+    after = _resource_snapshot()
+    return {
+        "evaluation_workers": worker_count,
+        "episodes": completed,
+        "wall_clock_seconds": elapsed,
+        "evaluation_episodes_per_second": completed / elapsed,
+        "torch_threads_per_worker": per_worker_threads,
+        **_resource_delta(before, after),
+    }
+
+
 def _elapsed(callable_, repetitions: int) -> float:
     start = time.perf_counter()
     for _ in range(repetitions):
@@ -84,6 +218,7 @@ def benchmark_cpu(config: dict[str, Any], repetitions: int = 20) -> dict[str, An
 
     if repetitions <= 0:
         raise ValueError("repetitions must be positive")
+    resources_before = _resource_snapshot()
     backend = configure_cpu(config)
     seed_everything(int(config["seed"]))
     env = TMIEnv(make_environment_config(config), seed=int(config["seed"]))
@@ -155,6 +290,7 @@ def benchmark_cpu(config: dict[str, Any], repetitions: int = 20) -> dict[str, An
         plot_trajectory(trace, Path(temporary) / "render")
         render_seconds = max(time.perf_counter() - render_start, 1e-12)
 
+    resources_after = _resource_snapshot()
     return {
         "device": "cpu",
         "system": cpu_system_info(),
@@ -166,4 +302,5 @@ def benchmark_cpu(config: dict[str, Any], repetitions: int = 20) -> dict[str, An
         "risk_calculation_milliseconds": 1000.0 * risk_seconds / repetitions,
         "logging_milliseconds_per_row": 1000.0 * logging_seconds / repetitions,
         "rendering_milliseconds_per_frame": 1000.0 * render_seconds,
+        **_resource_delta(resources_before, resources_after),
     }

@@ -1,0 +1,10 @@
+_base: multitarget_smoke_20k.yaml
+max_environment_steps: 20000
+batch_size: 64
+replay_capacity: 20000
+num_quantiles_train: 32
+num_quantiles_action: 32
+benchmark_batch_sizes: [32, 64]
+benchmark_train_frequencies: [4]
+tensorboard: false
+generate_plots: false
