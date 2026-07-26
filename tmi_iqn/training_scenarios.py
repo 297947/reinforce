@@ -508,6 +508,19 @@ def _rollout(
     seed: int,
 ) -> ReferenceRollout:
     env = TMIEnv(apply_training_scenario(environment_config, scenario), seed=seed)
+    return _rollout_with_env(
+        env, scenario, lambda environment, observation, step: action_index, seed
+    )
+
+
+def _rollout_with_env(
+    env: TMIEnv,
+    scenario: SampledTrainingScenario,
+    policy,
+    seed: int,
+) -> ReferenceRollout:
+    """Reset and reuse one already validated environment across counterfactuals."""
+
     observation, _ = env.reset(seed=seed)
     minimum = min((target.distance for target in observation.targets), default=float("inf"))
     intrusion = False
@@ -515,11 +528,12 @@ def _rollout(
     steps = 0
     collision_step = None
     for _ in range(scenario.max_steps):
-        result = env.step(action_index)
+        result = env.step(int(policy(env, observation, steps)))
+        observation = result.observation
         steps += 1
         minimum = min(
             minimum,
-            min((target.distance for target in result.observation.targets), default=float("inf")),
+            min((target.distance for target in observation.targets), default=float("inf")),
         )
         intrusion = intrusion or result.info.safety.ship_domain_intrusion > 0.0
         if result.terminated or result.truncated:
@@ -545,36 +559,7 @@ def _rollout_policy(
     seed: int,
 ) -> ReferenceRollout:
     env = TMIEnv(apply_training_scenario(environment_config, scenario), seed=seed)
-    observation, _ = env.reset(seed=seed)
-    minimum = min((target.distance for target in observation.targets), default=float("inf"))
-    intrusion = False
-    result = None
-    collision_step = None
-    steps = 0
-    for step in range(scenario.max_steps):
-        action = int(policy(env, observation, step))
-        result = env.step(action)
-        observation = result.observation
-        steps += 1
-        minimum = min(
-            minimum,
-            min((target.distance for target in observation.targets), default=float("inf")),
-        )
-        intrusion = intrusion or result.info.safety.ship_domain_intrusion > 0.0
-        if result.terminated or result.truncated:
-            if result.info.termination_reason == "collision":
-                collision_step = step
-            break
-    reason = "normal" if result is None else result.info.termination_reason
-    return ReferenceRollout(
-        collision=reason == "collision",
-        reached_goal=reason == "goal",
-        timeout=reason == "time_limit",
-        safety_domain_intrusion=intrusion,
-        minimum_distance=float(minimum),
-        steps=steps,
-        collision_step=collision_step,
-    )
+    return _rollout_with_env(env, scenario, policy, seed)
 
 
 def _direct_to_goal_policy(env: TMIEnv, observation, step: int) -> int:
@@ -650,7 +635,7 @@ def _invalid_geometry(
 
 
 def _estimate_last_safe_response(
-    environment_config: dict[str, Any],
+    env: TMIEnv,
     scenario: SampledTrainingScenario,
     neutral_action: int,
     candidates: tuple[int, ...],
@@ -666,12 +651,12 @@ def _estimate_last_safe_response(
 
     def safe_at(step: int) -> bool:
         for action in candidates:
-            result = _rollout_delayed_action(
-                environment_config,
+            result = _rollout_with_env(
+                env,
                 scenario,
-                neutral_action,
-                action,
-                step,
+                lambda environment, observation, rollout_step, selected=action: (
+                    neutral_action if rollout_step < step else selected
+                ),
                 seed,
             )
             if not result.collision and result.minimum_distance >= solvable_distance:
@@ -708,17 +693,27 @@ def validate_training_scenario(
         apply_training_scenario(environment_config, validation_scenario), seed=seed
     )
     reference_action = int(config["scenario_validation"]["reference_action"])
-    neutral = _rollout(environment_config, validation_scenario, reference_action, seed)
-    direct_to_goal = _rollout_policy(
-        environment_config, validation_scenario, _direct_to_goal_policy, seed
+    neutral = _rollout_with_env(
+        prototype,
+        validation_scenario,
+        lambda environment, observation, step: reference_action,
+        seed,
+    )
+    direct_to_goal = _rollout_with_env(
+        prototype, validation_scenario, _direct_to_goal_policy, seed
     )
     counterfactual = None
     conflict_source = neutral
     if scenario.metadata.scenario_family == "safe_change":
-        counterfactual = _rollout(
-            environment_config,
-            _without_maneuvers(validation_scenario),
-            reference_action,
+        counterfactual_scenario = _without_maneuvers(validation_scenario)
+        counterfactual_env = TMIEnv(
+            apply_training_scenario(environment_config, counterfactual_scenario),
+            seed=seed,
+        )
+        counterfactual = _rollout_with_env(
+            counterfactual_env,
+            counterfactual_scenario,
+            lambda environment, observation, step: reference_action,
             seed,
         )
         conflict_source = counterfactual
@@ -733,7 +728,12 @@ def validate_training_scenario(
     )
     candidates = tuple(int(item) for item in config["scenario_validation"]["candidate_actions"])
     rollouts = [
-        _rollout(environment_config, validation_scenario, action, seed)
+        _rollout_with_env(
+            prototype,
+            validation_scenario,
+            lambda environment, observation, step, fixed=action: fixed,
+            seed,
+        )
         for action in candidates
     ]
     fixed_ranked = sorted(
@@ -745,27 +745,36 @@ def validate_training_scenario(
         ),
         reverse=True,
     )
+    solvable_distance = float(config["scenario_validation"]["solvable_distance"])
+    best = fixed_ranked[0][1]
+    fixed_action_solvable = bool(
+        not best.collision and best.minimum_distance >= solvable_distance
+    )
     sequence_depth = int(config["scenario_validation"].get("sequence_depth", 1))
-    if sequence_depth >= 2:
+    if sequence_depth >= 2 and not fixed_action_solvable:
         shortlist = tuple(item[0] for item in fixed_ranked[:4])
         hold_steps = int(config["scenario_validation"].get("sequence_hold_steps", 4))
         rollouts.extend(
-            _rollout_sequence(
-                environment_config,
+            _rollout_with_env(
+                prototype,
                 validation_scenario,
-                (first, second),
-                hold_steps,
+                lambda environment, observation, step, actions=(first, second): actions[
+                    min(step // max(hold_steps, 1), len(actions) - 1)
+                ],
                 seed,
             )
             for first in shortlist
             for second in shortlist
             if first != second
         )
-    best = max(
-        rollouts,
-        key=lambda item: (not item.collision, item.minimum_distance, item.reached_goal),
-    )
-    solvable_distance = float(config["scenario_validation"]["solvable_distance"])
+        best = max(
+            rollouts,
+            key=lambda item: (
+                not item.collision,
+                item.minimum_distance,
+                item.reached_goal,
+            ),
+        )
     solvable = bool(not best.collision and best.minimum_distance >= solvable_distance)
     safe_change_improved = True
     if scenario.metadata.scenario_family == "safe_change":
@@ -786,7 +795,7 @@ def validate_training_scenario(
     available_time = None
     if trigger is not None and potential_conflict and not invalid_geometry:
         last_safe = _estimate_last_safe_response(
-            environment_config,
+            prototype,
             validation_scenario,
             reference_action,
             tuple(item[0] for item in fixed_ranked),

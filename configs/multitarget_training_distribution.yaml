@@ -36,7 +36,7 @@ scenario_validation:
 scenario_audit:
   sample_count: 5000
   seed: 100000
-  workers: 4
+  workers: 6
   retries_per_slot: 80
 
 curriculum:
