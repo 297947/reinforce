@@ -290,3 +290,29 @@ def test_evaluation_isolates_rng_replay_optimizer_and_global_step(tmp_path: Path
     }
     experiment.logger.close()
     _assert_nested_equal(before, after)
+
+
+def test_paired_methods_consume_identical_scenario_seed_streams():
+    paths = (
+        ROOT / "configs" / "multitarget_gate_100k.yaml",
+        ROOT / "configs" / "gate_100k_los.yaml",
+        ROOT / "configs" / "gate_100k_speed_magnitude.yaml",
+    )
+    streams = []
+    distributions = []
+    for path in paths:
+        config = load_config(path)
+        generator = TrainingScenarioGenerator(config, int(config["seed"]) + 101)
+        generator.manifest_by_stage.clear()
+        streams.append(
+            [
+                (
+                    generator.sample(step).metadata.scenario_family,
+                    generator.sample_index,
+                )
+                for step in range(20)
+            ]
+        )
+        distributions.append(config["scenario_distribution"])
+    assert streams[0] == streams[1] == streams[2]
+    assert distributions[0] == distributions[1] == distributions[2]

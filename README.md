@@ -25,6 +25,31 @@ See [the implementation map](docs/TMI_IQN_IMPLEMENTATION.md),
 and [CPU notes](docs/CPU_OPTIMIZATION.md). Smoke checks validate code paths but
 do not establish convergence or scientific performance.
 
+### Randomized multi-target training gate
+
+The `fix/multitarget-training-gate` workstream repairs the formerly
+deterministic `frequent_risk_ranking` and `secondary_after_primary` stress
+cases without changing the TMI equations, max-risk aggregation, reward,
+network or 15-action grid. The old 500k checkpoint is diagnostic-only, and a
+new formal 500k run is prohibited until the scenario, 20k smoke and paired
+100k gates all pass.
+
+```powershell
+.\.venv\Scripts\python.exe audit_training_scenarios.py --config configs\multitarget_smoke_20k.yaml --output runs\multitarget_training_gate\scenario_audit --samples 5000
+.\.venv\Scripts\python.exe diagnose_multitarget_checkpoint.py --config configs\multitarget_gate_100k.yaml --episodes-per-family 300
+.\.venv\Scripts\python.exe benchmark_cpu_matrix.py --config configs\multitarget_cpu_benchmark.yaml --output runs\multitarget_training_gate\cpu_benchmark\benchmark.json
+.\.venv\Scripts\python.exe train.py --config configs\multitarget_smoke_20k.yaml --run-directory runs\multitarget_training_gate\smoke_20k\tmi_iqn
+.\.venv\Scripts\python.exe train.py --config configs\multitarget_gate_100k.yaml --run-directory runs\multitarget_training_gate\gate_100k\tmi_iqn
+.\.venv\Scripts\python.exe train.py --config configs\gate_100k_los.yaml --run-directory runs\multitarget_training_gate\gate_100k\los_iqn
+.\.venv\Scripts\python.exe train.py --config configs\gate_100k_speed_magnitude.yaml --run-directory runs\multitarget_training_gate\gate_100k\speed_magnitude_iqn
+```
+
+All three paired methods load the same validated scenario manifest and consume
+the same seed stream. Scenario validation never uses TMI risk. The gate emits
+JSON/JSONL/CSV evidence plus 300 dpi PNG and vector PDF figures under
+`runs/multitarget_training_gate`; measured status and the explicit A-E decision
+are recorded in `docs/MULTITARGET_TRAINING_GATE_REPORT.md` after execution.
+
 ## ACBR-SIQN extension status
 
 This repository now also contains the incremental research implementation of

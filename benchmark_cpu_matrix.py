@@ -7,12 +7,15 @@ import copy
 import json
 from pathlib import Path
 
+import yaml
+
 from tmi_iqn.benchmark import (
     benchmark_cpu,
     benchmark_evaluation_workers,
     cpu_system_info,
 )
 from tmi_iqn.config import load_config
+from tmi_iqn.logging import git_value
 
 
 def main() -> None:
@@ -85,6 +88,8 @@ def main() -> None:
         key=lambda item: item["evaluation_episodes_per_second"],
     )
     report = {
+        "git_commit": git_value(["rev-parse", "HEAD"]),
+        "git_branch": git_value(["branch", "--show-current"]),
         "system": info,
         "measurements": measurements,
         "workload_measurements": workload_measurements,
@@ -102,6 +107,14 @@ def main() -> None:
         },
     }
     arguments.output.parent.mkdir(parents=True, exist_ok=True)
+    (arguments.output.parent / "resolved_config.yaml").write_text(
+        yaml.safe_dump(
+            {key: value for key, value in config.items() if key != "_config_path"},
+            sort_keys=False,
+            allow_unicode=True,
+        ),
+        encoding="utf-8",
+    )
     arguments.output.write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )

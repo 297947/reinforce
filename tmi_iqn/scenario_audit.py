@@ -13,8 +13,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+import yaml
 
 from tmi_iqn.config import make_environment_config
+from tmi_iqn.logging import git_value
 from tmi_iqn.training_scenarios import (
     TrainingScenarioGenerator,
     scenario_to_dict,
@@ -26,6 +28,35 @@ COLORS = ("#4C78A8", "#F58518", "#54A24B", "#E45756", "#72B7B2", "#B279A2")
 
 _WORKER_ENVIRONMENT_CONFIG: dict[str, Any] | None = None
 _WORKER_CONFIG: dict[str, Any] | None = None
+
+
+def finalize_existing_audit_provenance(
+    config: dict[str, Any], output_directory: str | Path
+) -> dict[str, Any]:
+    """Attach resolved configuration and Git provenance to an existing audit."""
+
+    output = Path(output_directory)
+    report_path = output / "reports" / "multitarget_scenario_sampling_audit.json"
+    if not report_path.is_file():
+        raise FileNotFoundError(f"existing audit report not found: {report_path}")
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    report["git_commit"] = git_value(["rev-parse", "HEAD"])
+    report["git_branch"] = git_value(["branch", "--show-current"])
+    (output / "resolved_config.yaml").write_text(
+        yaml.safe_dump(
+            {key: value for key, value in config.items() if key != "_config_path"},
+            sort_keys=False,
+            allow_unicode=True,
+        ),
+        encoding="utf-8",
+    )
+    payload = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+    for filename in (
+        "scenario_sampling_audit.json",
+        "multitarget_scenario_sampling_audit.json",
+    ):
+        (output / "reports" / filename).write_text(payload, encoding="utf-8")
+    return report
 
 
 def _initialize_worker(environment_config: dict[str, Any], config: dict[str, Any]) -> None:
@@ -75,6 +106,14 @@ def run_scenario_sampling_audit(
 
     output = Path(output_directory)
     output.mkdir(parents=True, exist_ok=True)
+    (output / "resolved_config.yaml").write_text(
+        yaml.safe_dump(
+            {key: value for key, value in config.items() if key != "_config_path"},
+            sort_keys=False,
+            allow_unicode=True,
+        ),
+        encoding="utf-8",
+    )
     count = int(config["scenario_audit"]["sample_count"] if sample_count is None else sample_count)
     seed = int(config["scenario_audit"]["seed"])
     generator = TrainingScenarioGenerator(config, seed)
@@ -208,6 +247,8 @@ def run_scenario_sampling_audit(
         "sample_count": count,
         "attempts": attempts,
         "seed": seed,
+        "git_commit": git_value(["rev-parse", "HEAD"]),
+        "git_branch": git_value(["branch", "--show-current"]),
         "manifest": str(manifest.resolve()),
         "family_counts": dict(families),
         "family_fractions": {key: value / count for key, value in families.items()},

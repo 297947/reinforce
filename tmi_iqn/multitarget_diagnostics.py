@@ -3,17 +3,22 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+import yaml
 
 from tmi_iqn.config import make_environment_config
 from tmi_iqn.evaluation import EpisodeMetrics, ScenarioEvaluator
+from tmi_iqn.logging import git_value
 from tmi_iqn.scenarios import randomize_multitarget_scenario
+from tmi_iqn.scenario_audit import _initialize_worker, _validate_worker
 from tmi_iqn.training_scenarios import (
     SampledTrainingScenario,
     ScenarioMetadata,
@@ -23,6 +28,22 @@ from tmi_iqn.training_scenarios import (
 
 
 FAMILIES = ("frequent_risk_ranking", "secondary_after_primary")
+
+
+def _validation_payload(validation: ScenarioValidation) -> dict[str, Any]:
+    return {
+        "potential_conflict": validation.potential_conflict,
+        "solvable": validation.solvable,
+        "invalid_geometry": validation.invalid_geometry,
+        "clearly_unsolvable": validation.clearly_unsolvable,
+        "available_response_steps": validation.available_response_steps,
+        "available_response_time": validation.available_response_time,
+        "neutral": asdict(validation.neutral),
+        "direct_to_goal": (
+            None if validation.direct_to_goal is None else asdict(validation.direct_to_goal)
+        ),
+        "best_avoidance": asdict(validation.best_avoidance),
+    }
 
 
 def _sampled(config: dict[str, Any], scenario) -> SampledTrainingScenario:
@@ -159,6 +180,19 @@ def run_frozen_multitarget_diagnostics(
     steps_directory = output / "steps"
     reports.mkdir(parents=True, exist_ok=True)
     steps_directory.mkdir(parents=True, exist_ok=True)
+    (output / "resolved_config.yaml").write_text(
+        yaml.safe_dump(
+            {key: value for key, value in config.items() if key != "_config_path"},
+            sort_keys=False,
+            allow_unicode=True,
+        ),
+        encoding="utf-8",
+    )
+    checkpoint_path = Path(checkpoint).resolve()
+    digest = hashlib.sha256()
+    with checkpoint_path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
     evaluator = ScenarioEvaluator(checkpoint, gate_config=config)
     environment_config = make_environment_config(evaluator.config)
     cached_validation: dict[tuple[str, int], dict[str, Any]] = {}
@@ -170,6 +204,38 @@ def run_frozen_multitarget_diagnostics(
         }
     seed_start = int(config["multitarget_gate"]["diagnostic_seed_start"])
     rows: list[dict[str, Any]] = []
+    entries = []
+    for family_index, family in enumerate(FAMILIES):
+        for episode in range(episodes_per_family):
+            scenario_seed = seed_start + family_index * episodes_per_family + episode
+            scenario = randomize_multitarget_scenario(
+                family, scenario_seed, config["multitarget_scenarios"]
+            )
+            entries.append(
+                (family, episode, scenario_seed, scenario, _sampled(evaluator.config, scenario))
+            )
+    missing = [
+        entry
+        for entry in entries
+        if (entry[0], entry[2]) not in cached_validation
+    ]
+    if missing:
+        workers = max(1, int(config["scenario_audit"].get("workers", 1)))
+        tasks = [(entry[4], entry[2] + 700000) for entry in missing]
+        if workers == 1:
+            results = [
+                validate_training_scenario(environment_config, scenario, config, seed)
+                for scenario, seed in tasks
+            ]
+        else:
+            with ProcessPoolExecutor(
+                max_workers=workers,
+                initializer=_initialize_worker,
+                initargs=(environment_config, config),
+            ) as executor:
+                results = list(executor.map(_validate_worker, tasks, chunksize=4))
+        for entry, (_, validation) in zip(missing, results):
+            cached_validation[(entry[0], entry[2])] = _validation_payload(validation)
     step_streams = {
         family: (steps_directory / f"{family}_steps.jsonl").open(
             "w", encoding="utf-8"
@@ -177,36 +243,8 @@ def run_frozen_multitarget_diagnostics(
         for family in FAMILIES
     }
     try:
-        for family_index, family in enumerate(FAMILIES):
-            for episode in range(episodes_per_family):
-                scenario_seed = seed_start + family_index * episodes_per_family + episode
-                scenario = randomize_multitarget_scenario(
-                    family, scenario_seed, config["multitarget_scenarios"]
-                )
-                sampled = _sampled(evaluator.config, scenario)
-                validation_payload = cached_validation.get((family, scenario_seed))
-                if validation_payload is None:
-                    _, validation = validate_training_scenario(
-                        environment_config,
-                        sampled,
-                        config,
-                        seed=scenario_seed + 700000,
-                    )
-                    validation_payload = {
-                        "potential_conflict": validation.potential_conflict,
-                        "solvable": validation.solvable,
-                        "invalid_geometry": validation.invalid_geometry,
-                        "clearly_unsolvable": validation.clearly_unsolvable,
-                        "available_response_steps": validation.available_response_steps,
-                        "available_response_time": validation.available_response_time,
-                        "neutral": asdict(validation.neutral),
-                        "direct_to_goal": (
-                            None
-                            if validation.direct_to_goal is None
-                            else asdict(validation.direct_to_goal)
-                        ),
-                        "best_avoidance": asdict(validation.best_avoidance),
-                    }
+        for family, episode, scenario_seed, scenario, sampled in entries:
+                validation_payload = cached_validation[(family, scenario_seed)]
                 metrics, trace = evaluator.run_episode(scenario, scenario_seed)
                 visible_ids = [
                     {
@@ -334,7 +372,10 @@ def run_frozen_multitarget_diagnostics(
             ),
         }
     result = {
-        "checkpoint": str(Path(checkpoint).resolve()),
+        "checkpoint": str(checkpoint_path),
+        "checkpoint_sha256": digest.hexdigest(),
+        "git_commit": git_value(["rev-parse", "HEAD"]),
+        "git_branch": git_value(["branch", "--show-current"]),
         "diagnostic_only": True,
         "validation_cache": (
             None if validation_cache is None else str(Path(validation_cache).resolve())
