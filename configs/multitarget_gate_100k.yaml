@@ -3,6 +3,7 @@ method: tmi_iqn
 risk_variant: tmi
 seed: 2026
 device: cpu
+cpu_threads: 3
 render_train: false
 render_eval: false
 save_video: false
