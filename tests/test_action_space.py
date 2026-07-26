@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import copy
+
 import pytest
 
 from acbr_siqn.environment.action_space import (
@@ -74,3 +76,33 @@ def test_invalid_action_fails_fast() -> None:
         space.decode(15)
     with pytest.raises(TypeError):
         space.decode(1.5)
+
+
+def test_opposite_yaw_confirmation_filters_only_direction_reversal() -> None:
+    config, space, _ = _components()
+    intervention = copy.deepcopy(config)
+    intervention["minimum_action_hold_steps"] = 1
+    intervention["switch_hysteresis_steps"] = 1
+    intervention["opposite_yaw_confirmation_steps"] = 2
+    controller = CommandConstraintController(space, intervention)
+
+    port = controller.decide(0)
+    assert port.selected_index == 0
+
+    first_starboard = controller.decide(4)
+    assert first_starboard.selected_index == 0
+    assert first_starboard.held is True
+
+    confirmed_starboard = controller.decide(9)
+    assert confirmed_starboard.selected_index == 9
+    assert confirmed_starboard.switched is True
+
+    controller.reset()
+    controller.decide(0)
+    same_sign_speed_change = controller.decide(5)
+    assert same_sign_speed_change.selected_index == 5
+    assert same_sign_speed_change.switched is True
+
+    emergency_reversal = controller.decide(14, emergency=True)
+    assert emergency_reversal.selected_index == 14
+    assert emergency_reversal.emergency_interruption is True

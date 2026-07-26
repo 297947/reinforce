@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import copy
 import json
 import math
 from collections import Counter
@@ -80,9 +81,13 @@ class ScenarioEvaluator:
         payload = torch.load(self.checkpoint, map_location="cpu", weights_only=False)
         self.config = dict(payload["config"])
         if gate_config is not None:
-            for key in ("multitarget_scenarios", "multitarget_gate"):
+            for key in (
+                "multitarget_scenarios",
+                "multitarget_gate",
+                "action_space",
+            ):
                 if key in gate_config:
-                    self.config[key] = gate_config[key]
+                    self.config[key] = copy.deepcopy(gate_config[key])
         self.environment_config = make_environment_config(self.config)
         prototype = TMIEnv(self.environment_config, seed=int(self.config["seed"]))
         self.vectorizer = SceneVectorizer(self.config)

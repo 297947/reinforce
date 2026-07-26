@@ -85,6 +85,36 @@ def test_same_current_state_different_history_changes_tmi_not_state(tmp_path: Pa
     assert evidence["sudden"]["alpha"] < evidence["stable"]["alpha"]
 
 
+def test_frozen_evaluator_can_apply_explicit_action_constraint_intervention(
+    tmp_path: Path,
+):
+    config = settings()
+    env = TMIEnv(make_environment_config(config), seed=9)
+    vectorizer = SceneVectorizer(config)
+    agent = TMIQNAgent(config, vectorizer.state_dimension, env.action_size)
+    replay = ReplayBuffer(config["replay_capacity"], vectorizer.state_dimension, 11)
+    tracker = TMIRiskTracker(config)
+    checkpoint = tmp_path / "checkpoint.pt"
+    save_checkpoint(
+        checkpoint,
+        agent,
+        replay,
+        tracker,
+        config,
+        0,
+        0,
+        0.6,
+        {"reward": -1.0, "success": -1.0, "safety": -1.0},
+    )
+    intervention = load_config(
+        ROOT / "configs" / "multitarget_hold2_intervention.yaml"
+    )
+    evaluator = ScenarioEvaluator(checkpoint, gate_config=intervention)
+    action_config = evaluator.environment_config["action_space"]
+    assert action_config["minimum_action_hold_steps"] == 2
+    assert action_config["switch_hysteresis_steps"] == 2
+
+
 def test_maritime_plots_write_png_and_vector_pdf(tmp_path: Path):
     steps = []
     for index in range(4):

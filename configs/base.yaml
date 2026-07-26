@@ -120,6 +120,7 @@ action_space:
   max_yaw_rate_command_delta: 0.17453292519943295
   minimum_action_hold_steps: 1
   switch_hysteresis_steps: 1
+  opposite_yaw_confirmation_steps: 1
   emergency_distance: 2.5
   emergency_bypasses_rate_limits: false
 reward:

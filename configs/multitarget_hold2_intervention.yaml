@@ -1,0 +1,11 @@
+_base: multitarget_gate_100k.yaml
+
+# Minimal temporal-consistency intervention. This uses the action controller
+# already required by the environment contract and does not alter TMI, IQN,
+# reward, observation, scenario admission, or the 15-action grid.
+action_space:
+  minimum_action_hold_steps: 2
+  switch_hysteresis_steps: 2
+
+multitarget_gate:
+  diagnostic_workers: 1

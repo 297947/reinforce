@@ -159,3 +159,26 @@ reverse-switch tolerance, only pre-register a shared near-tie stabilization
 ablation if that audit shows a causal action-ranking failure. Keep threat
 handoff as a separate required stratum; do not average it away with frequent
 ranking.
+
+## Urgent bounded intervention
+
+The paired handoff audit found 75 scenarios across seeds 2026/2027/2028 where
+TMI collided and LOS did not. Sixty-five of those TMI collisions were with the
+primary target. In the last ten steps, TMI retained non-zero risk but divided
+requests between opposite yaw directions; this is a risk-to-action consistency
+failure, not a missing-target or inactive-risk failure.
+
+The first frozen intervention applied the existing whole-action
+`minimum_action_hold_steps=2` and `switch_hysteresis_steps=2` to the seed-2027
+TMI checkpoint. It is rejected: handoff collision improved only from 8.41% to
+7.52%, while frequent-ranking collision worsened from 1.34% to 4.03%, timeout
+rose from 0% to 1.01%, and mean path length rose from 42.42 to 46.77.
+
+The next pre-registered intervention is narrower:
+`opposite_yaw_confirmation_steps=2`, with whole-action hold/hysteresis retained
+at 1/1. Only a true port-to-starboard or starboard-to-port reversal requires
+two consecutive same-sign requests. Speed changes, straight commands,
+same-direction soft/hard changes, and emergency interruption remain immediate.
+It must first be evaluated read-only on the same seed-2027 checkpoint and the
+same 298/226 valid-and-solvable frozen scenarios. It is rejected if it fails to
+improve handoff without preserving the original frequent-ranking advantage.
