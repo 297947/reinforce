@@ -338,6 +338,9 @@ class TMIExperiment:
         collisions: list[float] = []
         distances: list[float] = []
         paths: list[float] = []
+        navigation_times: list[float] = []
+        cumulative_turns: list[float] = []
+        cumulative_speed_changes: list[float] = []
         intrusions: list[float] = []
         colregs: list[float] = []
         responses: list[float] = []
@@ -365,6 +368,8 @@ class TMIExperiment:
             minimum = _minimum_distance(observation)
             previous_position = np.asarray(observation.ownship[:2])
             path_length = 0.0
+            cumulative_turn = 0.0
+            cumulative_speed_change = 0.0
             intrusion_steps = 0
             violation_steps = 0
             steps = 0
@@ -403,6 +408,15 @@ class TMIExperiment:
                 current_position = np.asarray(next_observation.ownship[:2])
                 path_length += float(np.linalg.norm(current_position - previous_position))
                 previous_position = current_position
+                cumulative_turn += (
+                    abs(result.info.action.applied_yaw_rate_command)
+                    * env.dt
+                    * env.substeps
+                )
+                cumulative_speed_change += abs(
+                    result.info.action.applied_longitudinal_command
+                    - result.info.action.previous_longitudinal_command
+                )
                 distance = _minimum_distance(next_observation)
                 if np.isfinite(distance):
                     minimum = min(minimum, distance) if np.isfinite(minimum) else distance
@@ -415,6 +429,9 @@ class TMIExperiment:
                     collisions.append(float(result.info.termination_reason == "collision"))
                     distances.append(minimum)
                     paths.append(path_length)
+                    navigation_times.append(steps * env.dt * env.substeps)
+                    cumulative_turns.append(cumulative_turn)
+                    cumulative_speed_changes.append(cumulative_speed_change)
                     intrusions.append(intrusion_steps / max(steps, 1))
                     colregs.append(violation_steps / max(steps, 1))
                     event = (
@@ -453,6 +470,8 @@ class TMIExperiment:
                         {
                             "reward": [], "success_rate": [], "collision_rate": [],
                             "min_distance": [], "path_length": [],
+                            "navigation_time": [], "cumulative_turn": [],
+                            "cumulative_speed_change": [],
                             "safety_domain_intrusion_rate": [],
                             "colregs_violation_rate": [],
                         },
@@ -462,6 +481,11 @@ class TMIExperiment:
                     buckets["collision_rate"].append(collisions[-1])
                     buckets["min_distance"].append(minimum)
                     buckets["path_length"].append(path_length)
+                    buckets["navigation_time"].append(navigation_times[-1])
+                    buckets["cumulative_turn"].append(cumulative_turns[-1])
+                    buckets["cumulative_speed_change"].append(
+                        cumulative_speed_changes[-1]
+                    )
                     buckets["safety_domain_intrusion_rate"].append(intrusions[-1])
                     buckets["colregs_violation_rate"].append(colregs[-1])
                     break
@@ -478,6 +502,9 @@ class TMIExperiment:
             "collision_rate": _finite_mean(collisions),
             "min_distance": _finite_mean(distances),
             "path_length": _finite_mean(paths),
+            "navigation_time": _finite_mean(navigation_times),
+            "cumulative_turn": _finite_mean(cumulative_turns),
+            "cumulative_speed_change": _finite_mean(cumulative_speed_changes),
             "response_time": _finite_mean(responses),
             "safety_domain_intrusion_rate": _finite_mean(intrusions),
             "colregs_violation_rate": _finite_mean(colregs),

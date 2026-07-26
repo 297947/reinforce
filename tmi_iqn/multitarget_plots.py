@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import json
 from pathlib import Path
 from typing import Any
@@ -139,3 +140,74 @@ def plot_method_comparison(
         axis.tick_params(axis="x", rotation=20)
     figure.tight_layout()
     return list(_save(figure, Path(output) / "method_gate_comparison"))
+
+
+def plot_training_family_comparison(
+    runs: dict[str, str | Path], output: str | Path
+) -> list[Path]:
+    """Compare final fixed-suite and family metrics from aligned training runs."""
+
+    methods = list(runs)
+    overall: dict[str, dict[str, float]] = {}
+    families: dict[str, dict[str, dict[str, float]]] = {}
+    for method, run_path in runs.items():
+        metrics = Path(run_path) / "metrics"
+        with (metrics / "evaluations.csv").open(
+            "r", encoding="utf-8", newline=""
+        ) as stream:
+            evaluation_rows = list(csv.DictReader(stream))
+        if not evaluation_rows:
+            raise ValueError(f"no evaluation rows found for {method}: {metrics}")
+        final_step = max(int(row["global_step"]) for row in evaluation_rows)
+        final = next(
+            row for row in reversed(evaluation_rows)
+            if int(row["global_step"]) == final_step
+        )
+        overall[method] = {key: float(value) for key, value in final.items() if value}
+        with (metrics / "evaluation_by_family.csv").open(
+            "r", encoding="utf-8", newline=""
+        ) as stream:
+            family_rows = [
+                row for row in csv.DictReader(stream)
+                if int(row["global_step"]) == final_step
+            ]
+        families[method] = {
+            row["scenario_family"]: {
+                key: float(value) for key, value in row.items()
+                if key not in {"scenario_family"} and value
+            }
+            for row in family_rows
+        }
+
+    metrics_to_plot = (
+        (None, "success_rate", "Fixed-suite success"),
+        (None, "collision_rate", "Fixed-suite collision"),
+        ("dangerous_single_mutation", "collision_rate", "Dangerous mutation collision"),
+        (
+            "dangerous_single_mutation",
+            "safety_domain_intrusion_rate",
+            "Dangerous mutation intrusion",
+        ),
+        ("safe_change", "path_length", "Safe-change path length"),
+        (
+            "safe_change",
+            "safety_domain_intrusion_rate",
+            "Safe-change intrusion",
+        ),
+    )
+    figure, axes = plt.subplots(2, 3, figsize=(12.0, 6.8))
+    for axis, (family, metric, title) in zip(axes.ravel(), metrics_to_plot):
+        values = [
+            (
+                overall[method][metric]
+                if family is None
+                else families[method][family][metric]
+            )
+            for method in methods
+        ]
+        axis.bar(methods, values, color=COLORS[: len(methods)])
+        axis.set_title(title)
+        axis.grid(axis="y", alpha=0.18)
+        axis.tick_params(axis="x", rotation=20)
+    figure.tight_layout()
+    return list(_save(figure, Path(output) / "fixed_suite_family_comparison"))

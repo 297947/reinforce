@@ -168,6 +168,9 @@ def _stratum(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "post_maneuver_collision_rate": _finite_mean(
             row["metrics"]["post_maneuver_collision"] for row in rows
         ),
+        "post_maneuver_minimum_distance": _finite_mean(
+            row["metrics"]["post_maneuver_minimum_distance"] for row in rows
+        ),
         "collision_target_counts": dict(
             Counter(
                 row["metrics"]["collision_target_id"]

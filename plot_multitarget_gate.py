@@ -5,7 +5,11 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from tmi_iqn.multitarget_plots import plot_diagnostic_report, plot_method_comparison
+from tmi_iqn.multitarget_plots import (
+    plot_diagnostic_report,
+    plot_method_comparison,
+    plot_training_family_comparison,
+)
 
 
 def main() -> None:
@@ -16,6 +20,12 @@ def main() -> None:
         action="append",
         default=[],
         help="METHOD=path/to/frozen_multitarget_diagnostics.json",
+    )
+    parser.add_argument(
+        "--training-run",
+        action="append",
+        default=[],
+        help="METHOD=path/to/training/run",
     )
     parser.add_argument("--output", type=Path, required=True)
     arguments = parser.parse_args()
@@ -32,6 +42,14 @@ def main() -> None:
                 raise ValueError("--method-report must use METHOD=PATH")
             reports[method] = Path(path)
         produced.extend(plot_method_comparison(reports, arguments.output))
+    if arguments.training_run:
+        runs = {}
+        for item in arguments.training_run:
+            method, separator, path = item.partition("=")
+            if not separator:
+                raise ValueError("--training-run must use METHOD=PATH")
+            runs[method] = Path(path)
+        produced.extend(plot_training_family_comparison(runs, arguments.output))
     print("\n".join(str(path.resolve()) for path in produced))
 
 
