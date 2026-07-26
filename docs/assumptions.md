@@ -1,5 +1,25 @@
 # Engineering assumptions
 
+## Multi-target training-gate assumptions (2026-07-26)
+
+- The two repaired multi-target families use reserved, non-overlapping seed
+  streams for training-manifest sampling and frozen-checkpoint diagnostics.
+  Scenario validation is method-independent and never reads TMI risk values.
+- A scenario target keeps the same string ID for its full episode. Observation
+  slots may change because the preserved environment sorts visible targets by
+  distance; EMA state is therefore audited by ID rather than slot.
+- The primary response-time metric requires a changed action to persist for a
+  configured number of decisions.  The auxiliary effective response additionally
+  requires an improvement in closing rate, LOS rate, predicted short-horizon
+  separation, or observed separation trend.  Alpha changes are not responses.
+- Solvability is an engineering admission check using the real 15-action
+  dynamics and bounded finite-depth action sequences. It is withheld from policy
+  state and reward and is not reported as learned-policy performance.
+- The gate comparison keeps the existing return-IQN reward, lower-return-tail
+  action evaluation, architecture, 15 actions, max target-risk aggregation, and
+  all TMI equations unchanged. Any later core-method change requires separate
+  causal evidence and is not authorized by this repair.
+
 ## TMI-IQN branch scope (2026-07-25)
 
 The explicit user request for TMI-IQN supersedes the earlier ACBR-SIQN method

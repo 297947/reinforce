@@ -1,5 +1,29 @@
 # ACBR-SIQN implementation plan
 
+## Multi-target training gate (2026-07-26)
+
+The current phase is a preservation-first TMI-IQN training-distribution repair,
+not a change to the published TMI equations or network.  The frozen audit
+checkpoint remains diagnostic-only.  The implementation map for this gate is:
+
+| Concern | Reuse | Adapter or addition | Contract / test |
+| --- | --- | --- | --- |
+| Dynamics and actions | `TMIEnv`, 15-action `DiscreteManeuverSpace` | none | decision period is `integration_dt * integration_substeps`; all validation uses the real simulator |
+| Random scenario families | `TrainingScenarioGenerator`, `SINGLE_MANEUVER` target behavior | add `secondary_after_primary` and `frequent_risk_ranking`, seeded mirror/timing/geometry metadata | same seed is identical; distinct seeds produce distinct signatures; each target uses a stable ID |
+| Evaluation scenarios | `ScenarioDefinition`, `ScenarioEvaluator` | seeded materialization for the two formerly deterministic failure cases | every evaluation episode records its scenario seed and realized geometry |
+| Observation | `ObservationBuilder` distance sorting and `SceneVectorizer` padding | diagnostic slot/ID/mask/COLREGs extraction only | state remains 162 floats: 14 fixed + 5x4 static + 8x16 target; no TMI terms enter state |
+| Risk | unchanged `TMIRiskTracker` | per-target trace and risk-switch diagnostics | `R=max_i R_i`; EMA remains keyed by target ID across slot reorderings |
+| Scenario admission | existing simulator rollouts | hold-course/direct-to-goal danger checks, finite-depth action-sequence search, physical response-window estimate | raw danger >= 0.90, solvable >= 0.85, clearly unsolvable <= 0.05, invalid geometry <= 0.05 |
+| Response time | existing evaluation trace | persistent first-action response plus auxiliary sustained safety-improvement response | trigger, pre-event stable action, first/effective response steps and times; no-trigger is explicitly missing |
+| Training distribution | existing method-independent sampler and manifest | seven configured families with weights 0.15/0.20/0.15/0.15/0.15/0.10/0.10 | the three gate methods consume the same manifest, seed stream, state, reward, network scale and action grid |
+| Diagnostics | frozen checkpoint loader | JSONL per-step target/risk/action traces and stratified summaries | no replay insertion, optimizer update, epsilon schedule or global-step advance |
+| CPU | existing benchmark | thread matrix 1/2/4/half physical cores and evaluation-worker matrix 1/2/4 | record environment/update/evaluation throughput, inference/risk latency, CPU and memory |
+
+The new code remains under `tmi_iqn/`, `configs/`, `tests/`, and standalone
+gate entry points.  The legacy baseline and the separate `acbr_siqn/` research
+implementation are not rewritten.  Formal 500k training is outside this phase
+and is prohibited until every gate criterion has measured evidence.
+
 > 2026-07-25 scope note: the user-requested TMI-IQN paper implementation is a
 > separate method and takes precedence over the earlier ACBR-SIQN roadmap for
 > this branch. Its repository audit, tensor contracts, formula mapping,
