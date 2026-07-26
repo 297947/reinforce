@@ -6,6 +6,8 @@ import copy
 from dataclasses import dataclass
 from typing import Any
 
+import numpy as np
+
 
 @dataclass(frozen=True)
 class ScenarioDefinition:
@@ -16,6 +18,13 @@ class ScenarioDefinition:
     maneuver_step: int | None = None
     ownship: dict[str, Any] | None = None
     max_steps: int = 80
+    scenario_seed: int | None = None
+    maneuver_steps: tuple[int, ...] = ()
+    mirror: str = "none"
+    expected_risk_switch_count: int = 0
+    risk_handoff_interval_steps: int | None = None
+    pattern: str = "fixed"
+    environment_overrides: dict[str, Any] | None = None
 
 
 def _target(
@@ -97,6 +106,262 @@ def apply_scenario(
     resolved["target_vessels"]["vessels"] = [copy.deepcopy(item) for item in scenario.targets]
     resolved["environment"]["max_episode_steps"] = int(scenario.max_steps)
     resolved["environment"]["spawn_jitter"] = 0.0
+    if scenario.environment_overrides is not None:
+        resolved["environment"].update(copy.deepcopy(scenario.environment_overrides))
     if scenario.ownship is not None:
         resolved["ownship"].update(copy.deepcopy(scenario.ownship))
     return resolved
+
+
+def _uniform(rng: np.random.Generator, bounds: list[float] | tuple[float, float]) -> float:
+    if len(bounds) != 2 or float(bounds[0]) > float(bounds[1]):
+        raise ValueError("scenario bounds must be [low, high]")
+    return float(rng.uniform(float(bounds[0]), float(bounds[1])))
+
+
+def _integer(rng: np.random.Generator, bounds: list[int] | tuple[int, int]) -> int:
+    if len(bounds) != 2 or int(bounds[0]) > int(bounds[1]):
+        raise ValueError("scenario integer bounds must be [low, high]")
+    return int(rng.integers(int(bounds[0]), int(bounds[1]) + 1))
+
+
+def _single_maneuver_target(
+    target_id: str,
+    position: tuple[float, float],
+    heading: float,
+    speed: float,
+    trigger: int,
+    duration: int,
+    yaw_fraction: float = 0.0,
+    acceleration_fraction: float = 0.0,
+) -> dict[str, Any]:
+    return _target(
+        target_id,
+        position,
+        heading,
+        speed,
+        "SINGLE_MANEUVER",
+        trigger_step=int(trigger),
+        duration_steps=int(duration),
+        yaw_rate_fraction=float(np.clip(yaw_fraction, -1.0, 1.0)),
+        acceleration_fraction=float(np.clip(acceleration_fraction, -1.0, 1.0)),
+    )
+
+
+def randomize_multitarget_scenario(
+    scenario_id: str,
+    seed: int,
+    settings: dict[str, Any],
+) -> ScenarioDefinition:
+    """Materialize one unique, reproducible multi-target geometry from a seed."""
+
+    if scenario_id not in {"secondary_after_primary", "frequent_risk_ranking"}:
+        raise ValueError(f"unsupported randomized multi-target scenario {scenario_id!r}")
+    if scenario_id not in settings:
+        raise ValueError(f"missing randomized scenario settings for {scenario_id!r}")
+    rng = np.random.default_rng(int(seed))
+    common = dict(settings.get("common", {}))
+    family = dict(settings[scenario_id])
+    mirror_sign = int(rng.choice((-1, 1)))
+    mirror = "port_starboard" if mirror_sign > 0 else "starboard_port"
+    center_y = float(common["center_y"])
+    ownship = {
+        "start": [
+            _uniform(rng, common["ownship_start_x"]),
+            center_y + _uniform(rng, common["ownship_start_y_offset"]),
+        ],
+        "goal": [
+            _uniform(rng, common["ownship_goal_x"]),
+            center_y + _uniform(rng, common["ownship_goal_y_offset"]),
+        ],
+        "heading": _uniform(rng, common["ownship_heading"]),
+        "speed": _uniform(rng, common["ownship_speed"]),
+    }
+    current_scale = float(common.get("current_scale", 0.0))
+    environment_overrides = {
+        "current": [
+            float(rng.uniform(-current_scale, current_scale)),
+            float(rng.uniform(-current_scale, current_scale)),
+        ]
+    }
+    duration = _integer(rng, family["maneuver_duration_steps"])
+    max_steps = int(family["max_steps"])
+
+    if scenario_id == "secondary_after_primary":
+        trigger_a = _integer(rng, family["primary_release_step"])
+        handoff = _integer(rng, family["handoff_interval_steps"])
+        trigger_b = trigger_a + handoff
+        lateral_a = _uniform(rng, family["primary_lateral_offset"])
+        lateral_b = _uniform(rng, family["secondary_lateral_offset"])
+        primary_heading = -mirror_sign * np.pi / 2.0 + _uniform(
+            rng, family["heading_jitter"]
+        )
+        secondary_heading = mirror_sign * np.pi / 2.0 + _uniform(
+            rng, family["heading_jitter"]
+        )
+        primary = _single_maneuver_target(
+            "primary",
+            (
+                _uniform(rng, family["primary_x"]),
+                center_y + mirror_sign * lateral_a,
+            ),
+            primary_heading,
+            _uniform(rng, family["primary_speed"]),
+            trigger_a,
+            duration,
+            yaw_fraction=mirror_sign * _uniform(rng, family["release_yaw_fraction"]),
+        )
+        mode = str(rng.choice(tuple(family["secondary_modes"])))
+        secondary_position = (
+            _uniform(rng, family["secondary_x"]),
+            center_y - mirror_sign * lateral_b,
+        )
+        secondary_speed = _uniform(rng, family["secondary_speed"])
+        if mode == "stable":
+            secondary = _target(
+                "secondary", secondary_position, secondary_heading, secondary_speed
+            )
+            maneuver_steps = (trigger_a,)
+        elif mode == "turn_toward":
+            secondary = _single_maneuver_target(
+                "secondary",
+                secondary_position,
+                secondary_heading,
+                secondary_speed,
+                trigger_b,
+                duration,
+                yaw_fraction=mirror_sign
+                * _uniform(rng, family["secondary_turn_fraction"]),
+            )
+            maneuver_steps = (trigger_a, trigger_b)
+        elif mode == "accelerate":
+            secondary = _single_maneuver_target(
+                "secondary",
+                secondary_position,
+                secondary_heading,
+                secondary_speed,
+                trigger_b,
+                duration,
+                acceleration_fraction=_uniform(
+                    rng, family["secondary_acceleration_fraction"]
+                ),
+            )
+            maneuver_steps = (trigger_a, trigger_b)
+        else:
+            raise ValueError(f"unsupported secondary handoff mode {mode!r}")
+        return ScenarioDefinition(
+            scenario_id=scenario_id,
+            category="multi_target",
+            description="Randomized primary-clearance and secondary-threat handoff",
+            targets=(primary, secondary),
+            maneuver_step=trigger_a,
+            ownship=ownship,
+            max_steps=max_steps,
+            scenario_seed=int(seed),
+            maneuver_steps=maneuver_steps,
+            mirror=mirror,
+            expected_risk_switch_count=1,
+            risk_handoff_interval_steps=handoff,
+            pattern=mode,
+            environment_overrides=environment_overrides,
+        )
+
+    patterns = tuple(family["patterns"])
+    pattern = str(patterns[int(seed) % len(patterns)])
+    target_count = _integer(rng, family["target_count"])
+    if pattern in {"dominant", "close_same_action", "close_switch", "one_switch"}:
+        target_count = 2
+    switch_count_by_pattern = {
+        "dominant": 0,
+        "close_same_action": 1,
+        "close_switch": 1,
+        "one_switch": 1,
+        "multi_switch": _integer(rng, family["multi_switch_count"]),
+        "ranking_no_action": _integer(rng, family["multi_switch_count"]),
+        "ranking_replan": _integer(rng, family["multi_switch_count"]),
+    }
+    if pattern not in switch_count_by_pattern:
+        raise ValueError(f"unsupported risk-ranking pattern {pattern!r}")
+    expected_switches = switch_count_by_pattern[pattern]
+    first_trigger = _integer(rng, family["first_switch_step"])
+    spacing = _integer(rng, family["switch_interval_steps"])
+    maneuver_steps = tuple(
+        first_trigger + index * spacing for index in range(expected_switches)
+    )
+    targets: list[dict[str, Any]] = []
+    for index in range(target_count):
+        side = mirror_sign if index % 2 == 0 else -mirror_sign
+        lateral = _uniform(rng, family["lateral_offset"])
+        position = (
+            _uniform(rng, family["target_x"])
+            + index * _uniform(rng, family["longitudinal_spacing"]),
+            center_y + side * lateral,
+        )
+        heading = -side * np.pi / 2.0 + _uniform(rng, family["heading_jitter"])
+        speed = _uniform(rng, family["target_speed"])
+        if pattern == "dominant":
+            if index == 0:
+                speed *= float(family["dominant_speed_scale"])
+            targets.append(_target(chr(ord("a") + index), position, heading, speed))
+            continue
+        trigger = (
+            maneuver_steps[min(index, len(maneuver_steps) - 1)]
+            if maneuver_steps
+            else first_trigger
+        )
+        same_direction = pattern in {"close_same_action", "ranking_no_action"}
+        direction = mirror_sign if same_direction else side
+        if index % 2 == 0:
+            targets.append(
+                _single_maneuver_target(
+                    chr(ord("a") + index),
+                    position,
+                    heading,
+                    speed,
+                    trigger,
+                    duration,
+                    acceleration_fraction=_uniform(
+                        rng, family["acceleration_fraction"]
+                    ),
+                )
+            )
+        else:
+            targets.append(
+                _single_maneuver_target(
+                    chr(ord("a") + index),
+                    position,
+                    heading,
+                    speed,
+                    trigger,
+                    duration,
+                    yaw_fraction=direction * _uniform(rng, family["yaw_fraction"]),
+                )
+            )
+    return ScenarioDefinition(
+        scenario_id=scenario_id,
+        category="multi_target",
+        description="Randomized finite risk-ranking changes",
+        targets=tuple(targets),
+        maneuver_step=(maneuver_steps[0] if maneuver_steps else None),
+        ownship=ownship,
+        max_steps=max_steps,
+        scenario_seed=int(seed),
+        maneuver_steps=maneuver_steps,
+        mirror=mirror,
+        expected_risk_switch_count=expected_switches,
+        pattern=pattern,
+        environment_overrides=environment_overrides,
+    )
+
+
+def materialize_scenario(
+    scenario: ScenarioDefinition,
+    seed: int,
+    config: dict[str, Any] | None,
+) -> ScenarioDefinition:
+    """Randomize only configured failure families; preserve every legacy case."""
+
+    settings = {} if config is None else dict(config.get("multitarget_scenarios", {}))
+    if scenario.scenario_id in settings:
+        return randomize_multitarget_scenario(scenario.scenario_id, seed, settings)
+    return scenario

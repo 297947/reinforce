@@ -1,0 +1,72 @@
+multitarget_scenarios:
+  common:
+    center_y: 25.0
+    ownship_start_x: [4.5, 5.5]
+    ownship_start_y_offset: [-0.8, 0.8]
+    ownship_goal_x: [44.5, 45.5]
+    ownship_goal_y_offset: [-1.2, 1.2]
+    ownship_heading: [-0.04, 0.04]
+    ownship_speed: [1.1, 1.3]
+    current_scale: 0.08
+    training_seed_range: [100000, 199999]
+    diagnostic_seed_range: [300000, 399999]
+  secondary_after_primary:
+    primary_x: [16.0, 20.0]
+    primary_lateral_offset: [9.0, 12.0]
+    primary_speed: [0.95, 1.25]
+    primary_release_step: [12, 18]
+    release_yaw_fraction: [0.72, 0.98]
+    secondary_x: [20.0, 26.0]
+    secondary_lateral_offset: [9.0, 13.0]
+    secondary_speed: [0.85, 1.2]
+    secondary_modes: [stable, turn_toward, accelerate]
+    secondary_turn_fraction: [0.65, 0.95]
+    secondary_acceleration_fraction: [0.65, 1.0]
+    handoff_interval_steps: [2, 7]
+    heading_jitter: [-0.08, 0.08]
+    maneuver_duration_steps: [3, 5]
+    max_steps: 100
+  frequent_risk_ranking:
+    patterns:
+      - dominant
+      - close_same_action
+      - close_switch
+      - one_switch
+      - multi_switch
+      - ranking_no_action
+      - ranking_replan
+    target_count: [2, 3]
+    target_x: [17.0, 21.0]
+    longitudinal_spacing: [1.0, 3.0]
+    lateral_offset: [8.0, 11.0]
+    target_speed: [0.9, 1.2]
+    dominant_speed_scale: 1.25
+    first_switch_step: [5, 8]
+    switch_interval_steps: [4, 8]
+    multi_switch_count: [2, 3]
+    acceleration_fraction: [0.55, 0.95]
+    yaw_fraction: [0.55, 0.9]
+    heading_jitter: [-0.1, 0.1]
+    maneuver_duration_steps: [2, 4]
+    max_steps: 100
+
+multitarget_gate:
+  minimum_persistent_action_steps: 2
+  effective_response_window_steps: 5
+  minimum_closing_rate_improvement: 0.05
+  minimum_los_rate_improvement: 0.01
+  minimum_predicted_distance_improvement: 0.15
+  minimum_distance_trend_improvement: 0.05
+  minimum_available_response_steps: 4
+  danger_valid_rate: 0.90
+  solvable_rate: 0.85
+  maximum_unsolvable_rate: 0.05
+  maximum_invalid_geometry_rate: 0.05
+  diagnostic_episodes_per_family: 300
+  diagnostic_seed_start: 300000
+  training_seed_start: 100000
+
+multitarget_diagnostics:
+  enabled: true
+  families: [secondary_after_primary, frequent_risk_ranking]
+  step_log_interval: 1

@@ -35,6 +35,12 @@ SUPPORTED_VARIANTS = {
 
 
 def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
+    if bool(override.get("_replace", False)):
+        return {
+            key: copy.deepcopy(value)
+            for key, value in override.items()
+            if key != "_replace"
+        }
     result = copy.deepcopy(base)
     for key, value in override.items():
         if (
@@ -171,6 +177,37 @@ def validate_config(config: dict[str, Any]) -> None:
         raise ValueError("alpha_min must lie in (0, 1]")
     if "fixed_alpha" in config and not 0.0 < float(config["fixed_alpha"]) <= 1.0:
         raise ValueError("fixed_alpha must lie in (0, 1]")
+    multitarget = config.get("multitarget_scenarios")
+    if multitarget is not None:
+        required_families = {"common", "secondary_after_primary", "frequent_risk_ranking"}
+        missing_families = required_families.difference(multitarget)
+        if missing_families:
+            raise ValueError(
+                "multitarget_scenarios misses configured groups: "
+                f"{sorted(missing_families)}"
+            )
+        patterns = multitarget["frequent_risk_ranking"].get("patterns", ())
+        required_patterns = {
+            "dominant",
+            "close_same_action",
+            "close_switch",
+            "one_switch",
+            "multi_switch",
+            "ranking_no_action",
+            "ranking_replan",
+        }
+        if not required_patterns.issubset(patterns):
+            raise ValueError("frequent_risk_ranking patterns do not cover the gate cases")
+    gate = config.get("multitarget_gate")
+    if gate is not None:
+        for key in (
+            "danger_valid_rate",
+            "solvable_rate",
+            "maximum_unsolvable_rate",
+            "maximum_invalid_geometry_rate",
+        ):
+            if not 0.0 <= float(gate[key]) <= 1.0:
+                raise ValueError(f"multitarget_gate.{key} must lie in [0,1]")
 
 
 def make_environment_config(config: dict[str, Any]) -> dict[str, Any]:
