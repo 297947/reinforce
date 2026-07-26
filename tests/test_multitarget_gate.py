@@ -320,6 +320,7 @@ def test_paired_methods_consume_identical_scenario_seed_streams():
     )
     streams = []
     distributions = []
+    shared_configs = []
     for path in paths:
         config = load_config(path)
         generator = TrainingScenarioGenerator(config, int(config["seed"]) + 101)
@@ -334,5 +335,13 @@ def test_paired_methods_consume_identical_scenario_seed_streams():
             ]
         )
         distributions.append(config["scenario_distribution"])
+        shared_configs.append(
+            {
+                key: value
+                for key, value in config.items()
+                if key not in {"method", "risk_variant", "_config_path"}
+            }
+        )
     assert streams[0] == streams[1] == streams[2]
     assert distributions[0] == distributions[1] == distributions[2]
+    assert shared_configs[0] == shared_configs[1] == shared_configs[2]
