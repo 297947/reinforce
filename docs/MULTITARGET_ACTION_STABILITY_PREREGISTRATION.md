@@ -174,11 +174,9 @@ TMI checkpoint. It is rejected: handoff collision improved only from 8.41% to
 7.52%, while frequent-ranking collision worsened from 1.34% to 4.03%, timeout
 rose from 0% to 1.01%, and mean path length rose from 42.42 to 46.77.
 
-The next pre-registered intervention is narrower:
-`opposite_yaw_confirmation_steps=2`, with whole-action hold/hysteresis retained
-at 1/1. Only a true port-to-starboard or starboard-to-port reversal requires
-two consecutive same-sign requests. Speed changes, straight commands,
-same-direction soft/hard changes, and emergency interruption remain immediate.
-It must first be evaluated read-only on the same seed-2027 checkpoint and the
-same 298/226 valid-and-solvable frozen scenarios. It is rejected if it fails to
-improve handoff without preserving the original frequent-ranking advantage.
+The proposed `opposite_yaw_confirmation_steps=2` intervention was withdrawn
+before execution. The literature review did not support a fixed, direction-only
+confirmation rule as a general RL stabilization mechanism, and a subsequent
+frozen diagnostic identified a stronger upstream defect: the flat policy
+changes its greedy action when physically identical target rows are permuted.
+No yaw-confirmation result is reported.

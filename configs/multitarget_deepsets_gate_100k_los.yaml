@@ -1,0 +1,4 @@
+_base: multitarget_deepsets_gate_100k.yaml
+
+method: los_iqn
+risk_variant: los

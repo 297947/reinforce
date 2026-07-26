@@ -70,12 +70,6 @@ class _PendingSwitch:
     count: int
 
 
-@dataclass
-class _PendingYawSign:
-    sign: int
-    count: int
-
-
 class CommandConstraintController:
     """Apply action hold, hysteresis, command-rate limits, and emergency override."""
 
@@ -85,11 +79,6 @@ class CommandConstraintController:
         self.max_yaw_delta = float(config["max_yaw_rate_command_delta"])
         self.minimum_hold_steps = int(config["minimum_action_hold_steps"])
         self.hysteresis_steps = int(config["switch_hysteresis_steps"])
-        self.opposite_yaw_confirmation_steps = int(
-            config.get("opposite_yaw_confirmation_steps", 1)
-        )
-        if self.opposite_yaw_confirmation_steps < 1:
-            raise ValueError("opposite_yaw_confirmation_steps must be at least one")
         self.emergency_bypasses_rate_limits = bool(
             config.get("emergency_bypasses_rate_limits", False)
         )
@@ -104,7 +93,6 @@ class CommandConstraintController:
         self.applied_yaw_rate_command = neutral.yaw_rate_command
         self.steps_since_switch = self.minimum_hold_steps
         self.pending: _PendingSwitch | None = None
-        self.pending_yaw_sign: _PendingYawSign | None = None
 
     def decide(self, requested_index: int, emergency: bool = False) -> ActionDecision:
         """Resolve one discrete request into a physically applied command."""
@@ -113,40 +101,11 @@ class CommandConstraintController:
         selected_index = self.current_action_index
         switched = False
         held = False
-        yaw_reversal_held = False
-        current = self.action_space.decode(self.current_action_index)
-        current_yaw_sign = int(np.sign(current.yaw_rate_command))
-        requested_yaw_sign = int(np.sign(requested.yaw_rate_command))
-        opposite_yaw = current_yaw_sign * requested_yaw_sign < 0
-
-        if emergency:
-            self.pending_yaw_sign = None
-        elif opposite_yaw and self.opposite_yaw_confirmation_steps > 1:
-            if (
-                self.pending_yaw_sign is not None
-                and self.pending_yaw_sign.sign == requested_yaw_sign
-            ):
-                self.pending_yaw_sign.count += 1
-            else:
-                self.pending_yaw_sign = _PendingYawSign(requested_yaw_sign, 1)
-            if (
-                self.pending_yaw_sign.count
-                < self.opposite_yaw_confirmation_steps
-            ):
-                held = True
-                yaw_reversal_held = True
-                self.pending = None
-            else:
-                self.pending_yaw_sign = None
-        else:
-            self.pending_yaw_sign = None
 
         if emergency:
             selected_index = requested.index
             switched = selected_index != self.current_action_index
             self.pending = None
-        elif yaw_reversal_held:
-            pass
         elif requested.index == self.current_action_index:
             self.pending = None
         elif self.steps_since_switch < self.minimum_hold_steps:

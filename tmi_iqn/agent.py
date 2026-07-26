@@ -11,6 +11,7 @@ import torch
 from torch import nn
 
 from tmi_iqn.model import DQNPolicy, ReturnIQN, quantile_huber_loss, sample_training_taus
+from tmi_iqn.observation import SceneVectorizer
 from tmi_iqn.replay import ReplayBatch, ReplayBuffer
 
 
@@ -23,6 +24,30 @@ class UpdateMetrics:
     training_tau_max: float
     target_tau_min: float
     target_tau_max: float
+
+
+def _target_set_parameters(
+    config: dict[str, Any], state_dimension: int
+) -> tuple[tuple[int, int, int] | None, int | None]:
+    """Resolve the opt-in target-set layout while preserving legacy models."""
+
+    encoder = str(config.get("scene_encoder", "flat"))
+    if encoder == "flat":
+        return None, None
+    if encoder != "target_deep_sets":
+        raise ValueError(f"unsupported scene_encoder {encoder!r}")
+    target_count = int(config["max_targets"])
+    target_dimension = int(SceneVectorizer.TARGET_FEATURES)
+    target_start = int(state_dimension) - target_count * target_dimension
+    if target_start != (
+        SceneVectorizer.FIXED_FEATURES
+        + int(config["max_static_obstacles"]) * SceneVectorizer.STATIC_FEATURES
+    ):
+        raise ValueError("state dimension is incompatible with target Deep Sets")
+    return (
+        (target_start, target_count, target_dimension),
+        int(config["target_set_hidden_dimension"]),
+    )
 
 
 def risk_sensitive_next_actions(
@@ -49,12 +74,17 @@ class TMIQNAgent:
         self.kappa = float(config["quantile_huber_kappa"])
         self.gradient_clip = float(config["gradient_clip_norm"])
         self.bootstrap_on_truncation = bool(config["bootstrap_on_truncation"])
+        target_layout, target_hidden = _target_set_parameters(
+            config, state_dimension
+        )
         self.online = ReturnIQN(
             state_dimension,
             action_count,
             int(config["hidden_dimension"]),
             int(config["cosine_embedding_dimension"]),
             self.num_action_quantiles,
+            target_set_layout=target_layout,
+            target_hidden_dimension=target_hidden,
         ).to(self.device)
         self.target = copy.deepcopy(self.online).to(self.device).eval()
         for parameter in self.target.parameters():
@@ -218,8 +248,15 @@ class DQNAgent:
 
     def __init__(self, config: dict[str, Any], state_dimension: int, action_count: int):
         self.config = config
+        target_layout, target_hidden = _target_set_parameters(
+            config, state_dimension
+        )
         self.online = DQNPolicy(
-            state_dimension, action_count, int(config["hidden_dimension"])
+            state_dimension,
+            action_count,
+            int(config["hidden_dimension"]),
+            target_set_layout=target_layout,
+            target_hidden_dimension=target_hidden,
         )
         self.target = copy.deepcopy(self.online).eval()
         for parameter in self.target.parameters():

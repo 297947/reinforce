@@ -52,6 +52,9 @@ gradient_clip_norm: 10.0
 quantile_huber_kappa: 1.0
 hidden_dimension: 128
 cosine_embedding_dimension: 64
+# `flat` preserves the published/audited v2 checkpoint architecture.
+scene_encoder: flat
+target_set_hidden_dimension: 64
 max_targets: 8
 max_static_obstacles: 5
 observation_range: 30.0
@@ -120,7 +123,6 @@ action_space:
   max_yaw_rate_command_delta: 0.17453292519943295
   minimum_action_hold_steps: 1
   switch_hysteresis_steps: 1
-  opposite_yaw_confirmation_steps: 1
   emergency_distance: 2.5
   emergency_bypasses_rate_limits: false
 reward:

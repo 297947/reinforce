@@ -1,0 +1,2 @@
+scene_encoder: target_deep_sets
+target_set_hidden_dimension: 64

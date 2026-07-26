@@ -11,11 +11,12 @@ from acbr_siqn.environment.target_behaviors import (
     BehaviorContext,
     SingleManeuverBehavior,
 )
-from tmi_iqn.agent import TMIQNAgent
+from tmi_iqn.agent import DQNAgent, TMIQNAgent
 from tmi_iqn.config import load_config, validate_config
 from tmi_iqn.environment import TMIEnv
 from tmi_iqn.config import make_environment_config
 from tmi_iqn.observation import SceneVectorizer
+from tmi_iqn.replay import ReplayBuffer
 from tmi_iqn.risk import TMIRiskTracker
 from tmi_iqn.training_scenarios import (
     TrainingScenarioGenerator,
@@ -76,6 +77,89 @@ def test_derived_state_dimension_matches_every_policy_input():
     agent = TMIQNAgent(config, vectorizer.state_dimension, env.action_size)
     assert vectorizer.state_dimension == 162
     assert agent.online.state_dimension == vectorizer.state_dimension
+
+
+@pytest.mark.parametrize(
+    ("method", "agent_type"),
+    (("tmi_iqn", TMIQNAgent), ("dqn", DQNAgent)),
+)
+def test_target_deep_sets_is_exactly_permutation_invariant(method, agent_type):
+    config = settings()
+    config.update(
+        {
+            "method": method,
+            "scene_encoder": "target_deep_sets",
+            "target_set_hidden_dimension": 32,
+        }
+    )
+    env = TMIEnv(make_environment_config(config), seed=17)
+    observation, _ = env.reset(seed=17)
+    assert len(observation.targets) >= 2
+    permuted = replace(
+        observation,
+        targets=tuple(reversed(observation.targets)),
+        target_history=tuple(reversed(observation.target_history)),
+        encounters=tuple(reversed(observation.encounters)),
+        belief_summaries=tuple(reversed(observation.belief_summaries)),
+    )
+    vectorizer = SceneVectorizer(config)
+    agent = agent_type(config, vectorizer.state_dimension, env.action_size)
+    original = vectorizer.encode(observation)
+    reordered = vectorizer.encode(permuted)
+    original_values = agent.diagnostic_action_values(original, alpha=0.4)
+    reordered_values = agent.diagnostic_action_values(reordered, alpha=0.4)
+    assert np.array_equal(original_values[0], reordered_values[0])
+    assert np.array_equal(original_values[1], reordered_values[1])
+    assert agent.online.architecture_version == 3
+
+
+def test_flat_encoder_remains_checkpoint_architecture_v2():
+    config = settings()
+    config["scene_encoder"] = "flat"
+    env = TMIEnv(make_environment_config(config), seed=3)
+    vectorizer = SceneVectorizer(config)
+    agent = TMIQNAgent(config, vectorizer.state_dimension, env.action_size)
+    assert agent.online.architecture_version == 2
+
+
+def test_target_deep_sets_runs_one_finite_cpu_iqn_update():
+    config = settings()
+    config.update(
+        {
+            "scene_encoder": "target_deep_sets",
+            "target_set_hidden_dimension": 32,
+        }
+    )
+    env = TMIEnv(make_environment_config(config), seed=23)
+    vectorizer = SceneVectorizer(config)
+    agent = TMIQNAgent(config, vectorizer.state_dimension, env.action_size)
+    replay = ReplayBuffer(
+        capacity=16,
+        state_dimension=vectorizer.state_dimension,
+        seed=24,
+    )
+    tracker = TMIRiskTracker(config)
+    observation, _ = env.reset(seed=23)
+    risk = tracker.evaluate(observation)
+    for action in range(int(config["batch_size"])):
+        state = vectorizer.encode(observation)
+        result = env.step(action)
+        next_risk = tracker.evaluate(result.observation)
+        replay.add(
+            state,
+            action,
+            result.navigation_reward - result.actual_safety_cost,
+            vectorizer.encode(result.observation),
+            risk.alpha,
+            next_risk.alpha,
+            result.terminated or result.truncated,
+        )
+        observation = result.observation
+        risk = next_risk
+    metrics = agent.update(replay)
+    assert np.isfinite(metrics.loss)
+    assert np.isfinite(metrics.mean_abs_td_error)
+    assert np.isfinite(metrics.gradient_norm)
 
 
 @pytest.mark.parametrize("rho", [0.0, 1.0, -0.1, 1.1])

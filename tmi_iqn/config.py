@@ -32,6 +32,7 @@ SUPPORTED_VARIANTS = {
     "los_only",
     "cpa",
 }
+SUPPORTED_SCENE_ENCODERS = {"flat", "target_deep_sets"}
 
 
 def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
@@ -129,6 +130,14 @@ def validate_config(config: dict[str, Any]) -> None:
         raise ValueError(f"unsupported method {config['method']!r}")
     if config["risk_variant"] not in SUPPORTED_VARIANTS:
         raise ValueError(f"unsupported risk_variant {config['risk_variant']!r}")
+    scene_encoder = str(config.get("scene_encoder", "flat"))
+    if scene_encoder not in SUPPORTED_SCENE_ENCODERS:
+        raise ValueError(f"unsupported scene_encoder {scene_encoder!r}")
+    if scene_encoder == "target_deep_sets":
+        if int(config.get("target_set_hidden_dimension", 0)) <= 0:
+            raise ValueError(
+                "target_set_hidden_dimension must be positive for target_deep_sets"
+            )
     if str(config["device"]).lower() != "cpu":
         raise ValueError("the paper configuration defaults to and currently supports CPU")
     positive = (

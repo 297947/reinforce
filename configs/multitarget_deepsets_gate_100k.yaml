@@ -1,0 +1,7 @@
+_base: multitarget_gate_100k.yaml
+_includes:
+  - target_deepsets_encoder.yaml
+
+method: tmi_iqn
+risk_variant: tmi
+seed: 2026

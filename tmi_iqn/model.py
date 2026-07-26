@@ -6,6 +6,68 @@ import torch
 from torch import nn
 
 
+class TargetDeepSetEncoder(nn.Module):
+    """Encode a padded target set without depending on its slot order."""
+
+    def __init__(
+        self,
+        state_dimension: int,
+        target_start: int,
+        target_count: int,
+        target_dimension: int,
+        hidden_dimension: int,
+        target_hidden_dimension: int,
+    ):
+        super().__init__()
+        if not 0 < target_start < state_dimension:
+            raise ValueError("target_start must split the scene state")
+        if target_count <= 0 or target_dimension <= 1:
+            raise ValueError("target set dimensions must be positive")
+        if target_start + target_count * target_dimension != state_dimension:
+            raise ValueError("target set layout does not cover the scene state")
+        if hidden_dimension <= 0 or target_hidden_dimension <= 0:
+            raise ValueError("encoder hidden dimensions must be positive")
+        self.state_dimension = int(state_dimension)
+        self.target_start = int(target_start)
+        self.target_count = int(target_count)
+        self.target_dimension = int(target_dimension)
+        self.target_encoder = nn.Sequential(
+            nn.Linear(target_dimension - 1, target_hidden_dimension),
+            nn.ReLU(),
+            nn.Linear(target_hidden_dimension, target_hidden_dimension),
+            nn.ReLU(),
+        )
+        self.scene_encoder = nn.Sequential(
+            nn.Linear(
+                target_start + target_hidden_dimension,
+                hidden_dimension,
+            ),
+            nn.ReLU(),
+            nn.Linear(hidden_dimension, hidden_dimension),
+            nn.ReLU(),
+        )
+
+    def forward(self, states: torch.Tensor) -> torch.Tensor:
+        """Return an exactly permutation-invariant masked-sum embedding."""
+
+        if states.ndim != 2 or states.shape[1] != self.state_dimension:
+            raise ValueError("states have the wrong shape")
+        states = states.to(dtype=torch.float32)
+        fixed = states[:, : self.target_start]
+        targets = states[:, self.target_start :].reshape(
+            -1, self.target_count, self.target_dimension
+        )
+        mask = targets[:, :, -1:]
+        if torch.any(mask < 0.0) or torch.any(mask > 1.0):
+            raise ValueError("target masks must lie in [0,1]")
+        target_features = self.target_encoder(targets[:, :, :-1])
+        pooled = (target_features * mask).sum(dim=1)
+        encoded = self.scene_encoder(torch.cat((fixed, pooled), dim=1))
+        if not torch.isfinite(encoded).all():
+            raise FloatingPointError("scene encoder contains NaN or infinity")
+        return encoded
+
+
 def sample_training_taus(
     batch_size: int,
     num_quantiles: int,
@@ -84,9 +146,6 @@ def quantile_huber_loss(
 class ReturnIQN(nn.Module):
     """Implicit quantile network for the complete navigation-return distribution."""
 
-    # Version 2 adds per-target COLREGs encounter one-hot features.
-    architecture_version = 2
-
     def __init__(
         self,
         state_dimension: int,
@@ -94,6 +153,8 @@ class ReturnIQN(nn.Module):
         hidden_dimension: int,
         cosine_embedding_dimension: int,
         max_action_quantiles: int,
+        target_set_layout: tuple[int, int, int] | None = None,
+        target_hidden_dimension: int | None = None,
     ):
         super().__init__()
         if min(
@@ -108,12 +169,30 @@ class ReturnIQN(nn.Module):
         self.action_count = int(action_count)
         self.hidden_dimension = int(hidden_dimension)
         self.cosine_embedding_dimension = int(cosine_embedding_dimension)
-        self.state_encoder = nn.Sequential(
-            nn.Linear(state_dimension, hidden_dimension),
-            nn.ReLU(),
-            nn.Linear(hidden_dimension, hidden_dimension),
-            nn.ReLU(),
-        )
+        if target_set_layout is None:
+            # Version 2 is retained for exact loading of all existing checkpoints.
+            self.architecture_version = 2
+            self.state_encoder = nn.Sequential(
+                nn.Linear(state_dimension, hidden_dimension),
+                nn.ReLU(),
+                nn.Linear(hidden_dimension, hidden_dimension),
+                nn.ReLU(),
+            )
+        else:
+            self.architecture_version = 3
+            target_start, target_count, target_dimension = target_set_layout
+            self.state_encoder = TargetDeepSetEncoder(
+                state_dimension,
+                target_start,
+                target_count,
+                target_dimension,
+                hidden_dimension,
+                (
+                    max(hidden_dimension // 2, 1)
+                    if target_hidden_dimension is None
+                    else int(target_hidden_dimension)
+                ),
+            )
         frequencies = torch.arange(
             cosine_embedding_dimension, dtype=torch.float32
         ).reshape(1, 1, -1)
@@ -179,19 +258,44 @@ class ReturnIQN(nn.Module):
 class DQNPolicy(nn.Module):
     """Same-size risk-neutral scalar baseline for unified experiments."""
 
-    architecture_version = 2
-
-    def __init__(self, state_dimension: int, action_count: int, hidden_dimension: int):
+    def __init__(
+        self,
+        state_dimension: int,
+        action_count: int,
+        hidden_dimension: int,
+        target_set_layout: tuple[int, int, int] | None = None,
+        target_hidden_dimension: int | None = None,
+    ):
         super().__init__()
         self.state_dimension = int(state_dimension)
         self.action_count = int(action_count)
-        self.network = nn.Sequential(
-            nn.Linear(state_dimension, hidden_dimension),
-            nn.ReLU(),
-            nn.Linear(hidden_dimension, hidden_dimension),
-            nn.ReLU(),
-            nn.Linear(hidden_dimension, action_count),
-        )
+        if target_set_layout is None:
+            self.architecture_version = 2
+            self.network = nn.Sequential(
+                nn.Linear(state_dimension, hidden_dimension),
+                nn.ReLU(),
+                nn.Linear(hidden_dimension, hidden_dimension),
+                nn.ReLU(),
+                nn.Linear(hidden_dimension, action_count),
+            )
+        else:
+            self.architecture_version = 3
+            target_start, target_count, target_dimension = target_set_layout
+            self.network = nn.Sequential(
+                TargetDeepSetEncoder(
+                    state_dimension,
+                    target_start,
+                    target_count,
+                    target_dimension,
+                    hidden_dimension,
+                    (
+                        max(hidden_dimension // 2, 1)
+                        if target_hidden_dimension is None
+                        else int(target_hidden_dimension)
+                    ),
+                ),
+                nn.Linear(hidden_dimension, action_count),
+            )
 
     def forward(self, states: torch.Tensor) -> torch.Tensor:
         return self.network(states.to(dtype=torch.float32))

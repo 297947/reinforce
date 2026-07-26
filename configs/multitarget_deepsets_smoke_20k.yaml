@@ -1,0 +1,9 @@
+_base: smoke_20k.yaml
+_includes:
+  - target_deepsets_encoder.yaml
+
+seed: 2026
+max_environment_steps: 20000
+max_episodes: 2000
+eval_interval_steps: 10000
+checkpoint_interval_steps: 10000

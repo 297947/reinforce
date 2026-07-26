@@ -380,3 +380,34 @@ seeds, aligning principal-risk switches, collision target, applied commands,
 lower-tail Q margins, and last-10-step traces. A shared TMI/LOS stabilization
 ablation may be pre-registered only if that audit supports it. Threat handoff
 must remain a separate required stratum.
+
+## 2026-07-27 target-slot root cause and intervention
+
+The paired failure audit was followed by a stronger counterfactual interface
+test. With vessel physics, target values, TMI risk and alpha fixed, reversing
+only aligned target rows changed the version-2 TMI greedy action on 40.77%,
+41.20%, and 32.01% of multi-target steps for training seeds 2026, 2027, and
+2028. Handoff was at least as sensitive as ranking change. The median induced
+Q perturbation was 13-17 times the median top-two action gap.
+
+This supersedes the proposed direction-only yaw confirmation rule, which was
+withdrawn without execution. The supported intervention is an opt-in shared
+per-target MLP with masked sum pooling. It is applied identically to all future
+comparison methods, retains an exact `flat` compatibility mode, and changes no
+TMI equation, reward, action, scenario, or IQN distributional update.
+
+A from-scratch 20k development smoke stopped exactly at 20,000 steps with 202
+episodes and 3,751 finite updates. Its fixed lightweight collision result did
+not improve and is not presented as performance evidence. The trained
+architecture-version-3 checkpoint passed the decisive invariant: reversing
+target rows caused 0/2,998 greedy action changes; median maximum Q difference
+was zero and the 95th percentile was `4.77e-7`.
+
+Detailed methods, primary-paper links, commands, artifacts and limitations are
+recorded in `docs/TARGET_SET_PERMUTATION_AUDIT.md`.
+
+**Decision remains FAIL; `allow_new_500k_training=false`.** The target-set
+intervention is authorized only for a bounded 100k TMI seed-2026 gate followed
+by identical frozen evaluation. Matched LOS and speed-magnitude runs are
+authorized only if that first run shows a meaningful ranking or handoff
+improvement over the flat TMI checkpoint.

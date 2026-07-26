@@ -44,6 +44,21 @@ new formal 500k run is prohibited until the scenario, 20k smoke and paired
 .\.venv\Scripts\python.exe train.py --config configs\gate_100k_speed_magnitude.yaml --run-directory runs\multitarget_training_gate\gate_100k\speed_magnitude_iqn
 ```
 
+The evidence-backed target-set intervention is opt-in and preserves all
+version-2 checkpoints:
+
+```powershell
+.\.venv\Scripts\python.exe diagnose_target_permutation.py `
+  runs\multitarget_training_gate\gate_100k\tmi_iqn\checkpoints\last.pt `
+  --episodes-per-family 50
+.\.venv\Scripts\python.exe train.py `
+  --config configs\multitarget_deepsets_smoke_20k.yaml `
+  --run-directory runs\multitarget_deepsets_gate\smoke_20k_tmi_seed2026
+```
+
+See `docs/TARGET_SET_PERMUTATION_AUDIT.md`. This intervention is not yet a
+validated safety improvement, and 500k training remains prohibited.
+
 All three paired methods load the same validated scenario manifest and consume
 the same seed stream. Scenario validation never uses TMI risk. The gate emits
 JSON/JSONL/CSV evidence plus 300 dpi PNG and vector PDF figures under

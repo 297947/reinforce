@@ -231,6 +231,13 @@ Phase 0-7.
 62. Mode-transition dataset version 2 separates the gated requested action,
     selected executed action, and actually rate-limited commands. The stored
     one-step feature contains the applied commands that generated its label.
+63. Distance-sorted target slots are a serialization detail, not physical
+    identity. New TMI gate architecture version 3 applies one shared per-target
+    encoder and masked sum pooling. The legacy flat encoder remains available
+    solely for exact checkpoint compatibility and controlled ablation.
+64. The target-set encoder uses sum rather than attention pooling. This is the
+    smallest Deep-Sets intervention that enforces permutation invariance and
+    stays within the fixed no-attention TMI gate scope.
 # Residual artifact preparation assumptions
 
 - The user-provided residual equations used a minus glyph where the frozen F09
