@@ -41,6 +41,8 @@ def main() -> None:
                 "additional_seed_training_authorized": result[
                     "additional_seed_training_authorized"
                 ],
+                "performance_checks": result["performance_checks"],
+                "performance_gate_passed": result["performance_gate_passed"],
             },
             indent=2,
             ensure_ascii=False,
@@ -50,4 +52,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

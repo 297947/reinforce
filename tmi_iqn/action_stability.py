@@ -365,6 +365,9 @@ def analyze_stability_gate(
                 )
             if bool(integrity["require_finite_metrics"]):
                 checks[f"{prefix}.finite"] = _required_metrics_finite(metrics)
+    aggregate, performance_checks, performance_evidence = _performance_gate(
+        results, config["performance_gate"]
+    )
     return {
         "schema_version": 1,
         "preregistration_config": str(Path(config_path).resolve()),
@@ -373,8 +376,147 @@ def analyze_stability_gate(
         "sources": results,
         "integrity_checks": checks,
         "additional_seed_training_authorized": bool(checks) and all(checks.values()),
+        "aggregate_by_method": aggregate,
+        "performance_evidence": performance_evidence,
+        "performance_checks": performance_checks,
+        "performance_gate_passed": bool(performance_checks)
+        and all(performance_checks.values())
+        and bool(checks)
+        and all(checks.values()),
         "scope_note": (
             "Authorization is based only on trace integrity. Performance criteria "
             "remain frozen until all pre-registered training seeds are complete."
         ),
     }
+
+
+def _mean_summary(values: list[float]) -> dict[str, Any]:
+    array = np.asarray(values, dtype=np.float64)
+    count = int(array.size)
+    mean = float(np.mean(array)) if count else float("nan")
+    standard_deviation = float(np.std(array, ddof=1)) if count >= 2 else float("nan")
+    critical_95 = {
+        2: 12.706,
+        3: 4.303,
+        4: 3.182,
+        5: 2.776,
+        6: 2.571,
+        7: 2.447,
+        8: 2.365,
+        9: 2.306,
+        10: 2.262,
+    }.get(count, 1.96)
+    half_width = (
+        critical_95 * standard_deviation / math.sqrt(count)
+        if count >= 2
+        else float("nan")
+    )
+    return {
+        "count": count,
+        "values": values,
+        "mean": mean,
+        "sample_standard_deviation": standard_deviation,
+        "confidence_interval_95_t": [mean - half_width, mean + half_width],
+    }
+
+
+def _performance_gate(
+    results: list[dict[str, Any]], gate: dict[str, Any]
+) -> tuple[dict[str, Any], dict[str, bool], dict[str, Any]]:
+    required_seeds = {int(value) for value in gate["training_seeds"]}
+    required_methods = [str(value) for value in gate["methods"]]
+    metric_names = (
+        "collision_rate",
+        "reverse_switch_rate",
+        "aba_oscillation_rate",
+        "q_near_tie_rate",
+        "risk_future_collision_auc",
+        "future_minus_nonfuture_reverse_switch_rate",
+    )
+    aggregate: dict[str, Any] = {}
+    checks: dict[str, bool] = {}
+    for method in required_methods:
+        method_rows = [row for row in results if row["method"] == method]
+        observed_seeds = {int(row["training_seed"]) for row in method_rows}
+        checks[f"{method}.complete_training_seeds"] = (
+            observed_seeds == required_seeds
+            and len(method_rows) == len(required_seeds)
+        )
+        family_names = sorted(
+            set.intersection(
+                *(set(row["families"]) for row in method_rows)
+            )
+            if method_rows
+            else set()
+        )
+        aggregate[method] = {
+            "training_seeds": sorted(observed_seeds),
+            "families": {},
+        }
+        for family in family_names:
+            ordered = sorted(method_rows, key=lambda row: int(row["training_seed"]))
+            aggregate[method]["families"][family] = {
+                name: _mean_summary(
+                    [float(row["families"][family][name]) for row in ordered]
+                )
+                for name in metric_names
+            }
+    evidence: dict[str, Any] = {}
+    comparison_methods_present = all(
+        method in aggregate and aggregate[method]["families"]
+        for method in required_methods
+    )
+    if not comparison_methods_present:
+        checks["comparison_methods_present"] = False
+        return aggregate, checks, evidence
+    checks["comparison_methods_present"] = True
+    common_families = sorted(
+        set.intersection(
+            *(
+                set(aggregate[method]["families"])
+                for method in required_methods
+            )
+        )
+    )
+    maximum_collision_delta = float(gate["maximum_tmi_minus_los_collision_rate"])
+    maximum_reverse_delta = float(gate["maximum_tmi_minus_los_reverse_switch_rate"])
+    minimum_auc = float(gate["minimum_future_collision_risk_auc"])
+    speed_effects: dict[str, float] = {}
+    for family in common_families:
+        tmi = aggregate["tmi_iqn"]["families"][family]
+        los = aggregate["los_iqn"]["families"][family]
+        speed = aggregate["speed_magnitude"]["families"][family]
+        collision_delta = (
+            tmi["collision_rate"]["mean"] - los["collision_rate"]["mean"]
+        )
+        reverse_delta = (
+            tmi["reverse_switch_rate"]["mean"]
+            - los["reverse_switch_rate"]["mean"]
+        )
+        speed_effect = abs(
+            speed["collision_rate"]["mean"] - tmi["collision_rate"]["mean"]
+        )
+        speed_effects[family] = speed_effect
+        evidence[family] = {
+            "tmi_minus_los_collision_rate": collision_delta,
+            "tmi_minus_los_reverse_switch_rate": reverse_delta,
+            "tmi_risk_future_collision_auc": tmi[
+                "risk_future_collision_auc"
+            ]["mean"],
+            "absolute_speed_magnitude_collision_effect": speed_effect,
+        }
+        checks[f"{family}.tmi_collision_not_worse_than_los"] = (
+            collision_delta <= maximum_collision_delta
+        )
+        checks[f"{family}.tmi_reverse_switch_within_los_tolerance"] = (
+            reverse_delta <= maximum_reverse_delta
+        )
+        checks[f"{family}.tmi_risk_auc"] = (
+            tmi["risk_future_collision_auc"]["mean"] >= minimum_auc
+        )
+    checks["speed_magnitude_non_equivalent_collision_effect"] = bool(
+        speed_effects
+        and max(speed_effects.values())
+        >= float(gate["minimum_speed_magnitude_collision_effect"])
+    )
+    return aggregate, checks, evidence

@@ -82,3 +82,80 @@ diagnostic observations from one training seed, not multi-seed conclusions.
   --output runs\multitarget_training_gate\reports\action_stability_seed2026.json
 ```
 
+## Completed three-seed result
+
+Execution status: complete for training seeds 2026, 2027, and 2028. The six
+new bounded runs (three methods for seeds 2027/2028) each completed exactly
+100,000 environment steps and 23,751 optimizer updates on CPU with three Torch
+threads. Every run passed checkpoint reload, finite loss/TD error/gradient,
+finite checkpoint tensor, mechanism-variation, multi-target visibility, risk
+switch, and response-log audits. No individual 500k training was run.
+
+All rates below use the fixed valid-and-solvable strata: 298 frequent-risk-
+ranking scenarios and 226 secondary-after-primary scenarios per checkpoint.
+
+| Method | Seed | Ranking collision | Handoff collision |
+|---|---:|---:|---:|
+| TMI-IQN | 2026 | 16.78% | 13.27% |
+| TMI-IQN | 2027 | 1.34% | 8.41% |
+| TMI-IQN | 2028 | 11.41% | 14.16% |
+| LOS-IQN | 2026 | 23.83% | 18.14% |
+| LOS-IQN | 2027 | 2.35% | 1.77% |
+| LOS-IQN | 2028 | 13.76% | 9.73% |
+| Speed magnitude | 2026 | 2.01% | 0.88% |
+| Speed magnitude | 2027 | 3.69% | 11.50% |
+| Speed magnitude | 2028 | 4.03% | 3.10% |
+
+Training-seed means and sample standard deviations are:
+
+| Method | Ranking collision | Handoff collision | Ranking reverse switch | Handoff reverse switch |
+|---|---:|---:|---:|---:|
+| TMI-IQN | 9.84% ± 7.84% | 11.95% ± 3.10% | 10.26% ± 11.75% | 11.37% ± 11.14% |
+| LOS-IQN | 13.31% ± 10.75% | 9.88% ± 8.19% | 16.85% ± 5.73% | 18.64% ± 6.58% |
+| Speed magnitude | 3.24% ± 1.08% | 5.16% ± 5.60% | 15.04% ± 11.02% | 15.84% ± 11.95% |
+
+With only three training seeds, two-sided 95% t intervals are wide and can
+extend outside the physical `[0,1]` rate range; the machine report preserves
+those unbounded intervals rather than presenting clipped intervals as stronger
+evidence. These results demonstrate substantial training-seed variance.
+
+### Pre-registered checks
+
+| Check | Evidence | Result |
+|---|---|---:|
+| All three methods have seeds 2026/2027/2028 | exact seed sets | PASS |
+| TMI ranking collision no worse than LOS | 9.84% vs 13.31%; delta -3.47 pp | PASS |
+| TMI handoff collision no worse than LOS | 11.95% vs 9.88%; delta +2.06 pp | **FAIL** |
+| TMI reverse-switch delta no greater than +2 pp | -6.59/-7.27 pp | PASS |
+| TMI future-collision risk AUC at least 0.55 | 0.902/0.846 | PASS |
+| Speed-magnitude collision effect at least 5 pp | 6.60/6.78 pp | PASS |
+
+The TMI threat score is therefore informative, and its average reverse-switch
+rate is not worse than LOS, but the required per-family collision result is not
+robust. TMI beats LOS on ranking in the three-seed mean, while it is worse on
+handoff in seeds 2027 and 2028 and in the three-seed mean. The strong seed
+dependence across every method also means a single 100k run cannot support a
+method-ranking claim.
+
+**Decision: FAIL; `allow_new_500k_training=false`.** The earlier fixed
+dangerous-single-mutation gate also remains failed, so this stability sub-gate
+could not authorize 500k even if every row above had passed.
+
+Machine-readable evidence:
+
+- `runs/multitarget_action_stability_gate/reports/multiseed_action_stability.json`
+- `runs/multitarget_action_stability_gate/seed2027/*/audit.json`
+- `runs/multitarget_action_stability_gate/seed2028/*/audit.json`
+- per-seed frozen diagnostics under each `diagnostics` directory
+
+## Exact next step
+
+Do not change the TMI core formula or launch 500k. First run a read-only,
+scenario-paired handoff failure audit across all three seeds: align TMI and LOS
+on identical scenario seeds, compare principal-risk switch timing, primary vs
+secondary collision identity, applied-command chronology, lower-tail Q margin,
+and the last-10-step risk/action traces. Because TMI already passes the mean
+reverse-switch tolerance, only pre-register a shared near-tie stabilization
+ablation if that audit shows a causal action-ranking failure. Keep threat
+handoff as a separate required stratum; do not average it away with frequent
+ranking.

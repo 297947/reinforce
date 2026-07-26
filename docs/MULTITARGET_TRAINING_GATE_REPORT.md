@@ -344,3 +344,39 @@ gate using the unchanged validated scenario pool. First determine why the
 speed-magnitude variant separates so strongly and why TMI/LOS oscillation rises
 at 100k; do not change max aggregation or start 500k until that gate shows TMI
 improvement on dangerous mutation and both randomized multi-target families.
+
+## 2026-07-26 continuation: multi-seed action-stability gate
+
+The exact next step above was executed with the pre-registration committed at
+`41330bd` before new training. Seeds 2027 and 2028 were run for TMI-IQN,
+LOS-IQN, and speed magnitude at exactly 100k steps each. All six new runs
+passed finite-value, exact-budget, mechanism-variation, observation/logging,
+checkpoint-tensor, and reload audits. No individual 500k run was started.
+
+Across seeds 2026/2027/2028, mean valid-and-solvable collision rates were:
+
+| Method | Frequent ranking | Threat handoff |
+|---|---:|---:|
+| TMI-IQN | 9.84% ± 7.84% | 11.95% ± 3.10% |
+| LOS-IQN | 13.31% ± 10.75% | 9.88% ± 8.19% |
+| Speed magnitude | 3.24% ± 1.08% | 5.16% ± 5.60% |
+
+The pre-registered TMI-vs-LOS collision check passes for frequent ranking
+(-3.47 percentage points) but fails for threat handoff (+2.06 points). TMI
+future-10-step threat-score AUC passes at 0.902/0.846, its mean reverse-switch
+rate is below LOS in both families, and speed magnitude remains non-equivalent
+by 6.60/6.78 collision-rate points. Thus the risk signal is informative, but
+the required handoff safety result is not robust to training seed.
+
+This continuation supersedes the earlier one-seed limitation and next-step
+text above. Detailed per-seed results, t intervals, frozen definitions, exact
+commands, and evidence paths are in
+`docs/MULTITARGET_ACTION_STABILITY_PREREGISTRATION.md` and
+`runs/multitarget_action_stability_gate/reports/multiseed_action_stability.json`.
+
+**Updated decision: FAIL; `allow_new_500k_training=false`.** The next bounded
+step is a read-only, identical-scenario handoff failure audit across all three
+seeds, aligning principal-risk switches, collision target, applied commands,
+lower-tail Q margins, and last-10-step traces. A shared TMI/LOS stabilization
+ablation may be pre-registered only if that audit supports it. Threat handoff
+must remain a separate required stratum.

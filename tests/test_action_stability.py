@@ -83,7 +83,14 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path]:
             "require_finite_metrics": True,
             "require_both_collision_labels": True,
         },
-        "performance_gate": {"training_seeds": [10]},
+        "performance_gate": {
+            "training_seeds": [10],
+            "methods": ["tmi_iqn", "los_iqn", "speed_magnitude"],
+            "maximum_tmi_minus_los_collision_rate": 0.0,
+            "maximum_tmi_minus_los_reverse_switch_rate": 0.02,
+            "minimum_future_collision_risk_auc": 0.55,
+            "minimum_speed_magnitude_collision_effect": 0.05,
+        },
     }
     config_path = tmp_path / "gate.yaml"
     config_path.write_text(yaml.safe_dump(config), encoding="utf-8")
@@ -109,6 +116,25 @@ def test_stability_gate_detects_oscillation_coupling_and_auc(tmp_path: Path) -> 
     assert metrics["risk_future_collision_auc"] > 0.9
     assert metrics["future_minus_nonfuture_reverse_switch_rate"] > 0.0
     assert result["additional_seed_training_authorized"]
+    assert not result["performance_gate_passed"]
+
+
+def test_performance_gate_requires_non_equivalent_speed_effect(tmp_path: Path) -> None:
+    directory, config = _fixture(tmp_path)
+    result = analyze_stability_gate(
+        [
+            StabilitySource(method, 10, directory)
+            for method in ("tmi_iqn", "los_iqn", "speed_magnitude")
+        ],
+        config,
+    )
+    assert result["performance_checks"]["tmi_iqn.complete_training_seeds"]
+    assert result["performance_checks"]["los_iqn.complete_training_seeds"]
+    assert not result["performance_checks"][
+        "speed_magnitude_non_equivalent_collision_effect"
+    ]
+    aggregate = result["aggregate_by_method"]["tmi_iqn"]["families"]
+    assert aggregate["frequent_risk_ranking"]["collision_rate"]["count"] == 1
 
 
 @pytest.mark.parametrize("seed", [2027, 2028])
